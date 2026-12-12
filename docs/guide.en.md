@@ -422,6 +422,7 @@ The `environment:` part of the file, as shipped (the commented-out lines, starti
       # - LISTO_PRODUCT_LOOKUP=off
       # - LISTO_PRODUCT_CONTACT=https://listo.exemple.fr/contact
       # - LISTO_PRICE_WATCH=on
+      # - LISTO_PRICE_USER_AGENT=Mozilla/5.0 (X11; Linux x86_64) Chrome/130 Safari/537.36
       # LISTO_MCP: access for AI assistants, off by default (“AI assistants (MCP)” chapter)
       # Optional: only accept these sites (otherwise, any AI assistant)
       # - LISTO_MCP_SITES=claude.ai,claude.com
@@ -456,6 +457,7 @@ The `environment:` part of the file, as shipped (the commented-out lines, starti
 | `LISTO_PRODUCT_LOOKUP` | not set: on | `off` disables scan mode: button hidden, no more requests to Open Food Facts ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_PRODUCT_CONTACT` | not set | Optional: contact email address or web address sent to Open Food Facts ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_PRICE_WATCH` | not set: off | `on` enables price detection for a wish from the page of its link (“Detect the price” button and automatic update once a day). The server then calls web addresses typed by accounts: private addresses and ports other than 80 and 443 are always refused ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#prix-des-envies)). |
+| `LISTO_PRICE_USER_AGENT` | not set: Listo's signature | Optional, with `LISTO_PRICE_WATCH`: signature (User-Agent) sent when reading a page. Without it, Listo introduces itself honestly (Listo, its version number and the project address), which many shops refuse. Setting it to a browser's signature gets around some refusals: your choice and responsibility ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#prix-des-envies)). |
 | `LISTO_MCP` | not set: off | `on` turns on access for AI assistants, for example Claude ([9.17 Turn on access on the server](#mcp-serveur)). Any other value: off. |
 | `LISTO_MCP_SITES` | not set: all AI assistants | Optional: websites of the AI assistants that are accepted, separated by commas (for example `claude.ai,claude.com`), on top of apps on the computer (`localhost`). Not set: any AI assistant that follows the standard can ask for access, always after your approval ([9.17 Turn on access on the server](#mcp-serveur)). A badly written value (`https://`, path, port, IP address, `*`): Listo doesn't start and explains why in `docker logs`. |
 | `LISTO_PUSH` | not set: off | `on` turns on notifications ([6.8 Turning the feature on on the server](#notif-serveur)); keys created in `secrets/vapid.json`. Any other value: off. |

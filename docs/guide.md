@@ -422,6 +422,7 @@ La partie `environment:` du fichier, telle qu'elle est livrée (les lignes en co
       # - LISTO_PRODUCT_LOOKUP=off
       # - LISTO_PRODUCT_CONTACT=https://listo.exemple.fr/contact
       # - LISTO_PRICE_WATCH=on
+      # - LISTO_PRICE_USER_AGENT=Mozilla/5.0 (X11; Linux x86_64) Chrome/130 Safari/537.36
       # LISTO_MCP : accès des assistants IA, désactivé par défaut (chapitre « Assistants IA (MCP) »)
       # Facultatif : n'accepter que ces sites (sinon, tout assistant IA)
       # - LISTO_MCP_SITES=claude.ai,claude.com
@@ -456,6 +457,7 @@ La partie `environment:` du fichier, telle qu'elle est livrée (les lignes en co
 | `LISTO_PRODUCT_LOOKUP` | absente : activé | `off` désactive le mode scan : bouton masqué, plus aucune demande vers Open Food Facts ([guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_PRODUCT_CONTACT` | absente | Facultative : adresse e-mail ou adresse web de contact envoyée à Open Food Facts ([guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_PRICE_WATCH` | absente : désactivé | `on` active la détection du prix d'une envie sur la page de son lien (bouton « Détecter le prix » et mise à jour automatique une fois par jour). Le serveur appelle alors les adresses écrites par les comptes : les adresses privées et les ports autres que 80 et 443 sont toujours refusés ([guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#prix-des-envies)). |
+| `LISTO_PRICE_USER_AGENT` | absente : signature de Listo | Facultative, avec `LISTO_PRICE_WATCH` : signature (User-Agent) envoyée en lisant une page. Sans elle, Listo se présente honnêtement (Listo, son numéro de version et l'adresse du projet), ce que beaucoup de boutiques refusent. Y mettre la signature d'un navigateur contourne certains refus : c'est votre choix et votre responsabilité ([guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#prix-des-envies)). |
 | `LISTO_MCP` | absente : désactivé | `on` active l'accès des assistants IA, par exemple Claude ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Toute autre valeur : désactivé. |
 | `LISTO_MCP_SITES` | absente : tous les assistants IA | Facultative : sites des assistants IA acceptés, séparés par des virgules (par exemple `claude.ai,claude.com`), en plus des applications de l'ordinateur (`localhost`). Absente : tout assistant IA qui suit le standard peut demander l'accès, toujours après votre accord ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Une valeur mal écrite (`https://`, chemin, port, adresse IP, `*`) : Listo ne démarre pas et l'explique dans `docker logs`. |
 | `LISTO_PUSH` | absente : désactivées | `on` active les notifications ([6.8 Activer la fonction sur le serveur](#notif-serveur)) ; clés créées dans `secrets/vapid.json`. Toute autre valeur : désactivées. |

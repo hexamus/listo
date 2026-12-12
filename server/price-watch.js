@@ -31,6 +31,7 @@ import zlib from 'node:zlib';
 import { cleanLink, PRICE_MAX_CENTS } from '../public/js/wishes.js';
 import { consoleLocale } from './config.js';
 import { translate } from '../public/js/i18n.js';
+import { userAgent as listoAgent } from './products.js';
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -45,7 +46,6 @@ export const CACHE_MAX = 300;
 // passage (le ménage de l'application passe toutes les heures)
 export const REFRESH_EVERY_MS = 24 * HOUR;
 export const REFRESH_BATCH = 10;
-const PROJECT_URL = 'https://github.com/magicgg91/listo';
 
 // --- Adresses autorisées ---
 
@@ -124,20 +124,27 @@ export function guardedLookup(hostname, options, callback) {
 
 // --- Lecture d'une page ---
 
-export function userAgent(version = '0') {
-  return `Listo/${version} (+${PROJECT_URL})`;
-}
+// Signature envoyée : celle réglée par l'Admin (LISTO_PRICE_USER_AGENT), sinon
+// « Listo/<version> (+adresse du projet) »
+export const userAgent = (custom = null) => custom || listoAgent();
 
 // Une demande, sans suivre de redirection : { status, location, html }
 // (html : texte de la page, au plus MAX_BYTES octets décompressés)
-export function getOnce(url, { agent, timeoutMs, maxBytes, lookup = guardedLookup, httpsImpl = https, httpImpl = http }) {
+export function getOnce(url, { agent, timeoutMs, maxBytes, json = false, lookup = guardedLookup, httpsImpl = https, httpImpl = http }) {
   return new Promise((resolve, reject) => {
     const transport = url.protocol === 'https:' ? httpsImpl : httpImpl;
     const req = transport.request(url, {
       method: 'GET',
       lookup,
       timeout: timeoutMs,
-      headers: { 'User-Agent': agent, Accept: 'text/html,application/xhtml+xml', 'Accept-Encoding': 'gzip, deflate, br', 'Accept-Language': 'fr,en;q=0.8' },
+      // En-têtes d'une navigation ordinaire (certains sites refusent les demandes qui n'en ont pas)
+      headers: {
+        'User-Agent': agent,
+        Accept: json ? 'application/json' : 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Encoding': 'gzip, deflate, br',
+        'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8',
+        ...(json ? {} : { 'Upgrade-Insecure-Requests': '1', 'Sec-Fetch-Dest': 'document', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Site': 'none', 'Sec-Fetch-User': '?1' }),
+      },
     }, (res) => {
       const status = res.statusCode ?? 0;
       if (status >= 300 && status < 400) {
@@ -149,7 +156,7 @@ export function getOnce(url, { agent, timeoutMs, maxBytes, lookup = guardedLooku
         return resolve({ status, location: null, html: '' });
       }
       const type = String(res.headers['content-type'] ?? '').toLowerCase();
-      if (!/^(text\/html|application\/xhtml\+xml)/.test(type)) {
+      if (!(json ? /^(application\/json|text\/javascript|application\/javascript)/ : /^(text\/html|application\/xhtml\+xml)/).test(type)) {
         res.resume();
         return resolve({ status: 415, location: null, html: '' });
       }
@@ -192,11 +199,11 @@ export function getOnce(url, { agent, timeoutMs, maxBytes, lookup = guardedLooku
 // Lit la page d'un lien : { html }, ou { notFound: true } (404, 410, redirection
 // vers une adresse refusée…). Toute autre réponse est une erreur.
 // Les tests remplacent `once` (aucun vrai réseau).
-export async function fetchPage(link, { agent = userAgent(), timeoutMs = TIMEOUT_MS, maxBytes = MAX_BYTES, once = getOnce, lookup } = {}) {
+export async function fetchPage(link, { agent = userAgent(), timeoutMs = TIMEOUT_MS, maxBytes = MAX_BYTES, json = false, once = getOnce, lookup } = {}) {
   let url = allowedUrl(link);
   if (!url) return { notFound: true };
   for (let step = 0; step <= MAX_REDIRECTS; step += 1) {
-    const res = await once(url, { agent, timeoutMs, maxBytes, lookup });
+    const res = await once(url, { agent, timeoutMs, maxBytes, json, lookup });
     if (res.status >= 300 && res.status < 400) {
       // Redirection : relue et revérifiée comme une adresse neuve
       let next = null;
@@ -214,7 +221,12 @@ export async function fetchPage(link, { agent = userAgent(), timeoutMs = TIMEOUT
     // anti-robot) : un cas à part, annoncé tel quel à la personne
     if ([401, 403, 429, 503].includes(res.status)) throw Object.assign(new Error(`HTTP ${res.status}`), { blocked: true });
     if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
-    return { html: res.html };
+    if (!json) return { html: res.html };
+    try {
+      return { json: JSON.parse(res.html) };
+    } catch {
+      return { notFound: true };
+    }
   }
   return { notFound: true }; // trop de redirections
 }
@@ -328,6 +340,45 @@ function fromMicrodata(html) {
   return null;
 }
 
+// --- Boutiques Shopify ---
+// Beaucoup de boutiques (« …/products/<nom> ») tournent sur Shopify, qui
+// publie chaque produit en JSON à l'adresse « <produit>.js » (prix en
+// centimes, un prix par déclinaison). Utilisé quand la page elle-même est
+// refusée ou n'a pas de prix lisible.
+
+// Adresse du produit -> adresse JSON, ou null (ce n'est pas une adresse de produit)
+export function shopifyUrl(link) {
+  let url;
+  try {
+    url = new URL(link);
+  } catch {
+    return null;
+  }
+  const match = url.pathname.match(/^((?:\/[A-Za-z]{2}(?:-[A-Za-z]{2})?)?\/(?:collections\/[^/]+\/)?products\/[^/.]+)\/?$/);
+  if (!match) return null;
+  const alt = new URL(`${url.origin}${match[1]}.js`);
+  const variant = url.searchParams.get('variant');
+  if (variant && /^\d{1,20}$/.test(variant)) alt.searchParams.set('variant', variant);
+  return alt.href;
+}
+
+// JSON d'un produit Shopify -> prix en centimes de la déclinaison choisie
+// (?variant=…), sinon du produit ; null si rien de lisible
+export function shopifyPrice(data, link) {
+  if (!data || typeof data !== 'object') return null;
+  let variant = null;
+  try {
+    variant = new URL(link).searchParams.get('variant');
+  } catch {
+    variant = null;
+  }
+  const chosen = variant && Array.isArray(data.variants) ? data.variants.find((v) => String(v?.id) === variant) : null;
+  const raw = chosen ? chosen.price : data.price ?? data.variants?.[0]?.price;
+  // .js : entier en centimes ; sinon texte « 24.90 »
+  const cents = Number.isInteger(raw) ? raw : parseAmount(raw);
+  return Number.isInteger(cents) && cents > 0 && cents <= PRICE_MAX_CENTS ? { cents, currency: null } : null;
+}
+
 // --- Limites de débit ---
 
 function createWindow({ max, now }) {
@@ -367,6 +418,7 @@ export function createPriceWatch({ config, now = Date.now, request = fetchPage, 
   const accounts = createWindow({ max: ACCOUNT_PER_MINUTE, now });
   const total = createWindow({ max: TOTAL_PER_MINUTE, now });
   const lang = consoleLocale(config);
+  const agent = userAgent(config.priceUserAgent);
   const UNAVAILABLE = { status: 'unavailable' };
 
   const enabled = () => config.priceWatch === true;
@@ -374,16 +426,30 @@ export function createPriceWatch({ config, now = Date.now, request = fetchPage, 
   async function ask(link) {
     if (!total.take('all')) return UNAVAILABLE;
     try {
-      const page = await request(link);
-      let result;
-      if (page?.notFound || !page?.html) {
-        result = { status: 'notfound' };
-      } else {
-        const price = extractPrice(page.html);
-        if (!price) result = { status: 'notfound' };
-        else if (price.currency && price.currency !== (config.currency ?? 'EUR')) result = { status: 'currency', currency: price.currency };
-        else result = { status: 'found', priceCents: price.cents };
+      // 1) la page ; 2) à défaut, l'adresse JSON d'une boutique Shopify
+      let price = null;
+      let failure = null;
+      try {
+        const page = await request(link, { agent });
+        price = page?.html ? extractPrice(page.html) : null;
+      } catch (err) {
+        failure = err;
       }
+      if (!price) {
+        const alt = shopifyUrl(link);
+        if (alt) {
+          try {
+            price = shopifyPrice((await request(alt, { agent, json: true }))?.json, link);
+          } catch (err) {
+            failure ??= err;
+          }
+        }
+      }
+      if (!price && failure) throw failure;
+      let result;
+      if (!price) result = { status: 'notfound' };
+      else if (price.currency && price.currency !== (config.currency ?? 'EUR')) result = { status: 'currency', currency: price.currency };
+      else result = { status: 'found', priceCents: price.cents };
       cache.delete(link);
       cache.set(link, { result, until: now() + CACHE_MS });
       while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);

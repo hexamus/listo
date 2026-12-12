@@ -58,6 +58,11 @@ services:
       # addresses typed by accounts (private addresses and ports other than
       # 80 and 443 are always refused). Uncomment the line below to turn it on.
       # - LISTO_PRICE_WATCH=on
+      # Optional, with LISTO_PRICE_WATCH: signature (User-Agent) sent when
+      # reading a page. Without it, Listo introduces itself honestly, which
+      # many shops refuse (HTTP 403 or 429). Setting it to a browser's
+      # signature gets around some refusals: your choice and responsibility.
+      # - LISTO_PRICE_USER_AGENT=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36
       # LISTO_MCP: access for AI assistants (Claude, for example), off by
       # default and deliberately left out of here; to turn it on, first read
       # docs/guide.en.md, chapter “AI assistants (MCP)” (real trial before

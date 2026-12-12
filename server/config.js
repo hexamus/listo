@@ -46,6 +46,11 @@ export function loadConfig(env = process.env) {
     // DÉSACTIVÉ par défaut : le serveur appelle alors des adresses écrites
     // par les comptes. LISTO_PRICE_WATCH=on l'active.
     priceWatch: String(env.LISTO_PRICE_WATCH ?? '').trim().toLowerCase() === 'on',
+    // Signature (User-Agent) envoyée en lisant la page d'un lien. Facultative :
+    // sans elle, Listo se présente honnêtement (« Listo/<version> (+adresse du
+    // projet) »), ce que beaucoup de boutiques refusent (403, 429). Une valeur
+    // mal formée est ignorée.
+    priceUserAgent: validUserAgent(env.LISTO_PRICE_USER_AGENT),
 
     // Accès depuis Claude (serveur MCP et autorisation OAuth, voir
     // docs/mcp-cadrage.md). DÉSACTIVÉ par défaut : seul LISTO_MCP=on
@@ -127,6 +132,15 @@ export function validContact(value) {
   if (typeof value !== 'string') return null;
   const contact = value.trim();
   return /^[A-Za-z0-9@.:/\-_+~ ]{1,100}$/.test(contact) ? contact : null;
+}
+
+// Signature (User-Agent) facultative pour la lecture des prix : 8 à 200
+// caractères ASCII imprimables, sans rien d'autre (pas de saut de ligne :
+// jamais d'en-tête en plus). Toute autre valeur donne null (signature d'origine).
+export function validUserAgent(value) {
+  if (typeof value !== 'string') return null;
+  const agent = value.trim();
+  return /^[\x20-\x7e]{8,200}$/.test(agent) ? agent : null;
 }
 
 // Identifiant du client chez le fournisseur d'identité (client_id)

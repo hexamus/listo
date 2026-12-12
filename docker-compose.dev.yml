@@ -39,6 +39,7 @@ services:
       # - LISTO_PRODUCT_LOOKUP=off
       # - LISTO_PRODUCT_CONTACT=https://listo.exemple.fr/contact
       # - LISTO_PRICE_WATCH=on
+      # - LISTO_PRICE_USER_AGENT=Mozilla/5.0 (X11; Linux x86_64) Chrome/130 Safari/537.36
       # LISTO_MCP: access for AI assistants, off by default (“AI assistants
       # (MCP)” chapter). Optional: only accept these websites.
       # - LISTO_MCP_SITES=claude.ai,claude.com

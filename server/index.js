@@ -31,6 +31,11 @@ if (process.env.LISTO_PRODUCT_CONTACT?.trim() && !config.productContact) {
   console.warn(translate(lang, 'demarrage.contactIgnore'));
 }
 
+// Signature de lecture des prix mal formée : ignorée (sans l'afficher), Listo démarre
+if (process.env.LISTO_PRICE_USER_AGENT?.trim() && !config.priceUserAgent) {
+  console.warn(translate(lang, 'demarrage.signaturePrixIgnoree'));
+}
+
 // 1. Base de données (créée au premier démarrage, mise à jour ensuite).
 // Base toute neuve : aucun magasin ni rayon au départ, quelle que soit la
 // langue ; une base existante ne change jamais.

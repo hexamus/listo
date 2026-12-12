@@ -12,9 +12,9 @@ import { once } from 'node:events';
 import { startTestApp, setupAdmin, addUser, login } from './helpers.js';
 import {
   isPublicAddress, allowedUrl, guardedLookup, parseAmount, extractPrice, fetchPage, createPriceWatch,
-  ACCOUNT_PER_MINUTE, CACHE_MS, REFRESH_EVERY_MS,
+  ACCOUNT_PER_MINUTE, CACHE_MS, REFRESH_EVERY_MS, shopifyUrl, shopifyPrice, userAgent,
 } from '../server/price-watch.js';
-import { loadConfig } from '../server/config.js';
+import { loadConfig, validUserAgent } from '../server/config.js';
 import fr from '../public/js/i18n/fr.js';
 import en from '../public/js/i18n/en.js';
 
@@ -150,9 +150,9 @@ function service({ priceWatch = true, currency = 'EUR', request, now = () => 0 }
   const watch = createPriceWatch({
     config: { ...loadConfig({}), priceWatch, currency },
     now,
-    request: async (link) => {
+    request: async (link, options) => {
       asked.push(link);
-      return request(link);
+      return request(link, options);
     },
     log: () => {},
   });
@@ -462,4 +462,64 @@ test('lecture réelle : page compressée (gzip, br, deflate), flux coupé trop l
   assert.deepEqual([(await get('/redir')).status, (await get('/redir')).location], [302, '/plain']);
   // Serveur qui distille sa réponse : coupé par le délai total
   await assert.rejects(get('/lent', { timeoutMs: 300 }), /délai/);
+});
+
+// --- Boutiques Shopify, signature ---
+
+test('Shopify : adresse JSON du produit, déclinaison choisie, jamais pour une autre adresse', () => {
+  assert.equal(shopifyUrl('https://boutique.fr/products/sweat-sauge'), 'https://boutique.fr/products/sweat-sauge.js');
+  assert.equal(shopifyUrl('https://boutique.fr/fr-eu/products/sechoir?variant=51007647481954&utm_source=fb'), 'https://boutique.fr/fr-eu/products/sechoir.js?variant=51007647481954');
+  assert.equal(shopifyUrl('https://boutique.fr/collections/hiver/products/chausson/'), 'https://boutique.fr/collections/hiver/products/chausson.js');
+  assert.equal(shopifyUrl('https://boutique.fr/products/chausson?variant=abc'), 'https://boutique.fr/products/chausson.js', 'déclinaison invalide : ignorée');
+  for (const other of ['https://www.lego.com/fr-fr/product/mini-40975', 'https://boutique.fr/', 'https://boutique.fr/products/', 'https://boutique.fr/products/a/b', 'https://boutique.fr/pages/products/x.js', 'pas une adresse', '']) {
+    assert.equal(shopifyUrl(other), null, other);
+  }
+  const data = { price: 2490, variants: [{ id: 11, price: 2490 }, { id: 22, price: 3000 }] };
+  assert.deepEqual(shopifyPrice(data, 'https://b.fr/products/a'), { cents: 2490, currency: null });
+  assert.deepEqual(shopifyPrice(data, 'https://b.fr/products/a?variant=22'), { cents: 3000, currency: null });
+  assert.deepEqual(shopifyPrice({ variants: [{ id: 1, price: '19.90' }] }, 'https://b.fr/products/a'), { cents: 1990, currency: null });
+  for (const bad of [null, 'x', {}, { price: 0 }, { price: -5 }, { price: 99999999999 }, { price: 'gratuit' }]) assert.equal(shopifyPrice(bad, 'https://b.fr/products/a'), null, JSON.stringify(bad));
+});
+
+test('service : page refusée (403) mais boutique Shopify = prix lu par l\'adresse JSON ; sinon le refus est annoncé', async () => {
+  const asked = [];
+  const { watch } = service({
+    request: async (link, options) => {
+      asked.push([link, Boolean(options?.json)]);
+      if (options?.json && link.startsWith('https://shop.fr/')) return { json: { price: 3290, variants: [{ id: 5, price: 3290 }] } };
+      throw Object.assign(new Error('HTTP 403'), { blocked: true });
+    },
+  });
+  assert.deepEqual(await watch.detect('https://shop.fr/products/sweat'), { status: 'found', priceCents: 3290 });
+  assert.deepEqual(asked, [['https://shop.fr/products/sweat', false], ['https://shop.fr/products/sweat.js', true]]);
+  // Pas une adresse de produit Shopify : le refus est annoncé, une seule demande
+  asked.length = 0;
+  assert.deepEqual(await watch.detect('https://www.lego.com/fr-fr/product/mini-40975'), { status: 'blocked' });
+  assert.equal(asked.length, 1);
+  // Boutique Shopify dont l'adresse JSON est refusée aussi : refus annoncé
+  assert.deepEqual(await watch.detect('https://autre.fr/products/x'), { status: 'blocked' });
+});
+
+test('service : page sans prix lisible + adresse JSON Shopify = prix trouvé', async () => {
+  const { watch } = service({
+    request: async (link, options) => (options?.json ? { json: { price: 1500 } } : { html: '<p>prix écrit par JavaScript</p>' }),
+  });
+  assert.deepEqual(await watch.detect('https://shop.fr/products/lampe'), { status: 'found', priceCents: 1500 });
+});
+
+test('signature : celle de l\'Admin si elle est bien formée, sinon celle de Listo ; jamais dans les journaux', async () => {
+  assert.equal(validUserAgent('Mozilla/5.0 (X11; Linux x86_64) Chrome/130.0.0.0 Safari/537.36'), 'Mozilla/5.0 (X11; Linux x86_64) Chrome/130.0.0.0 Safari/537.36');
+  for (const bad of ['court', 'a'.repeat(201), 'ligne\nen plus: x', 'accentué é pas permis', '', '   ', null, undefined, 42]) assert.equal(validUserAgent(bad), null, String(bad));
+  assert.equal(loadConfig({ LISTO_PRICE_USER_AGENT: 'Mozilla/5.0 Chrome/130' }).priceUserAgent, 'Mozilla/5.0 Chrome/130');
+  assert.equal(loadConfig({}).priceUserAgent, null);
+  assert.match(userAgent(), /^Listo\/\d+\.\d+\.\d+ \(\+https:\/\/github\.com\/magicgg91\/listo\)$/);
+  assert.equal(userAgent('Mozilla/5.0 Chrome/130'), 'Mozilla/5.0 Chrome/130');
+  // Transmise à la lecture des pages
+  const seen = [];
+  const custom = createPriceWatch({ config: { ...loadConfig({}), priceWatch: true, priceUserAgent: 'Mozilla/5.0 Chrome/130' }, request: async (link, options) => { seen.push(options.agent); return { html: PAGE }; }, log: () => {} });
+  await custom.detect('https://exemple.fr/p');
+  const plain = createPriceWatch({ config: { ...loadConfig({}), priceWatch: true }, request: async (link, options) => { seen.push(options.agent); return { html: PAGE }; }, log: () => {} });
+  await plain.detect('https://exemple.fr/p');
+  assert.equal(seen[0], 'Mozilla/5.0 Chrome/130');
+  assert.match(seen[1], /^Listo\//);
 });
