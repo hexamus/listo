@@ -55,6 +55,8 @@ export default {
   'demarrage.majImpossible': 'Update check failed: {reason}',
   'demarrage.produitImpossible': 'Product lookup failed: {reason}',
   'demarrage.prixImpossible': 'Price lookup failed: {reason}',
+  'demarrage.prixActif': 'Wish price detection enabled (Listo signature).',
+  'demarrage.prixActifSignature': 'Wish price detection enabled (custom LISTO_PRICE_USER_AGENT signature).',
   'demarrage.signaturePrixIgnoree': 'LISTO_PRICE_USER_AGENT ignored: 8 to 200 plain characters (letters, digits, punctuation) expected. Default signature used.',
   'demarrage.raison.delai': 'timed out',
   'demarrage.raison.http': 'HTTP response {status}',

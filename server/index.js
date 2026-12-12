@@ -36,6 +36,12 @@ if (process.env.LISTO_PRICE_USER_AGENT?.trim() && !config.priceUserAgent) {
   console.warn(translate(lang, 'demarrage.signaturePrixIgnoree'));
 }
 
+// Détection du prix des envies : dit au démarrage si elle est active et avec quelle
+// signature (jamais la valeur de la signature elle-même)
+if (config.priceWatch) {
+  console.log(translate(lang, config.priceUserAgent ? 'demarrage.prixActifSignature' : 'demarrage.prixActif'));
+}
+
 // 1. Base de données (créée au premier démarrage, mise à jour ensuite).
 // Base toute neuve : aucun magasin ni rayon au départ, quelle que soit la
 // langue ; une base existante ne change jamais.

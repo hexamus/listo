@@ -63,6 +63,8 @@ export default {
   'demarrage.majImpossible': 'Vérification de mise à jour impossible : {reason}',
   'demarrage.produitImpossible': 'Recherche de produit impossible : {reason}',
   'demarrage.prixImpossible': 'Lecture du prix impossible : {reason}',
+  'demarrage.prixActif': 'Détection du prix des envies activée (signature de Listo).',
+  'demarrage.prixActifSignature': 'Détection du prix des envies activée (signature personnalisée LISTO_PRICE_USER_AGENT).',
   'demarrage.signaturePrixIgnoree': 'LISTO_PRICE_USER_AGENT ignorée : 8 à 200 caractères simples (lettres, chiffres, signes) attendus. Signature d\'origine utilisée.',
   'demarrage.raison.delai': 'délai dépassé',
   'demarrage.raison.http': 'réponse HTTP {status}',
