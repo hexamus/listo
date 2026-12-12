@@ -143,13 +143,42 @@ test('déjà relié entre-temps à un autre compte du fournisseur : 409, rien de
   assert.equal(subOf(app, 'lea'), null);
 });
 
-test('Utilisateur et Invité : toujours reliés d\'office par leur identifiant (inchangé)', async (t) => {
+test('SEC-04 : Utilisateur et Invité qui se connectent avec leur mot de passe tapent aussi une fois leur mot de passe Listo', async (t) => {
   const fake = fakeAuthelia({ users: PEOPLE });
   const app = await oidcApp(t, fake);
   await setupAdmin(app);
   await addUser(app.db, { username: 'lea', password: 'MotDePasse-lea' });
   const browser = app.client();
-  assert.equal(await signIn(browser, fake, 'lea', { link: false }), '/#/listes');
+  assert.equal(await signIn(browser, fake, 'lea', { link: false }), '/#/connexion?authelia=relier');
+  assert.equal(subOf(app, 'lea'), null, 'pas relié avant le mot de passe');
+  assert.equal((await browser.get('/api/me')).status, 401);
+  assert.equal((await browser.post('/api/login/relier', { password: 'MotDePasseAdmin!' })).status, 401, 'mot de passe d\'un autre compte');
+  assert.equal(subOf(app, 'lea'), null);
+  const ok = await browser.post('/api/login/relier', { password: 'MotDePasse-lea' });
+  assert.equal(ok.status, 200);
+  assert.equal(subOf(app, 'lea'), 'sub-lea');
+  assert.equal((await browser.get('/api/me')).body.user.loginMethod, 'oidc');
+  assert.equal(journal(app, 'oidc_link_password_requested').length, 1);
+  // Une fois relié : plus jamais de mot de passe demandé
+  assert.equal(await signIn(app.client(), fake, 'lea', { link: false }), '/#/listes');
+
+  // Invité : même règle
+  const guestFake = fakeAuthelia({ users: { invite: { sub: 'sub-invite', username: 'invite', name: 'Invité' } } });
+  const other = await oidcApp(t, guestFake);
+  await setupAdmin(other);
+  await addUser(other.db, { username: 'invite', password: 'MotDePasse-invite', guest: 1 });
+  assert.equal(await signIn(other.client(), guestFake, 'invite', { link: false }), '/#/connexion?authelia=relier');
+  assert.equal(await signIn(other.client(), guestFake, 'invite', { link: 'MotDePasse-invite' }), '/#/listes');
+  assert.equal(subOf(other, 'invite'), 'sub-invite');
+});
+
+test('SEC-04 : un compte « … seulement » (sans mot de passe utilisable) reste relié d\'office par son identifiant', async (t) => {
+  const fake = fakeAuthelia({ users: PEOPLE });
+  const app = await oidcApp(t, fake);
+  await setupAdmin(app);
+  await addUser(app.db, { username: 'lea', password: 'MotDePasse-lea' });
+  app.db.prepare("UPDATE users SET sso_only = 1 WHERE username = 'lea'").run();
+  assert.equal(await signIn(app.client(), fake, 'lea', { link: false }), '/#/listes');
   assert.equal(subOf(app, 'lea'), 'sub-lea');
   assert.equal(journal(app, 'oidc_link_password_requested').length, 0);
 });

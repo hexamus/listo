@@ -22,7 +22,7 @@ export default {
   'connexion.oidc.bouton': 'Sign in with {name}',
   // Admin account not yet linked to the identity provider (December 8, 2026)
   'connexion.relier.titre': 'Link your account',
-  'connexion.relier.texte': 'First sign-in to this Admin account with {name}: to check that it\'s really you, type your Listo password once.',
+  'connexion.relier.texte': 'First sign-in to your account with {name}: to check that it\'s really you, type your Listo password once.',
   'connexion.relier.motDePasse': 'Listo password',
   'connexion.relier.bouton': 'Link and sign in',
   'connexion.relier.erreurVide': 'Type your Listo password.',
