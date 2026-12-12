@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 260,
+      "date": "2026-12-12",
+      "items": [
+        {
+          "kind": "fix",
+          "fr": "Projets, sur le téléphone : après avoir ouvert puis fermé une carte, la colonne reste là où vous étiez au lieu de remonter tout en haut.",
+          "en": "Projects, on the phone: after opening and closing a card, the column stays where you were instead of jumping back to the top."
+        }
+      ]
+    },
+    {
       "version": 259,
       "date": "2026-12-12",
       "items": [
