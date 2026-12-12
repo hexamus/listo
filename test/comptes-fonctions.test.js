@@ -201,7 +201,7 @@ test('migration 48 : quatre colonnes à 1 pour les comptes existants, 0 ou 1 seu
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(schemaVersion(db), 65);
+  assert.equal(schemaVersion(db), 66);
   assert.equal(MIGRATIONS.length, 65);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
   assert.deepEqual(after.map(({ notes_allowed, projects_allowed, projects_create, mcp_allowed, lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, ...rest }) => rest), before);
@@ -210,7 +210,7 @@ test('migration 48 : quatre colonnes à 1 pour les comptes existants, 0 ou 1 seu
     assert.throws(() => db.prepare(`UPDATE users SET ${column} = 2 WHERE id = 2`).run(), /CHECK/, column);
   }
   migrate(db);
-  assert.equal(schemaVersion(db), 65);
+  assert.equal(schemaVersion(db), 66);
 });
 
 test('nouveau compte : Utilisateur tout autorisé ; invité rien d\'autorisé ni d\'allumé ; cases choisies dans « Nouveau compte », allumées pour un invité ; journal', async (t) => {

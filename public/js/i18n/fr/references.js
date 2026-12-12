@@ -39,6 +39,10 @@ export default {
   'references.historique.nomInvalide': 'Nom invalide (1 à 100 caractères, sans caractère de contrôle).',
   'references.historique.rayonInconnu': 'Rayon inconnu ou désactivé.',
 
+  // Prix d'une envie (routes/price.js)
+  'references.prix.enviesSeulement': 'Le prix automatique existe seulement dans les listes d\'envies.',
+  'references.prix.tropDeRecherches': 'Trop de recherches. Réessayez dans une minute.',
+
   // Mode scan (routes/products.js)
   'references.scan.coursesSeulement': 'Le scan existe seulement dans les listes de courses.',
   'references.scan.tropDeRecherches': 'Trop de recherches. Réessayez dans une minute.',

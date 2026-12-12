@@ -39,6 +39,10 @@ export default {
   'references.historique.nomInvalide': 'Invalid name (1 to 100 characters, no control characters).',
   'references.historique.rayonInconnu': 'Unknown or disabled aisle.',
 
+  // Prix d'une envie (routes/price.js)
+  'references.prix.enviesSeulement': 'Automatic price only exists in wish lists.',
+  'references.prix.tropDeRecherches': 'Too many lookups. Try again in a minute.',
+
   // Mode scan (routes/products.js)
   'references.scan.coursesSeulement': 'Scanning only works in shopping lists.',
   'references.scan.tropDeRecherches': 'Too many searches. Try again in a minute.',

@@ -279,7 +279,7 @@ test('migration 57 : colonne repeat_interval (1 à 365), \'2week\' devient des s
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(schemaVersion(db), 65);
+  assert.equal(schemaVersion(db), 66);
   const rows = Object.fromEntries(db.prepare('SELECT id, repeat, repeat_interval, changed_at FROM appointments').all().map((r) => [r.id, r]));
   assert.deepEqual([rows.piscine.repeat, rows.piscine.repeat_interval], ['week', 2]);
   assert.notEqual(rows.piscine.changed_at, 'c', 'envoyé de nouveau aux téléphones');

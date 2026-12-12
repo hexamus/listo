@@ -50,7 +50,7 @@ test('migration 58 : chaque valeur convertie (« Toute la journée » 1440 → l
 
   const before = Date.now();
   const db = openDatabase(file);
-  assert.equal(schemaVersion(db), 65);
+  assert.equal(schemaVersion(db), 66);
   assert.deepEqual(db.prepare('SELECT id, reminders FROM items ORDER BY id').all(),
     [{ id: 'aucun', reminders: null }, { id: 'i0', reminders: 'b0' }, { id: 'i1440', reminders: 'b1440' }, { id: 'i60', reminders: 'b60' }]);
   assert.equal(db.prepare("SELECT reminders FROM cards WHERE id = 'k'").pluck().get(), 'b30');

@@ -551,6 +551,8 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
         ean: op.ean ?? null, // code-barres (listes de courses), déjà normalisé
         link: op.link ?? null, // lien web (listes d'envies)
         priceCents: op.priceCents ?? null, // prix indicatif (listes d'envies)
+        priceAuto: op.priceAuto === true, // prix relu chaque jour sur la page du lien
+        priceCheckedAt: null, // dernier contrôle (posé par le serveur)
         priority: op.priority ?? 'normal', // priorité et échéance dès l'ajout (comme le serveur)
         dueDate: op.dueDate ?? null,
         repeat: op.repeat ?? null, // répétition (listes de tâches, repeat.js)
@@ -581,7 +583,7 @@ export function applyOp(state, op, { user, now, hint = {} } = {}) {
       const next = { ...item, updatedAt: now };
       // Seuls les champs présents changent (dueDate: null efface l'échéance,
       // ean: null le code-barres)
-      for (const field of ['name', 'quantity', 'note', 'aisleId', 'storeId', 'priority', 'dueDate', 'repeat', 'assignedTo', 'assignMode', 'assignPeople', 'dueTime', 'ean', 'link', 'priceCents', 'parentId']) if (op[field] !== undefined) next[field] = op[field];
+      for (const field of ['name', 'quantity', 'note', 'aisleId', 'storeId', 'priority', 'dueDate', 'repeat', 'assignedTo', 'assignMode', 'assignPeople', 'dueTime', 'ean', 'link', 'priceCents', 'priceAuto', 'parentId']) if (op[field] !== undefined) next[field] = op[field];
       // Attribution (mêmes règles que le serveur, assign.js) : une personne
       // demandée seule fait repasser en « une personne », sauf si c'est la
       // personne de cette fois d'un tour ; plusieurs : personne « de cette fois »

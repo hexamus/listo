@@ -42,6 +42,11 @@ export function loadConfig(env = process.env) {
     // Food Facts, bouton « Scanner » masqué).
     productLookup: String(env.LISTO_PRODUCT_LOOKUP ?? '').trim().toLowerCase() !== 'off',
 
+    // Prix d'une envie lu sur la page de son lien (server/price-watch.js).
+    // DÉSACTIVÉ par défaut : le serveur appelle alors des adresses écrites
+    // par les comptes. LISTO_PRICE_WATCH=on l'active.
+    priceWatch: String(env.LISTO_PRICE_WATCH ?? '').trim().toLowerCase() === 'on',
+
     // Accès depuis Claude (serveur MCP et autorisation OAuth, voir
     // docs/mcp-cadrage.md). DÉSACTIVÉ par défaut : seul LISTO_MCP=on
     // l'active. Désactivé, toutes ses adresses (/.well-known/…, /oauth/…,

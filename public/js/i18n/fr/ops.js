@@ -58,6 +58,8 @@ export default {
   'ops.reglageApresAjoutInvalide': 'Réglage « Après l\'ajout » invalide.',
   'ops.lienInvalide': 'Lien invalide : une adresse web en http ou https, 500 caractères au plus.',
   'ops.prixInvalide': 'Prix invalide (de 0 à 100 000).',
+  'ops.prixAutoSansLien': 'Le prix automatique demande un lien.',
+  'ops.prixAutoInvalide': 'Réglage du prix automatique invalide.',
   'ops.prenomInvalide': 'Prénom invalide (1 à {max} caractères).',
   'ops.iconeInconnue': 'Icône inconnue.',
   'ops.lienPrixPasIci': 'Le lien et le prix ne se choisissent que dans une liste d\'envies.',

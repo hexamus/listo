@@ -145,7 +145,7 @@ test('migration 47 : colonne guest à 0 pour tous, rien d\'autre ne change ; la 
   assert.throws(() => db.prepare('UPDATE users SET guest = 2 WHERE id = 2').run(), /CHECK/);
   // Relancer les migrations ne refait rien
   migrate(db);
-  assert.equal(schemaVersion(db), 65);
+  assert.equal(schemaVersion(db), 66);
 });
 
 // --- Une seule lecture du rôle ---

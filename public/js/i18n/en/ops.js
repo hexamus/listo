@@ -58,6 +58,8 @@ export default {
   'ops.reglageApresAjoutInvalide': 'Invalid “After adding” setting.',
   'ops.lienInvalide': 'Invalid link: a web address starting with http or https, 500 characters max.',
   'ops.prixInvalide': 'Invalid price (from 0 to 100,000).',
+  'ops.prixAutoSansLien': 'Automatic price needs a link.',
+  'ops.prixAutoInvalide': 'Invalid automatic price setting.',
   'ops.prenomInvalide': 'Invalid first name (1 to {max} characters).',
   'ops.iconeInconnue': 'Unknown icon.',
   'ops.lienPrixPasIci': 'A link and a price can only be set in a wish list.',

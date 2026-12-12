@@ -54,6 +54,7 @@ export default {
   // Services extérieurs
   'demarrage.majImpossible': 'Update check failed: {reason}',
   'demarrage.produitImpossible': 'Product lookup failed: {reason}',
+  'demarrage.prixImpossible': 'Price lookup failed: {reason}',
   'demarrage.raison.delai': 'timed out',
   'demarrage.raison.http': 'HTTP response {status}',
   'demarrage.raison.autreSite': 'response from another site',

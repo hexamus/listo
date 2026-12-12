@@ -43,6 +43,8 @@ import { loadChangelog } from './changelog.js';
 import { newestVersion } from '../public/js/changelog.js';
 import { createProductLookup, fetchProduct } from './products.js';
 import { productRoutes } from './routes/products.js';
+import { createPriceWatch, fetchPage } from './price-watch.js';
+import { priceRoutes } from './routes/price.js';
 import { referenceRoutes } from './routes/references.js';
 import { createOAuthService } from './oauth.js';
 import { fetchClientMetadata } from './oauth-clients.js';
@@ -135,6 +137,8 @@ export const APP_PERMISSIONS_POLICY = PERMISSIONS_POLICY.replace('microphone=()'
 //   à côté de la base). La sauvegarde est programmée par index.js.
 // - githubRequest : demande à l'API de GitHub (vérification de mise à jour ;
 //   les tests la remplacent : aucun vrai réseau)
+// - priceRequest : lecture de la page d'un lien (prix des envies ; les tests la
+//   remplacent, aucun vrai réseau)
 // - productRequest : demande à Open Food Facts (mode scan ; les tests la
 //   remplacent : aucun vrai réseau)
 // - clientMetadataRequest : lecture du document d'identification (CIMD)
@@ -162,6 +166,7 @@ export function createApp({
   backupDir = path.join(path.dirname(config.dbPath), 'backups'),
   githubRequest = fetchGithub,
   productRequest = fetchProduct,
+  priceRequest = fetchPage,
   clientMetadataRequest = fetchClientMetadata,
   vapidKeys = null,
   pushRequest = fetchPush,
@@ -223,6 +228,8 @@ export function createApp({
   ctx.updates = createUpdateCheck({ config, now, request: githubRequest, installed: newestVersion(loadChangelog()) });
   // Nom d'un produit à partir de son code-barres (mode scan, voir products.js)
   ctx.products = createProductLookup({ config, now, request: productRequest });
+  // Prix d'une envie lu sur la page de son lien (LISTO_PRICE_WATCH=on, voir price-watch.js)
+  ctx.priceWatch = createPriceWatch({ config, now, request: priceRequest });
   // Autorisation OAuth pour les assistants IA (voir oauth.js). Le service existe
   // toujours, même si LISTO_MCP est désactivé : un mot de passe changé ou un
   // compte désactivé doit révoquer ses connexions dans tous les cas. Seules
@@ -365,6 +372,7 @@ export function createApp({
   api.use(LIST_ROUTE_PATHS, requireLists(ctx));
   api.use(listRoutes(ctx));
   api.use(productRoutes(ctx)); // mode scan (après listRoutes : utilise ctx.lists)
+  api.use(priceRoutes(ctx));   // prix d'une envie (après listRoutes : utilise ctx.lists)
   api.use(referenceRoutes(ctx)); // nouveau magasin ou rayon (après listRoutes : utilise ctx.lists)
   // Écran « Autoriser un assistant IA » (LISTO_MCP=on seulement ; sinon « Route inconnue »)
   if (config.mcp) api.use(oauthConsentRoutes(ctx));
@@ -477,6 +485,9 @@ export function createApp({
     ctx.noteShares.purgeOld();   // (même chose pour les liens des notes)
     ctx.publicAccess.prune();
     ctx.products.prune();        // produits périmés du cache du mode scan
+    ctx.priceWatch.prune();      // prix des envies : cache et compteurs
+    // Prix automatique des envies : quelques envies par passage, sans attendre
+    ctx.priceWatch.refreshDue(ctx.lists).catch(() => {});
     for (const limiter of ctx.publicLimiters) limiter.prune();
     ctx.oauth.purge();           // autorisations des assistants IA : demandes, codes, jetons expirés
     mcp?.prune();                // compteurs d'appels de /mcp

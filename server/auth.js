@@ -112,6 +112,8 @@ export function publicUser(user, config, { method = null } = {}) {
     // (SEC-03) : écran « Activer la double authentification » avant tout
     mustSetupTwoFactor: mustSetupTwoFactor(user, method, config),
     productLookup: config?.productLookup !== false,
+    // Détection du prix d'une envie sur la page de son lien (LISTO_PRICE_WATCH=on)
+    priceWatch: config?.priceWatch === true,
     // Accès depuis Claude (LISTO_MCP=on) : l'adresse à saisir dans Claude,
     // pour afficher l'écran « Connexions Claude » et l'aide ; null sinon
     // (null aussi pour un compte sans « Assistants IA », case de l'Admin :

@@ -1571,6 +1571,16 @@ export const MIGRATIONS = [
   // seule pour tout le monde (canEdit, server/lists.js) et ne compte plus
   // nulle part ; rien n'est effacé.
   'ALTER TABLE lists ADD COLUMN archived_at TEXT;',
+
+  // Migration 66 : prix d'une envie mis à jour automatiquement depuis la page
+  // de son lien (LISTO_PRICE_WATCH=on, server/price-watch.js).
+  // items.price_auto : 1 = le prix est relu une fois par jour (seulement avec
+  // un lien) ; items.price_checked_at : dernier contrôle (NULL : à faire).
+  // Non destructive : deux colonnes vides (0 / NULL) sont ajoutées.
+  `
+  ALTER TABLE items ADD COLUMN price_auto INTEGER NOT NULL DEFAULT 0 CHECK (price_auto IN (0, 1));
+  ALTER TABLE items ADD COLUMN price_checked_at TEXT;
+  `,
 ];
 
 // Migration 60 : la table card_events recréée pour accepter les types

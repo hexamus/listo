@@ -62,6 +62,7 @@ export default {
   // Services extérieurs (server/update-check.js, server/products.js, server/push.js)
   'demarrage.majImpossible': 'Vérification de mise à jour impossible : {reason}',
   'demarrage.produitImpossible': 'Recherche de produit impossible : {reason}',
+  'demarrage.prixImpossible': 'Lecture du prix impossible : {reason}',
   'demarrage.raison.delai': 'délai dépassé',
   'demarrage.raison.http': 'réponse HTTP {status}',
   'demarrage.raison.autreSite': 'réponse venue d\'un autre site',

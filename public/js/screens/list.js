@@ -38,7 +38,7 @@
 import { isShoppingList, isWishList, typeLabel, typeIcon, commasFor, hidesDone } from '../list-types.js';
 import { wishForLabel, formatPrice, parsePrice, priceInputText, cleanLink, LINK_MAX } from '../wishes.js';
 import { h, icon, iconButton, avatar, field, replace, errorNote, multiBadge, LABEL_INPUT, openPickerOnClick } from '../dom.js';
-import { errorMessage } from '../api.js';
+import { errorMessage, post, NetworkError } from '../api.js';
 import * as actions from '../actions.js';
 import { shrinkPhoto, PhotoError, createImagePicker } from '../photo.js';
 import { navigate, goParent, backLabelNow, closeOverlays } from '../router.js';
@@ -1888,6 +1888,68 @@ export function renderList(listId, onLeave) {
     const linkField = field(t('liste.fiche.lien'), linkInput);
     const priceInput = h('input', { class: 'input', type: 'text', inputmode: 'decimal', value: priceInputText(item.priceCents), maxlength: '12', autocomplete: 'off', placeholder: t('liste.fiche.prix.exemple') });
     const priceField = field(t('liste.fiche.prix'), priceInput, { aside: t('liste.fiche.prix.unite', { currency: currencyName() }) });
+    // Prix lu sur la page du lien (si l'Admin a activé LISTO_PRICE_WATCH) :
+    // bouton « Détecter le prix » et case « Mettre à jour automatiquement »
+    // (une fois par jour). Le prix détecté est seulement proposé dans le
+    // champ : il est gardé quand on enregistre.
+    const priceWatch = wishes && app.user?.priceWatch === true;
+    let autoPrice = Boolean(item.priceAuto);
+    const detectButton = h('button', { class: 'btn btn--secondary btn--sm', type: 'button' }, icon(priceIcon(), 'icon--sm'), t('liste.fiche.prix.detecter'));
+    const autoSwitch = h('button', { class: 'switch', type: 'button', role: 'switch', 'aria-label': t('liste.fiche.prix.auto') });
+    const autoState = h('span', { class: 'row__sub' });
+    const validLink = () => Boolean(cleanLink(linkInput.value.trim()));
+    const paintPriceWatch = () => {
+      const usable = validLink();
+      if (!usable) autoPrice = false; // pas de lien : pas de mise à jour automatique
+      detectButton.disabled = !usable;
+      autoSwitch.disabled = !usable;
+      autoSwitch.setAttribute('aria-checked', String(autoPrice));
+      autoState.textContent = usable ? t('liste.fiche.prix.auto.aide') : t('liste.fiche.prix.auto.sansLien');
+    };
+    detectButton.addEventListener('click', async () => {
+      const link = cleanLink(linkInput.value.trim());
+      if (!link) return;
+      if (!navigator.onLine) {
+        toast(t('liste.fiche.prix.detecter.horsLigne'));
+        return;
+      }
+      detectButton.disabled = true;
+      detectButton.setAttribute('aria-busy', 'true');
+      try {
+        const answer = await post(`/api/lists/${listId}/price`, { link });
+        if (answer.status === 'found' && Number.isInteger(answer.priceCents)) {
+          priceInput.value = priceInputText(answer.priceCents);
+          priceInput.dispatchEvent(new Event('input', { bubbles: true }));
+          priceField.setError(null);
+          toast(t('liste.fiche.prix.detecte', { price: formatPrice(answer.priceCents) }));
+        } else if (answer.status === 'currency') {
+          toast(t('liste.fiche.prix.autreMonnaie', { currency: answer.currency }));
+        } else if (answer.status === 'notfound') {
+          toast(t('liste.fiche.prix.introuvable'));
+        } else if (answer.status === 'disabled') {
+          toast(t('liste.fiche.prix.desactive'));
+        } else {
+          toast(t('liste.fiche.prix.indisponible'));
+        }
+      } catch (err) {
+        toast(err instanceof NetworkError ? t('liste.fiche.prix.detecter.horsLigne') : errorMessage(err));
+      } finally {
+        detectButton.removeAttribute('aria-busy');
+        paintPriceWatch();
+      }
+    });
+    autoSwitch.addEventListener('click', () => {
+      autoPrice = !autoPrice;
+      paintPriceWatch();
+    });
+    linkInput.addEventListener('input', paintPriceWatch);
+    paintPriceWatch();
+    const priceWatchBlock = priceWatch
+      ? h('div', { class: 'stack' },
+        detectButton,
+        h('div', { class: 'card list-options' },
+          h('div', { class: 'toggle-row' }, h('div', { class: 'grow' }, h('span', { class: 'row__title' }, t('liste.fiche.prix.auto')), autoState), autoSwitch)))
+      : null;
     const reservation = wishes ? reservationBlock(item) : null;
     const quantity = h('input', { class: 'input', type: 'text', value: item.quantity, maxlength: '30', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off' });
     const note = h('textarea', { class: 'input input--area', rows: '2', maxlength: '500', autocomplete: 'off', autocapitalize: 'sentences' });
@@ -2651,7 +2713,7 @@ export function renderList(listId, onLeave) {
     // mon envoi, ne déclenchent pas d'avertissement.)
     const conflictText = h('span');
     const conflict = h('div', { class: 'note', role: 'status', hidden: true }, icon('alert'), conflictText);
-    const contentOf = (it) => JSON.stringify([it.name, it.quantity, it.note, it.aisleId ?? null, it.storeId ?? null, it.priority ?? 'normal', it.dueDate ?? null, it.ean ?? null, it.link ?? null, it.priceCents ?? null, it.repeat ?? null, it.assignedTo ?? null, modeOf(it), peopleOf(it), it.dueTime ?? null, it.reminders ?? []]);
+    const contentOf = (it) => JSON.stringify([it.name, it.quantity, it.note, it.aisleId ?? null, it.storeId ?? null, it.priority ?? 'normal', it.dueDate ?? null, it.ean ?? null, it.link ?? null, it.priceCents ?? null, it.priceAuto === true, it.repeat ?? null, it.assignedTo ?? null, modeOf(it), peopleOf(it), it.dueTime ?? null, it.reminders ?? []]);
     let seen = contentOf(item);
     let mine = false; // vrai pendant mes propres enregistrements
     const stopWatching = onDataChange(() => {
@@ -2706,7 +2768,7 @@ export function renderList(listId, onLeave) {
     const form = h('form', { class: pc ? 'pc-form' : 'stack', id: formId, novalidate: true },
       conflict,
       nameField.field,
-      wishes ? [linkField.field, linkButton(item.link), priceField.field]
+      wishes ? [linkField.field, linkButton(item.link), priceField.field, priceWatchBlock]
         // Liste de tâches : pas de quantité (gardée seulement si une avait été saisie)
         : tasks && !item.quantity ? null
           : half(field(t('liste.fiche.quantite'), quantity, { aside: t('liste.fiche.quantite.exemple') }).field),
@@ -2727,7 +2789,7 @@ export function renderList(listId, onLeave) {
     // Ce qui est tapé ou choisi (hors photo, envoyée tout de suite) : sert à
     // savoir s'il reste des modifications non enregistrées (ordinateur)
     function snapshot() {
-      return JSON.stringify([name.value, quantity.value, note.value, linkInput.value, priceInput.value, eanInput.value, aisleId ?? null, storeId ?? null, priority, dueDate, repeat, assignee, assignMode, assignPeople, dueTime, reminders, parentChoice]);
+      return JSON.stringify([name.value, quantity.value, note.value, linkInput.value, priceInput.value, priceWatch ? autoPrice : null, eanInput.value, aisleId ?? null, storeId ?? null, priority, dueDate, repeat, assignee, assignMode, assignPeople, dueTime, reminders, parentChoice]);
     }
     let initialSnapshot = snapshot();
     const dirty = () => snapshot() !== initialSnapshot;
@@ -2790,6 +2852,8 @@ export function renderList(listId, onLeave) {
       if (!wishes && quantity.value.trim() !== item.quantity) changes.quantity = quantity.value.trim();
       if (wishes && newLink !== (item.link ?? null)) changes.link = newLink;
       if (wishes && newPrice !== (item.priceCents ?? null)) changes.priceCents = newPrice;
+      // Prix automatique : jamais sans lien ; l'effacer l'arrête (le serveur aussi)
+      if (priceWatch && (autoPrice && newLink) !== Boolean(item.priceAuto)) changes.priceAuto = Boolean(autoPrice && newLink);
       if (note.value.trim() !== item.note) changes.note = note.value.trim();
       if (isShopping && aisleId !== item.aisleId) changes.aisleId = aisleId;
       if (multi && storeId !== (item.storeId ?? null)) changes.storeId = storeId;

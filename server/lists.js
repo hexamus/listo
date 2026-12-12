@@ -284,6 +284,13 @@ function priceOf(value) {
   return value;
 }
 
+// « Mettre à jour le prix automatiquement » : vrai ou faux ; undefined : pas fourni
+function priceAutoOf(value) {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'boolean') throw new OpError(400, 'ops.prixAutoInvalide');
+  return value;
+}
+
 // Prénom d'une personne sans compte (liste d'envies) : texte simple, 80 caractères au plus
 function forNameOf(value) {
   const name = typeof value === 'string' ? value.normalize('NFC').replace(/\s+/g, ' ').trim() : '';
@@ -305,7 +312,7 @@ const note = (value) => optionalText(value, 500, 'ops.noteInvalide', 'ops.noteTr
 // Lien et prix : listes d'envies seulement ; une liste d'envies n'a pas
 // de quantité. Vérifié avant toute écriture.
 function checkWishFields(wishes, op) {
-  if (!wishes && (op.link !== undefined || op.priceCents !== undefined)) {
+  if (!wishes && (op.link !== undefined || op.priceCents !== undefined || op.priceAuto !== undefined)) {
     throw new OpError(400, 'ops.lienPrixPasIci');
   }
   if (wishes && typeof op.quantity === 'string' && op.quantity.trim() !== '') {
@@ -947,6 +954,10 @@ export function createListService(ctx) {
     // Liste d'envies : lien web et prix indicatif (centimes)
     link: item.link ?? null,
     priceCents: item.price_cents ?? null,
+    // Prix relu chaque jour sur la page du lien (LISTO_PRICE_WATCH=on) et date
+    // du dernier contrôle
+    priceAuto: item.price_auto === 1,
+    priceCheckedAt: item.price_checked_at ?? null,
     checked: item.checked === 1,
     checkedAt: item.checked_at ?? null,
     createdBy: item.created_by,
@@ -1327,6 +1338,8 @@ export function createListService(ctx) {
       const ean = op.ean === undefined ? null : eanOf(op.ean);
       const link = linkOf(op.link) ?? null;
       const priceCents = priceOf(op.priceCents) ?? null;
+      const priceAuto = priceAutoOf(op.priceAuto) === true;
+      if (priceAuto && !link) throw new OpError(400, 'ops.prixAutoSansLien');
       let aisleId = null;
       let storeId = null;
       if (list.is_multi === 1) {
@@ -1338,9 +1351,9 @@ export function createListService(ctx) {
       // Sous-tâche : à la fin des sous-tâches de sa principale
       const position = parent ? lastPosition(parent) : null;
       // reminders_set_at : daté par le serveur (un moment antérieur ne part jamais)
-      db.prepare(`INSERT INTO items (id, list_id, name, quantity, note, aisle_id, store_id, ean, link, price_cents, priority, due_date, repeat, assigned_to, assign_mode, assign_people, due_time, reminders, reminders_set_at, parent_id, position, created_by, created_at, updated_at)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .run(id, list.id, name, quantity(op.quantity), note(op.note), aisleId, storeId, ean, link, priceCents, priority, dueDate, repeat, assignedTo, assignment.mode, formatPeople(assignment.people), dueTime, remindersText(reminders.rules), now, parent?.id ?? null, position, user.id, now, now);
+      db.prepare(`INSERT INTO items (id, list_id, name, quantity, note, aisle_id, store_id, ean, link, price_cents, price_auto, priority, due_date, repeat, assigned_to, assign_mode, assign_people, due_time, reminders, reminders_set_at, parent_id, position, created_by, created_at, updated_at)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(id, list.id, name, quantity(op.quantity), note(op.note), aisleId, storeId, ean, link, priceCents, priceAuto ? 1 : 0, priority, dueDate, repeat, assignedTo, assignment.mode, formatPeople(assignment.people), dueTime, remindersText(reminders.rules), now, parent?.id ?? null, position, user.id, now, now);
       // Une nouvelle sous-tâche à faire : sa principale cochée se décoche
       reopenParent(parent, now);
       // Historique (listes de courses seulement) : magasin de l'article
@@ -1410,6 +1423,12 @@ export function createListService(ctx) {
       const text = op.note === undefined ? item.note : note(op.note);
       const link = op.link === undefined ? item.link : linkOf(op.link);
       const priceCents = op.priceCents === undefined ? item.price_cents : priceOf(op.priceCents);
+      // Prix automatique : seulement avec un lien (effacer le lien l'arrête) ;
+      // lien changé ou option activée : contrôle à refaire au prochain passage
+      const wantedAuto = priceAutoOf(op.priceAuto);
+      if (wantedAuto === true && !link) throw new OpError(400, 'ops.prixAutoSansLien');
+      const priceAuto = link ? (wantedAuto ?? item.price_auto === 1) : false;
+      const priceCheckedAt = priceAuto && link === item.link && item.price_auto === 1 ? item.price_checked_at ?? null : null;
       let aisleId = item.aisle_id;
       if (op.aisleId !== undefined && isShoppingList(item.list_type) && !multi) {
         if (op.aisleId !== null && !parseId(op.aisleId)) throw new OpError(400, 'ops.rayonInconnu');
@@ -1424,7 +1443,7 @@ export function createListService(ctx) {
         const wanted = op.storeId === null ? null : parseId(op.storeId);
         if (wanted !== item.store_id) storeId = chosenStore(op.storeId, item.list_store_id);
       }
-      if ([op.name, op.quantity, op.note, op.aisleId, op.storeId, op.priority, op.dueDate, op.repeat, op.assignedTo, op.assignMode, op.assignPeople, op.dueTime, op.reminders, op.remindBefore, op.ean, op.link, op.priceCents, op.parentId].every((value) => value === undefined)) {
+      if ([op.name, op.quantity, op.note, op.aisleId, op.storeId, op.priority, op.dueDate, op.repeat, op.assignedTo, op.assignMode, op.assignPeople, op.dueTime, op.reminders, op.remindBefore, op.ean, op.link, op.priceCents, op.priceAuto, op.parentId].every((value) => value === undefined)) {
         throw new OpError(400, 'ops.rienAModifier');
       }
       const now = nowIso();
@@ -1437,8 +1456,8 @@ export function createListService(ctx) {
       const remindersMoved = (item.due_date ?? null) !== (dueDate ?? null) || (item.due_time ?? null) !== dueTime
         || (item.repeat ?? null) !== repeat || (item.reminders ?? null) !== reminders;
       const setAt = remindersMoved ? now : item.reminders_set_at ?? null;
-      db.prepare('UPDATE items SET name = ?, quantity = ?, note = ?, aisle_id = ?, store_id = ?, priority = ?, due_date = ?, repeat = ?, assigned_to = ?, assign_mode = ?, assign_people = ?, due_time = ?, reminders = ?, reminders_set_at = ?, ean = ?, link = ?, price_cents = ?, parent_id = ?, position = ?, updated_at = ? WHERE id = ?')
-        .run(name, qty, text, aisleId, storeId, priority, dueDate, repeat, assignedTo, assignment.mode, formatPeople(assignment.people), dueTime, reminders, setAt, ean, link, priceCents, parentId, position, now, item.id);
+      db.prepare('UPDATE items SET name = ?, quantity = ?, note = ?, aisle_id = ?, store_id = ?, priority = ?, due_date = ?, repeat = ?, assigned_to = ?, assign_mode = ?, assign_people = ?, due_time = ?, reminders = ?, reminders_set_at = ?, ean = ?, link = ?, price_cents = ?, price_auto = ?, price_checked_at = ?, parent_id = ?, position = ?, updated_at = ? WHERE id = ?')
+        .run(name, qty, text, aisleId, storeId, priority, dueDate, repeat, assignedTo, assignment.mode, formatPeople(assignment.people), dueTime, reminders, setAt, ean, link, priceCents, priceAuto ? 1 : 0, priceCheckedAt, parentId, position, now, item.id);
       // Tâche à faire rangée sous une principale cochée : celle-ci se décoche.
       // Sous-tâche sortie (ou rangée ailleurs) : son ancienne principale se
       // coche si toutes celles qui restent le sont ; tâche cochée rangée sous
@@ -2185,6 +2204,40 @@ export function createListService(ctx) {
     return { list: describeList(q.myLists.all(user.id).find((l) => l.id === id), user), copied: items.length };
   }
 
+  // Prix automatique des envies (server/price-watch.js, LISTO_PRICE_WATCH=on) :
+  // les envies à relire (case « Mettre à jour automatiquement », un lien, pas
+  // encore reçues, liste ni envie dans la corbeille, liste non archivée) dont
+  // le dernier contrôle est plus ancien que olderThan (ou jamais fait). Les
+  // plus anciennement contrôlées d'abord.
+  function autoPriceDue(limit, olderThan) {
+    return db.prepare(`
+      SELECT items.id, items.link FROM items
+      JOIN lists ON lists.id = items.list_id AND lists.deleted_at IS NULL AND lists.archived_at IS NULL
+      WHERE items.price_auto = 1 AND items.link IS NOT NULL AND items.deleted_at IS NULL AND items.checked = 0
+        AND (items.price_checked_at IS NULL OR items.price_checked_at < ?)
+      ORDER BY items.price_checked_at IS NOT NULL, items.price_checked_at
+      LIMIT ?
+    `).all(olderThan, limit);
+  }
+
+  // Résultat d'un contrôle : priceCents (nombre) ou null (rien trouvé : le
+  // prix déjà enregistré est gardé). Le contrôle est noté dans tous les cas,
+  // pour ne pas redemander la même page à chaque passage. L'envie n'est
+  // « modifiée » (et les appareils prévenus) que si le prix change.
+  function autoPriceApply(itemId, priceCents) {
+    const item = db.prepare('SELECT id, list_id, price_cents FROM items WHERE id = ? AND price_auto = 1 AND deleted_at IS NULL').get(itemId);
+    if (!item) return false;
+    const now = nowIso();
+    if (Number.isInteger(priceCents) && priceCents !== item.price_cents) {
+      db.prepare('UPDATE items SET price_cents = ?, price_checked_at = ?, updated_at = ? WHERE id = ?').run(priceCents, now, now, item.id);
+      // Aucune nouveauté ni notification : un prix qui bouge tout seul n'est pas un geste d'un membre
+      ctx.events?.notifyList(item.list_id);
+      return true;
+    }
+    db.prepare('UPDATE items SET price_checked_at = ? WHERE id = ?').run(now, item.id);
+    return false;
+  }
+
   // Mode scan, « mes produits » : nom et note d'un article qui porte ce
   // code-barres, parmi les listes dont le compte est membre (jamais celles
   // des autres comptes), articles supprimés compris tant qu'ils ne sont pas
@@ -2394,7 +2447,7 @@ export function createListService(ctx) {
   return {
     applyOps, myLists, readList, suggestions, changesSince, setMembers, convertToWishes, duplicateList, leaveList, purgeDeleted, directoryFor, news,
     deletedLists, restoreList, purgeList, purgeTrash, activeAisles, activeStoreChoices, activeStores,
-    photoItem, setPhotoDate, nowIso, OpError, listForMember, listForEditor, listForCopier, knownProduct, notes,
+    photoItem, setPhotoDate, nowIso, OpError, listForMember, listForEditor, listForCopier, knownProduct, autoPriceDue, autoPriceApply, notes,
   };
 }
 
