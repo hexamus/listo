@@ -510,6 +510,13 @@ function takeColumnHandOff(projectId) {
 }
 
 // --- Téléphone ---
+// Défilement de la colonne quand on quitte le projet (12 décembre 2026,
+// signalé par le propriétaire : au retour d'une carte, la colonne
+// remontait tout en haut). Gardé en mémoire seulement (une variable, rien
+// sur l'appareil ni sur le serveur) et rendu une fois, en revenant dans le
+// même projet sur la même colonne.
+let phoneScroll = null;
+
 function renderPhone(projectId, onLeave) {
   const project = () => liveProject(projectId);
   let columnId = null;
@@ -712,7 +719,19 @@ function renderPhone(projectId, onLeave) {
   const idle = drawWhenIdle(content, draw);
   onLeave(onDataChange(idle.request));
   onLeave(idle.stop);
+  // Pas pour le « + » ni la pastille d'une colonne de la tuile de l'Accueil
+  // (ils demandent une colonne précise, depuis son début)
+  const backTo = !addAsked && !columnAsked && phoneScroll?.projectId === projectId ? phoneScroll : null;
+  phoneScroll = null;
   draw();
+  onLeave(() => {
+    phoneScroll = { projectId, columnId, top: content.scrollTop };
+  });
+  // Retour (d'une carte, par exemple) : la colonne reprend là où on l'avait
+  // laissée (après la mise en page de l'écran)
+  if (backTo && backTo.columnId === columnId && backTo.top > 0) {
+    requestAnimationFrame(() => { content.scrollTop = backTo.top; });
+  }
 
   return h('div', { class: 'screen' },
     h('header', { class: 'topbar' },
