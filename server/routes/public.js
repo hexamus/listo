@@ -58,6 +58,10 @@ import { parseCookies, requireSameOrigin, hashToken, createSessionPeek } from '.
 import { OpError } from '../lists.js';
 import { verifyPassword, getDummyHash, PASSWORD_MAX } from '../passwords.js';
 import { createLimiter } from '../limiter.js';
+
+// Mauvais mots de passe pour un même lien, toutes adresses confondues, avant
+// qu'il soit bloqué 15 minutes (SEC-09)
+export const LINK_ATTEMPTS_MAX = 50;
 import { sendPhoto } from '../photos.js';
 import { ACCESS_COOKIE } from '../shares.js';
 import { splitDone } from '../../public/js/sorting.js';
@@ -103,8 +107,11 @@ export function publicRoutes(ctx, { publicDir }) {
   // la raison : seule la langue la change.
   const pagesFor = (req) => allPages[requestLocale(req, ctx.config)] ?? allPages.fr;
 
-  // Mots de passe faux : 5 en 15 minutes, par lien ou par adresse IP
-  const passwordLimiter = createLimiter({ now: ctx.now });
+  // Mots de passe faux : 5 en 15 minutes par adresse IP ; 50 pour le lien
+  // lui-même, venus forcément de plusieurs adresses (audit du 12 décembre
+  // 2026, SEC-09 : avant, 5 mauvais mots de passe tapés par un seul visiteur
+  // bloquaient le lien pour tous les autres)
+  const passwordLimiter = createLimiter({ now: ctx.now, maxFor: (key) => (key.startsWith('lien:') ? LINK_ATTEMPTS_MAX : undefined) });
   // Liens invalides essayés : 20 en 15 minutes par adresse IP
   const unknownLimiter = createLimiter({ max: 20, now: ctx.now });
   // Actions des visiteurs : 30 en 15 minutes par adresse IP
