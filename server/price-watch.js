@@ -128,6 +128,10 @@ export function guardedLookup(hostname, options, callback) {
 // « Listo/<version> (+adresse du projet) »
 export const userAgent = (custom = null) => custom || listoAgent();
 
+// Nom du serveur qui répond (en-tête « Server », ex. « cloudflare »), assaini
+// et court : aide à comprendre un refus, ne contient jamais l'adresse demandée
+const serverOf = (res) => String(res.headers.server ?? '').replace(/[^A-Za-z0-9 ._/-]/g, '').slice(0, 40).trim();
+
 // Une demande, sans suivre de redirection : { status, location, html }
 // (html : texte de la page, au plus MAX_BYTES octets décompressés)
 export function getOnce(url, { agent, timeoutMs, maxBytes, json = false, lookup = guardedLookup, httpsImpl = https, httpImpl = http }) {
@@ -153,7 +157,7 @@ export function getOnce(url, { agent, timeoutMs, maxBytes, json = false, lookup 
       }
       if (status !== 200) {
         res.resume();
-        return resolve({ status, location: null, html: '' });
+        return resolve({ status, location: null, html: '', server: serverOf(res) });
       }
       const type = String(res.headers['content-type'] ?? '').toLowerCase();
       if (!(json ? /^(application\/json|text\/javascript|application\/javascript)/ : /^(text\/html|application\/xhtml\+xml)/).test(type)) {
@@ -219,8 +223,9 @@ export async function fetchPage(link, { agent = userAgent(), timeoutMs = TIMEOUT
     if (res.status === 404 || res.status === 410) return { notFound: true };
     // Le site refuse les programmes (accès interdit, trop de demandes, protection
     // anti-robot) : un cas à part, annoncé tel quel à la personne
-    if ([401, 403, 429, 503].includes(res.status)) throw Object.assign(new Error(`HTTP ${res.status}`), { blocked: true });
-    if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
+    const detail = res.server ? ` (${res.server})` : '';
+    if ([401, 403, 429, 503].includes(res.status)) throw Object.assign(new Error(`HTTP ${res.status}${detail}`), { blocked: true });
+    if (res.status !== 200) throw new Error(`HTTP ${res.status}${detail}`);
     if (!json) return { html: res.html };
     try {
       return { json: JSON.parse(res.html) };

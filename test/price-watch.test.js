@@ -79,7 +79,7 @@ test('redirections : suivies à la main, chacune revérifiée, trois au plus', a
     'https://exemple.fr/boucle': { status: 302, location: '/boucle' },
     'https://exemple.fr/absent': { status: 404 },
     'https://exemple.fr/panne': { status: 500 },
-    'https://exemple.fr/interdit': { status: 403 },
+    'https://exemple.fr/interdit': { status: 403, server: 'cloudflare' },
     'https://exemple.fr/robot': { status: 429 },
   };
   const once = async (url) => {
@@ -94,6 +94,7 @@ test('redirections : suivies à la main, chacune revérifiée, trois au plus', a
   assert.equal(seen.some((url) => url.includes('169.254') || url.includes('localhost') || url.includes('8443')), false);
   await assert.rejects(fetchPage('https://exemple.fr/panne', { once }), (err) => /HTTP 500/.test(err.message) && !err.blocked);
   for (const path of ['interdit', 'robot']) await assert.rejects(fetchPage(`https://exemple.fr/${path}`, { once }), (err) => err.blocked === true, path);
+  await assert.rejects(fetchPage('https://exemple.fr/interdit', { once }), { message: 'HTTP 403 (cloudflare)' }, 'le serveur qui refuse est nommé, jamais l\'adresse');
   // Une adresse refusée d'emblée n'est jamais demandée
   seen.length = 0;
   assert.deepEqual(await fetchPage('http://10.0.0.1/x', { once }), { notFound: true });
