@@ -25,8 +25,10 @@
 
 import dns from 'node:dns';
 import http from 'node:http';
+import http2 from 'node:http2';
 import https from 'node:https';
 import net from 'node:net';
+import tls from 'node:tls';
 import zlib from 'node:zlib';
 import { cleanLink, PRICE_MAX_CENTS } from '../public/js/wishes.js';
 import { consoleLocale } from './config.js';
@@ -130,66 +132,75 @@ export const userAgent = (custom = null) => custom || listoAgent();
 
 // Nom du serveur qui répond (en-tête « Server », ex. « cloudflare »), assaini
 // et court : aide à comprendre un refus, ne contient jamais l'adresse demandée
-const serverOf = (res) => String(res.headers.server ?? '').replace(/[^A-Za-z0-9 ._/-]/g, '').slice(0, 40).trim();
+const serverOf = (headers) => String(headers.server ?? '').replace(/[^A-Za-z0-9 ._/-]/g, '').slice(0, 40).trim();
 
-// Une demande, sans suivre de redirection : { status, location, html }
-// (html : texte de la page, au plus MAX_BYTES octets décompressés)
-export function getOnce(url, { agent, timeoutMs, maxBytes, json = false, lookup = guardedLookup, httpsImpl = https, httpImpl = http }) {
+// En-têtes d'une navigation ordinaire (certains sites refusent les demandes
+// qui n'en ont pas). Noms en minuscules : valables en HTTP/1.1 et en HTTP/2.
+function browserHeaders(agent, json) {
+  return {
+    'user-agent': agent,
+    accept: json ? 'application/json' : 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    'accept-encoding': 'gzip, deflate, br',
+    'accept-language': 'fr-FR,fr;q=0.9,en;q=0.8',
+    ...(json ? {} : { 'upgrade-insecure-requests': '1', 'sec-fetch-dest': 'document', 'sec-fetch-mode': 'navigate', 'sec-fetch-site': 'none', 'sec-fetch-user': '?1' }),
+  };
+}
+
+// Lit la réponse d'un serveur (HTTP/1.1 ou HTTP/2) : redirection, refus, type
+// de page, décompression, taille limitée. source : le flux de la réponse.
+function readResponse({ status, headers, source, json, maxBytes, resolve, reject }) {
+  if (status >= 300 && status < 400) {
+    source.resume();
+    return resolve({ status, location: headers.location ?? null, html: '' });
+  }
+  if (status !== 200) {
+    source.resume();
+    return resolve({ status, location: null, html: '', server: serverOf(headers) });
+  }
+  const type = String(headers['content-type'] ?? '').toLowerCase();
+  if (!(json ? /^(application\/json|text\/javascript|application\/javascript)/ : /^(text\/html|application\/xhtml\+xml)/).test(type)) {
+    source.resume();
+    return resolve({ status: 415, location: null, html: '' });
+  }
+  const encoding = String(headers['content-encoding'] ?? '').toLowerCase();
+  let stream = source;
+  if (encoding === 'gzip') stream = source.pipe(zlib.createGunzip());
+  else if (encoding === 'deflate') stream = source.pipe(zlib.createInflate());
+  else if (encoding === 'br') stream = source.pipe(zlib.createBrotliDecompress());
+  else if (encoding && encoding !== 'identity') {
+    source.resume();
+    return resolve({ status: 415, location: null, html: '' });
+  }
+  const chunks = [];
+  let size = 0;
+  const finish = () => resolve({ status, location: null, html: Buffer.concat(chunks).toString('utf8') });
+  stream.on('data', (chunk) => {
+    size += chunk.length;
+    if (size > maxBytes) {
+      // Page trop longue : on garde le début (le prix y est presque toujours)
+      chunks.push(chunk.subarray(0, chunk.length - (size - maxBytes)));
+      stream.destroy();
+      source.destroy();
+      return finish();
+    }
+    chunks.push(chunk);
+  });
+  stream.on('end', finish);
+  stream.on('error', () => (size > 0 ? finish() : reject(new Error('lecture impossible'))));
+}
+
+// HTTP/1.1 (http, ou https avec un serveur qui ne parle pas HTTP/2)
+function getHttp1(url, { agent, timeoutMs, maxBytes, json, lookup, tlsOptions }) {
   return new Promise((resolve, reject) => {
-    const transport = url.protocol === 'https:' ? httpsImpl : httpImpl;
+    const transport = url.protocol === 'https:' ? https : http;
     const req = transport.request(url, {
       method: 'GET',
       lookup,
       timeout: timeoutMs,
-      // En-têtes d'une navigation ordinaire (certains sites refusent les demandes qui n'en ont pas)
-      headers: {
-        'User-Agent': agent,
-        Accept: json ? 'application/json' : 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Encoding': 'gzip, deflate, br',
-        'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8',
-        ...(json ? {} : { 'Upgrade-Insecure-Requests': '1', 'Sec-Fetch-Dest': 'document', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Site': 'none', 'Sec-Fetch-User': '?1' }),
-      },
-    }, (res) => {
-      const status = res.statusCode ?? 0;
-      if (status >= 300 && status < 400) {
-        res.resume();
-        return resolve({ status, location: res.headers.location ?? null, html: '' });
-      }
-      if (status !== 200) {
-        res.resume();
-        return resolve({ status, location: null, html: '', server: serverOf(res) });
-      }
-      const type = String(res.headers['content-type'] ?? '').toLowerCase();
-      if (!(json ? /^(application\/json|text\/javascript|application\/javascript)/ : /^(text\/html|application\/xhtml\+xml)/).test(type)) {
-        res.resume();
-        return resolve({ status: 415, location: null, html: '' });
-      }
-      const encoding = String(res.headers['content-encoding'] ?? '').toLowerCase();
-      let stream = res;
-      if (encoding === 'gzip') stream = res.pipe(zlib.createGunzip());
-      else if (encoding === 'deflate') stream = res.pipe(zlib.createInflate());
-      else if (encoding === 'br') stream = res.pipe(zlib.createBrotliDecompress());
-      else if (encoding && encoding !== 'identity') {
-        res.resume();
-        return resolve({ status: 415, location: null, html: '' });
-      }
-      const chunks = [];
-      let size = 0;
-      const finish = () => resolve({ status, location: null, html: Buffer.concat(chunks).toString('utf8') });
-      stream.on('data', (chunk) => {
-        size += chunk.length;
-        if (size > maxBytes) {
-          // Page trop longue : on garde le début (le prix y est presque toujours)
-          chunks.push(chunk.subarray(0, chunk.length - (size - maxBytes)));
-          stream.destroy();
-          res.destroy();
-          return finish();
-        }
-        chunks.push(chunk);
-      });
-      stream.on('end', finish);
-      stream.on('error', () => (size > 0 ? finish() : reject(new Error('lecture impossible'))));
-    });
+      ALPNProtocols: ['http/1.1'],
+      ...tlsOptions,
+      headers: browserHeaders(agent, json),
+    }, (res) => readResponse({ status: res.statusCode ?? 0, headers: res.headers, source: res, json, maxBytes, resolve, reject }));
     req.on('timeout', () => req.destroy(new Error('délai dépassé')));
     // Délai TOTAL (le délai ci-dessus ne compte que le silence) : un serveur qui
     // distille sa réponse octet par octet est coupé lui aussi
@@ -198,6 +209,70 @@ export function getOnce(url, { agent, timeoutMs, maxBytes, json = false, lookup 
     req.on('error', reject);
     req.end();
   });
+}
+
+// Connexion sécurisée qui ANNONCE HTTP/2 puis HTTP/1.1 (comme un navigateur ou
+// curl) : sans cette annonce, certains sites (Cloudflare…) refusent les
+// programmes. Même vérification des adresses que partout (lookup).
+function connectTls(url, { timeoutMs, lookup, tlsOptions }) {
+  return new Promise((resolve, reject) => {
+    const host = url.hostname.replace(/^\[|\]$/g, '');
+    const socket = tls.connect({
+      host,
+      port: Number(url.port) || 443,
+      servername: net.isIP(host) ? undefined : host,
+      ALPNProtocols: ['h2', 'http/1.1'],
+      lookup,
+      ...tlsOptions,
+    });
+    const timer = setTimeout(() => socket.destroy(new Error('délai dépassé')), timeoutMs);
+    socket.once('secureConnect', () => {
+      clearTimeout(timer);
+      resolve(socket);
+    });
+    socket.once('error', (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+  });
+}
+
+// HTTP/2 sur une connexion déjà établie
+function getHttp2(url, socket, { agent, timeoutMs, maxBytes, json }) {
+  return new Promise((resolve, reject) => {
+    const session = http2.connect(`https://${url.host}`, { createConnection: () => socket });
+    const close = () => {
+      session.destroy();
+      socket.destroy();
+    };
+    const deadline = setTimeout(() => {
+      close();
+      reject(new Error('délai dépassé'));
+    }, timeoutMs);
+    const done = (fn) => (value) => {
+      clearTimeout(deadline);
+      close();
+      fn(value);
+    };
+    session.on('error', done(reject));
+    const req = session.request({ ':method': 'GET', ':path': `${url.pathname}${url.search}`, ...browserHeaders(agent, json) });
+    req.on('response', (headers) => readResponse({ status: Number(headers[':status']) || 0, headers, source: req, json, maxBytes, resolve: done(resolve), reject: done(reject) }));
+    req.on('error', done(reject));
+    req.end();
+  });
+}
+
+// Une demande, sans suivre de redirection : { status, location, html, server }
+// (html : texte de la page, au plus maxBytes octets décompressés)
+// https : HTTP/2 si le serveur le propose, sinon HTTP/1.1 ; http : HTTP/1.1.
+// tlsOptions : réservé aux tests (certificat de test)
+export async function getOnce(url, { agent, timeoutMs, maxBytes, json = false, lookup = guardedLookup, tlsOptions = {} }) {
+  const options = { agent, timeoutMs, maxBytes, json, lookup, tlsOptions };
+  if (url.protocol !== 'https:') return getHttp1(url, options);
+  const socket = await connectTls(url, options);
+  if (socket.alpnProtocol === 'h2') return getHttp2(url, socket, options);
+  socket.destroy(); // pas de HTTP/2 : nouvelle connexion en HTTP/1.1
+  return getHttp1(url, options);
 }
 
 // Lit la page d'un lien : { html }, ou { notFound: true } (404, 410, redirection

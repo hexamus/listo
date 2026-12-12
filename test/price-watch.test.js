@@ -443,7 +443,7 @@ test('lecture réelle : page compressée (gzip, br, deflate), flux coupé trop l
   t.after(() => { server.closeAllConnections(); server.close(); });
   const base = `http://127.0.0.1:${server.address().port}`;
   // Ici seulement : la vérification des adresses est remplacée (le serveur de test est en 127.0.0.1)
-  const get = (path, extra = {}) => getOnce(new URL(base + path), { agent: 'test', timeoutMs: 2000, maxBytes: 100_000, lookup: (host, opts, cb) => (typeof opts === 'function' ? opts : cb)(null, '127.0.0.1', 4), ...extra });
+  const get = (path, extra = {}) => getOnce(new URL(base + path), { agent: 'test', timeoutMs: 2000, maxBytes: 100_000, lookup: localLookup, ...extra });
   for (const path of ['/gzip', '/br', '/deflate', '/plain']) {
     const res = await get(path);
     assert.equal(res.status, 200, path);
@@ -523,4 +523,82 @@ test('signature : celle de l\'Admin si elle est bien formée, sinon celle de Lis
   await plain.detect('https://exemple.fr/p');
   assert.equal(seen[0], 'Mozilla/5.0 Chrome/130');
   assert.match(seen[1], /^Listo\//);
+});
+
+// --- HTTPS : HTTP/2 annoncé et utilisé quand le serveur le propose, HTTP/1.1 sinon ---
+
+import http2 from 'node:http2';
+import https from 'node:https';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+// Recherche DNS des tests : toujours 127.0.0.1 (forme « all » comprise, comme la vraie)
+function localLookup(host, opts, cb) {
+  const done = typeof opts === 'function' ? opts : cb;
+  if (typeof opts === 'object' && opts.all) return done(null, [{ address: '127.0.0.1', family: 4 }]);
+  return done(null, '127.0.0.1', 4);
+}
+
+function testCertificate(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'listo-cert-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  try {
+    execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', path.join(dir, 'k.pem'), '-out', path.join(dir, 'c.pem'), '-days', '1', '-subj', '/CN=localhost'], { stdio: 'ignore' });
+  } catch {
+    return null; // openssl absent : tests ignorés
+  }
+  return { key: fs.readFileSync(path.join(dir, 'k.pem')), cert: fs.readFileSync(path.join(dir, 'c.pem')) };
+}
+
+test('https : HTTP/2 annoncé et utilisé si le serveur le propose (en-têtes de navigation, refus nommé), HTTP/1.1 sinon', async (t) => {
+  const pems = testCertificate(t);
+  if (!pems) return t.skip('openssl absent');
+  const page = `<html><head>${ld({ '@type': 'Offer', price: '24.90', priceCurrency: 'EUR' })}</head></html>`;
+  const seen = [];
+  const handler = (req, res) => {
+    seen.push({ version: req.httpVersion, ua: req.headers['user-agent'], fetchMode: req.headers['sec-fetch-mode'], lang: req.headers['accept-language'] });
+    if (req.url === '/refus') { res.writeHead(403, { Server: 'cloudflare', 'Content-Type': 'text/html' }); return res.end('non'); }
+    res.writeHead(200, { 'Content-Type': 'text/html', 'Content-Encoding': 'gzip' });
+    res.end(zlib.gzipSync(page));
+  };
+  const h2server = http2.createSecureServer({ ...pems, allowHTTP1: false }, handler);
+  const h1server = https.createServer({ ...pems, ALPNProtocols: ['http/1.1'] }, handler);
+  for (const server of [h2server, h1server]) {
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    t.after(() => server.close());
+  }
+  const get = (server, p) => getOnce(new URL(`https://localhost:${server.address().port}${p}`), {
+    agent: 'Mozilla/5.0 Chrome/130', timeoutMs: 3000, maxBytes: 100_000,
+    lookup: localLookup,
+    tlsOptions: { rejectUnauthorized: false },
+  });
+  const viaH2 = await get(h2server, '/');
+  assert.equal(viaH2.status, 200);
+  assert.deepEqual(extractPrice(viaH2.html), { cents: 2490, currency: 'EUR' });
+  assert.equal(seen.at(-1).version, '2.0', 'HTTP/2 utilisé');
+  assert.equal(seen.at(-1).ua, 'Mozilla/5.0 Chrome/130');
+  assert.equal(seen.at(-1).fetchMode, 'navigate');
+  assert.equal(seen.at(-1).lang, 'fr-FR,fr;q=0.9,en;q=0.8');
+  const refused = await get(h2server, '/refus');
+  assert.deepEqual([refused.status, refused.server], [403, 'cloudflare']);
+  // Serveur sans HTTP/2 : repli en HTTP/1.1, même résultat
+  const viaH1 = await get(h1server, '/');
+  assert.equal(viaH1.status, 200);
+  assert.equal(seen.at(-1).version, '1.1', 'HTTP/1.1 en repli');
+  assert.deepEqual(extractPrice(viaH1.html), { cents: 2490, currency: 'EUR' });
+});
+
+test('https : certificat non valable refusé (jamais d\'exception pour un site mal configuré)', async (t) => {
+  const pems = testCertificate(t);
+  if (!pems) return t.skip('openssl absent');
+  const server = https.createServer(pems, (req, res) => res.end('x'));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  await assert.rejects(getOnce(new URL(`https://localhost:${server.address().port}/`), {
+    agent: 'x', timeoutMs: 3000, maxBytes: 1000, lookup: localLookup,
+  }), /self.signed|certificate|unable to verify/i);
 });
