@@ -343,7 +343,7 @@ export function adminUserRoutes(ctx) {
     // passe aléatoire que personne ne connaît (même règle que la connexion)
     const local = passwordLoginAllowed({ sso_only: ssoOnly ? 1 : 0 }, ctx.config);
     if (local) {
-      const problem = passwordProblem(password);
+      const problem = passwordProblem(password, { username });
       if (problem) return res.status(400).json({ error: req.t(problem.key, problem.params) });
     }
     const hash = await hashPassword(local ? password : crypto.randomBytes(32).toString('base64url'));
@@ -485,7 +485,7 @@ export function adminUserRoutes(ctx) {
     if (!passwordLoginAllowed(user, ctx.config)) {
       return res.status(403).json({ error: req.t('comptes.motDePasse.fournisseurSeulement', { name: user.display_name, provider: ctx.config.oidcName }) });
     }
-    const problem = passwordProblem(req.body?.password);
+    const problem = passwordProblem(req.body?.password, { username: user.username });
     if (problem) return res.status(400).json({ error: req.t(problem.key, problem.params) });
 
     const hash = await hashPassword(req.body.password);

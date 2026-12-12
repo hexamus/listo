@@ -8,6 +8,7 @@
 // Format stocké : scrypt$N$r$p$sel$empreinte (sel et empreinte en base64)
 
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import { promisify } from 'node:util';
 
 const scryptRaw = promisify(crypto.scrypt);
@@ -53,14 +54,37 @@ export function setScryptCostForTests(cost) {
 export const PASSWORD_MIN = 10;
 export const PASSWORD_MAX = 200;
 
-// Vérifie la longueur d'un nouveau mot de passe. Renvoie le message d'erreur
-// sous forme { key, params } (traduit par la route avec req.t), ou null si
-// le mot de passe convient.
-export function passwordProblem(password) {
+// Mots de passe trop courants (audit du 12 décembre 2026, SEC-11) : liste
+// gardée sur le serveur (server/common-passwords.txt, environ 10 500 mots de
+// passe d'au moins 10 caractères, en minuscules ; sources dans le fichier),
+// lue une seule fois, au premier besoin. Rien n'est envoyé ailleurs.
+let common = null;
+function commonPasswords() {
+  if (!common) {
+    const text = fs.readFileSync(new URL('./common-passwords.txt', import.meta.url), 'utf8');
+    common = new Set(text.split('\n').map((line) => line.trim()).filter((line) => line && !line.startsWith('#')));
+  }
+  return common;
+}
+
+// Lettres seules, en minuscules (« Marie!2026 » → « marie »)
+const lettersOf = (text) => text.toLowerCase().replace(/[^\p{L}]/gu, '');
+
+// Vérifie un nouveau mot de passe : longueur, puis ni trop courant, ni
+// l'identifiant du compte (ou « listo ») avec seulement des chiffres ou des
+// signes autour (« marie123456 », « Listo-2026! »). Renvoie le message
+// d'erreur sous forme { key, params } (traduit par la route avec req.t), ou
+// null si le mot de passe convient.
+// username : l'identifiant du compte, quand il est connu.
+export function passwordProblem(password, { username = null } = {}) {
   if (typeof password !== 'string') return { key: 'comptes.motDePasse.manquant' };
   const length = [...password].length; // compte les caractères, accents compris
   if (length < PASSWORD_MIN) return { key: 'comptes.motDePasse.tropCourt', params: { min: PASSWORD_MIN } };
   if (length > PASSWORD_MAX) return { key: 'comptes.motDePasse.tropLong', params: { max: PASSWORD_MAX } };
+  if (commonPasswords().has(password.normalize('NFC').toLowerCase())) return { key: 'comptes.motDePasse.tropCourant' };
+  const letters = lettersOf(password.normalize('NFC'));
+  const names = ['listo', typeof username === 'string' ? lettersOf(username) : ''].filter((name) => name.length >= 3);
+  if (names.includes(letters)) return { key: 'comptes.motDePasse.identifiant' };
   return null;
 }
 

@@ -62,7 +62,7 @@ export function meRoutes(ctx) {
     const keys = attemptKeys(req, req.user.username);
     if (limiter.isBlocked(keys)) return res.status(429).json({ error: req.t(BLOCKED) });
 
-    const problem = passwordProblem(newPassword);
+    const problem = passwordProblem(newPassword, { username: req.user.username });
     if (problem) return res.status(400).json({ error: req.t(problem.key, problem.params) });
 
     limiter.fail(keys); // compté d'avance, remis à zéro en cas de succès

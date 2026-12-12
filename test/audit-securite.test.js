@@ -140,3 +140,24 @@ test('SEC-10 : une empreinte d\'avant (2^15) est recalculée à 2^17 à la conne
   assert.match(hashOf(), /^scrypt\$131072\$8\$1\$/);
   assert.equal((await login(app.client({ ip: '203.0.113.3' }), 'marie', PASSWORD)).status, 200, 'la nouvelle empreinte marche');
 });
+
+// --- SEC-11 : mots de passe trop courants ---
+
+test('SEC-11 : création, changement et réinitialisation refusent un mot de passe trop courant ou l\'identifiant', async (t) => {
+  const app = await startTestApp(t);
+  const setup = await app.client().post('/api/setup', { username: 'gabriel', password: 'azertyuiop', displayName: 'Gabriel' });
+  assert.deepEqual([setup.status, setup.body.error], [400, 'Ce mot de passe est trop courant : il figure parmi les plus utilisés. Choisissez-en un autre, par exemple une petite phrase.']);
+  const own = await app.client().post('/api/setup', { username: 'gabriel', password: 'Gabriel2026!!', displayName: 'Gabriel' });
+  assert.equal(own.status, 400);
+  assert.equal(own.body.error, 'Le mot de passe ne doit pas reprendre l\'identifiant du compte. Choisissez-en un autre.');
+  await setupAdmin(app);
+  await addUser(app.db, { username: 'marie', password: PASSWORD });
+  const marie = app.client();
+  await login(marie, 'marie', PASSWORD);
+  const change = await marie.post('/api/me/password', { currentPassword: PASSWORD, newPassword: 'motdepasse123' });
+  assert.equal(change.status, 400);
+  assert.equal(change.body.error.startsWith('Ce mot de passe est trop courant'), true);
+  const english = await marie.request('POST', '/api/me/password', { currentPassword: PASSWORD, newPassword: 'marie-12345' }, { 'accept-language': 'en' });
+  assert.equal(english.body.error, 'The password must not repeat the account username. Choose another one.');
+  assert.equal((await marie.post('/api/me/password', { currentPassword: PASSWORD, newPassword: 'Une phrase bien à moi' })).status, 200);
+});

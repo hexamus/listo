@@ -24,6 +24,22 @@ test('mot de passe : scrypt, empreinte salée, vérification', async () => {
   assert.equal(await verifyPassword('x', 'empreinte abîmée'), false);
 });
 
+test('SEC-11 : mots de passe trop courants et identifiant refusés, en français et en anglais', () => {
+  const key = (password, options) => passwordProblem(password, options)?.key ?? null;
+  for (const common of ['azertyuiop', 'AZERTYUIOP', 'motdepasse', 'MotDePasse123', '1234567890', 'qwertyuiop', 'iloveyou12']) {
+    assert.equal(key(common), 'comptes.motDePasse.tropCourant', common);
+  }
+  assert.equal(key('marie123456', { username: 'marie' }), 'comptes.motDePasse.identifiant');
+  assert.equal(key('Marie!2026-12', { username: 'marie' }), 'comptes.motDePasse.identifiant');
+  assert.equal(key('Listo-2026!!'), 'comptes.motDePasse.identifiant');
+  // Une vraie phrase passe, même avec le prénom dedans
+  assert.equal(key('Marie aime les crêpes', { username: 'marie' }), null);
+  assert.equal(key('cheval-agrafe-pile'), null);
+  assert.equal(translate('fr', 'comptes.motDePasse.tropCourant').startsWith('Ce mot de passe est trop courant'), true);
+  assert.equal(translate('en', 'comptes.motDePasse.tropCourant').startsWith('This password is too common'), true);
+  assert.equal(translate('en', 'comptes.motDePasse.identifiant').startsWith('The password must not'), true);
+});
+
 test('SEC-10 : une empreinte d\'avant (2^15) reste valable et doit être recalculée', async () => {
   const salt = crypto2.randomBytes(16);
   const key = crypto2.scryptSync('correct horse battery', salt, 64, { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });

@@ -64,7 +64,7 @@ export function publicAuthRoutes(ctx) {
       return res.status(403).json({ error: req.t('comptes.dejaConfigure'), code: 'comptes.dejaConfigure' });
     }
     if (!isValidUsername(username)) return res.status(400).json({ error: req.t(USERNAME_RULE) });
-    const problem = passwordProblem(password);
+    const problem = passwordProblem(password, { username });
     if (problem) return res.status(400).json({ error: req.t(problem.key, problem.params) });
     const name = displayName === undefined || displayName === '' ? username : cleanName(displayName);
     if (!name) return res.status(400).json({ error: req.t('comptes.nomAffiche.invalide') });

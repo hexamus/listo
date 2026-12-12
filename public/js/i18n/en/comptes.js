@@ -11,6 +11,8 @@ export default {
   // Règles du mot de passe (server/passwords.js)
   'comptes.motDePasse.manquant': 'Password missing.',
   'comptes.motDePasse.tropCourt': 'Password must be at least {min} characters.',
+  'comptes.motDePasse.tropCourant': 'This password is too common: it is among the most used. Choose another one, for example a short sentence.',
+  'comptes.motDePasse.identifiant': 'The password must not repeat the account username. Choose another one.',
   'comptes.motDePasse.tropLong': 'Password must be no more than {max} characters.',
 
   // Règle de l'identifiant (server/validate.js)
