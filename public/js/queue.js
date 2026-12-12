@@ -178,7 +178,10 @@ export function createQueue({ storage, transport, events = {}, delay = reconnect
       else if (entry.kind === 'cardPhoto') await transport.putCardPhoto(entry.cardId, entry.photoId, entry.blob);
       else await transport.deletePhoto(entry.itemId);
     } catch (error) {
-      if (isTemporary(error) || error.status === 401) return halt(error);
+      // Écran imposé (mot de passe à changer, double authentification d'un
+      // Admin, SEC-03) : la photo attend, elle repartira ensuite
+      const waitScreen = error.status === 403 && (error.data?.mustChangePassword || error.data?.mustSetupTwoFactor);
+      if (isTemporary(error) || error.status === 401 || waitScreen) return halt(error);
       await remove(entry.seq);
       // Article supprimé ailleurs : la suppression l'emporte, photo abandonnée
       if (error.status === 404) emit('dropped', entry);

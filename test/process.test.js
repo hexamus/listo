@@ -10,6 +10,18 @@ import { once } from 'node:events';
 import Database from 'better-sqlite3';
 import { tempDir } from './helpers.js';
 import { configProblem, loadConfig } from '../server/config.js';
+import { totpCode, totpStep } from '../server/totp.js';
+
+// Clé de la double authentification (base32, comme dans l'application
+// d'authentification) vers ses octets
+function fromBase32(text) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '';
+  for (const char of text.replace(/=+$/, '')) bits += alphabet.indexOf(char).toString(2).padStart(5, '0');
+  const bytes = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
+  return Buffer.from(bytes);
+}
 
 const ROOT = new URL('..', import.meta.url).pathname;
 
@@ -79,6 +91,12 @@ test('arrêt propre sur SIGTERM : flux temps réel fermés, base fermée intacte
   });
   assert.equal(setup.status, 201);
   const cookie = setup.headers.getSetCookie()[0].split(';')[0];
+  // Compte Admin : double authentification imposée d'abord (SEC-03)
+  const json = { origin, cookie, 'content-type': 'application/json' };
+  const { secret } = await (await fetch(`${base}/api/me/2fa/enable`, { method: 'POST', headers: json, body: '{}' })).json();
+  const code = totpCode(fromBase32(secret), totpStep(Date.now()));
+  const verify = await fetch(`${base}/api/me/2fa/verify`, { method: 'POST', headers: json, body: JSON.stringify({ code, password: 'MotDePasseAdmin!' }) });
+  assert.equal(verify.status, 200);
   await fetch(`${base}/api/ops`, {
     method: 'POST',
     headers: { origin, cookie, 'content-type': 'application/json' },

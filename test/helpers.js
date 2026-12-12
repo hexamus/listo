@@ -61,7 +61,13 @@ export async function startTestApp(t, { config = {}, journalFile = null, photosD
   const db = openDatabase(':memory:');
   const app = createApp({
     db,
-    config: { ...loadConfig({}), publicUrl: ORIGIN, ...config },
+    // adminTwoFactor : double authentification imposée aux Admin (SEC-03),
+    // toujours active en service ; coupée ici pour les tests qui ne portent
+    // pas sur ce point (sinon chaque Admin des tests devrait l'activer).
+    // test/audit-securite.test.js la remet avec { adminTwoFactor: true }.
+    // adminReconfirm : de même pour la reconfirmation des gestes sensibles
+    // d'un Admin (SEC-02, server/admin-confirm.js).
+    config: { ...loadConfig({}), publicUrl: ORIGIN, adminTwoFactor: false, adminReconfirm: false, ...config },
     now: () => clock.now,
     log: (line) => logs.push(line),
     journalFile,

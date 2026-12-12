@@ -12,7 +12,7 @@
 import { h, icon, iconButton, field, passwordInput, errorNote, avatar, replace } from '../dom.js';
 import { post, get, errorMessage } from '../api.js';
 import { navigate, goParent, backLabelNow } from '../router.js';
-import { app, allowedNow } from '../app.js';
+import { app, allowedNow, loggedIn, logOut } from '../app.js';
 import { aboutVersion, changelogDate } from '../format.js';
 import { changelogNews } from '../changelog.js';
 import { toast, onPc } from '../ui.js';
@@ -440,20 +440,40 @@ export function renderTwoFactor() {
   return app.user.totpEnabled ? disableScreen() : enableScreen();
 }
 
+// Double authentification imposée (SEC-03, server/auth.js) : un Admin
+// connecté avec son mot de passe, sans double authentification, arrive ici
+// avant tout le reste. Mêmes étapes que dans Mon compte, sans flèche de
+// retour ; « Se déconnecter » reste possible.
+export function renderForcedTwoFactor() {
+  return enableScreen({ forced: true });
+}
+
+// Barre du haut : avec la flèche vers Mon compte, ou sans (écran imposé)
+const twoFactorBar = (forced) => (forced
+  ? topbar(t('reglages.deuxFacteurs.imposee.titre'))
+  : topbar(t('reglages.deuxFacteurs.titre'), goParent));
+
 // Activation, étape 1 (reglages-3) : QR code, clé à recopier, premier code
-function enableScreen() {
+function enableScreen({ forced = false } = {}) {
   const container = h('div', { class: 'screen' });
-  replace(container, topbar(t('reglages.deuxFacteurs.titre'), goParent),
+  replace(container, twoFactorBar(forced),
     h('p', { class: 'empty muted', role: 'status' }, t('reglages.deuxFacteurs.preparation')));
 
   post('/api/me/2fa/enable')
-    .then(({ secret }) => replace(container, enableForm(secret)))
-    .catch((err) => replace(container, topbar(t('reglages.deuxFacteurs.titre'), goParent),
-      h('div', { class: 'empty' }, h('p', { class: 'empty__text' }, errorMessage(err)))));
+    .then(({ secret }) => replace(container, enableForm(secret, { forced })))
+    .catch((err) => replace(container, twoFactorBar(forced),
+      h('div', { class: 'empty' }, h('p', { class: 'empty__text' }, errorMessage(err)),
+        forced ? signOutButton() : null)));
   return container;
 }
 
-function enableForm(secret) {
+// « Se déconnecter » de l'écran imposé
+function signOutButton() {
+  return h('button', { class: 'btn btn--ghost btn--block', type: 'button', onClick: () => logOut() },
+    t('reglages.deuxFacteurs.imposee.deconnexion'));
+}
+
+function enableForm(secret, { forced = false } = {}) {
   // Clé en groupes de 4 lettres, plus facile à recopier
   const grouped = secret.match(/.{1,4}/g).join(' ');
   const code = h('input', { class: 'input input--code', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '7', placeholder: '······' });
@@ -474,8 +494,9 @@ function enableForm(secret) {
   });
 
   const form = h('form', { novalidate: true },
-    topbar(t('reglages.deuxFacteurs.titre'), goParent),
+    twoFactorBar(forced),
     h('div', { class: 'body' }, h('div', { class: 'form-body' },
+      forced ? h('div', { class: 'note' }, icon('shield'), h('p', {}, t('reglages.deuxFacteurs.imposee.texte'))) : null,
       h('p', { class: 'step' }, t('reglages.deuxFacteurs.etape1')),
       h('p', {}, t('reglages.deuxFacteurs.scanner')),
       h('div', { class: 'center' }, h('div', { class: 'qr' },
@@ -486,7 +507,8 @@ function enableForm(secret) {
         copy),
       codeField.field,
       passwordField.field,
-      error.note)),
+      error.note,
+      forced ? signOutButton() : null)),
     h('div', { class: 'footer' }, submit));
 
   form.addEventListener('submit', async (event) => {
@@ -507,7 +529,7 @@ function enableForm(secret) {
     try {
       const { recoveryCodes } = await post('/api/me/2fa/verify', { code: value, password: password.input.value });
       app.user.totpEnabled = true;
-      replace(form.parentElement, recoveryScreen(recoveryCodes));
+      replace(form.parentElement, recoveryScreen(recoveryCodes, { forced }));
     } catch (err) {
       error.show(errorMessage(err), code);
       submit.disabled = false;
@@ -517,8 +539,12 @@ function enableForm(secret) {
 }
 
 // Activation, étape 2 (reglages-4) : codes de secours, affichés une seule fois
-function recoveryScreen(codes) {
-  const finish = () => navigate('account', {}, { replace: true });
+// Écran imposé : « J'ai conservé mes codes » ouvre enfin l'application
+// (compte relu : la double authentification est maintenant active)
+function recoveryScreen(codes, { forced = false } = {}) {
+  const finish = forced
+    ? () => get('/api/me').then(({ user }) => loggedIn(user), (err) => toast(errorMessage(err)))
+    : () => navigate('account', {}, { replace: true });
   const copy = h('button', {
     class: 'btn btn--secondary btn--block',
     type: 'button',
@@ -533,7 +559,7 @@ function recoveryScreen(codes) {
   }, icon('copy', 'icon--sm'), t('reglages.secours.copier'));
 
   return [
-    h('header', { class: 'topbar' },
+    forced ? topbar(t('reglages.secours.titre')) : h('header', { class: 'topbar' },
       iconButton('chev-l', t('navigation.retour.compte'), finish),
       h('div', { class: 'topbar__main' }, h('h1', { class: 'topbar__title' }, t('reglages.secours.titre')))),
     h('div', { class: 'body' }, h('div', { class: 'form-body' },
@@ -547,7 +573,16 @@ function recoveryScreen(codes) {
 }
 
 // Désactivation : mot de passe + code (de l'application ou de secours)
+// Admin connecté avec son mot de passe : obligatoire, pas de désactivation
+// (SEC-03, refusée aussi par le serveur)
 function disableScreen() {
+  if (app.user.role === 'admin' && app.user.passwordLogin && app.user.loginMethod === 'password') {
+    return h('div', { class: 'screen' },
+      topbar(t('reglages.deuxFacteurs.titre'), goParent),
+      h('div', { class: 'body' }, h('div', { class: 'form-body' },
+        h('div', { class: 'note' }, icon('shield'), h('p', {}, t('reglages.desactivation.active'))),
+        h('p', { class: 'muted' }, t('reglages.deuxFacteurs.imposee.active')))));
+  }
   const password = passwordInput({ autocomplete: 'current-password' });
   const code = h('input', { class: 'input input--mono', type: 'text', autocomplete: 'one-time-code', autocapitalize: 'characters', spellcheck: 'false' });
   const passwordField = field(t('reglages.desactivation.motDePasse'), password.wrap);

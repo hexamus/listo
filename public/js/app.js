@@ -42,7 +42,8 @@ import { askedSettingsTab } from './project-settings-tabs.js';
 import { createPcSide } from './screens/pc-side.js';
 import { renderList } from './screens/list.js';
 import { openListFormPanel } from './screens/list-form.js';
-import { renderSettings, renderAbout, renderPassword, renderTwoFactor } from './screens/settings.js';
+import { renderSettings, renderAbout, renderPassword, renderTwoFactor, renderForcedTwoFactor } from './screens/settings.js';
+import { askAdminConfirmation } from './screens/admin-reconfirm.js';
 import { renderChangelog } from './screens/changelog.js';
 import { renderAccount } from './screens/account.js';
 import { renderAdmin, renderAdminAccount } from './screens/admin.js';
@@ -610,7 +611,7 @@ export function loggedIn(user) {
   app.user = user;
   app.setupNeeded = false;
   applyLanguage(); // la langue du compte remplace celle du navigateur
-  if (user.mustChangePassword) {
+  if (user.mustChangePassword || user.mustSetupTwoFactor) {
     show(app.route);
     return;
   }
@@ -690,6 +691,15 @@ onSessionProblem({
   },
   mustChangePassword: () => {
     if (app.user) app.user.mustChangePassword = true;
+    show(app.route);
+  },
+  // Geste sensible d'un Admin (SEC-02) : « Confirmez que c'est vous »
+  reconfirm: (data) => askAdminConfirmation(data),
+  // Admin sans double authentification (SEC-03) : l'écran imposé, tout de suite
+  mustSetupTwoFactor: () => {
+    if (!app.user || app.user.mustSetupTwoFactor) return;
+    app.user.mustSetupTwoFactor = true;
+    stopLive();
     show(app.route);
   },
 });
@@ -918,6 +928,13 @@ function show(route) {
     mount(renderForcedChange(), { withSide: false });
     return;
   }
+  // Admin connecté avec son mot de passe, sans double authentification
+  // (SEC-03) : l'activer avant tout le reste
+  if (app.user.mustSetupTwoFactor) {
+    if (route.name === 'authorize') app.afterLogin = route;
+    mount(renderForcedTwoFactor(), { withSide: false });
+    return;
+  }
 
   const { name, params } = route;
   if (name === 'login') {
@@ -1114,7 +1131,7 @@ async function start() {
     }
   }
   applyLanguage();
-  if (app.user && !app.user.mustChangePassword) {
+  if (app.user && !app.user.mustChangePassword && !app.user.mustSetupTwoFactor) {
     await openAccount(app.user);
     refreshData({ quiet: true, full: true });
     goLive();

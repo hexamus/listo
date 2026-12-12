@@ -40,6 +40,8 @@ export default {
   'comptes.deuxFacteurs.codeIncorrect': 'Incorrect code. Check the time on your phone and try again.',
   'comptes.deuxFacteurs.inactive': 'Two-factor authentication isn\'t enabled.',
   'comptes.deuxFacteurs.refus': 'Incorrect password or code.',
+  'comptes.deuxFacteurs.obligatoire': 'First enable two-factor authentication: it is required for an Admin account.',
+  'comptes.deuxFacteurs.obligatoireAdmin': 'Two-factor authentication is required for an Admin account: it cannot be disabled. To switch phones, another Admin can reset it; otherwise, use the rescue command.',
 
   // Administration des comptes et demandes de compte (server/routes/admin-users.js, server/oidc.js)
   'comptes.introuvable': 'Account not found.',

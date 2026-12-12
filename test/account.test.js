@@ -103,7 +103,8 @@ test('mot de passe et double authentification reviennent sur « Mon compte », j
   assert.match(body(settings, 'renderAbout'), /topbar\(t\('reglages\.aPropos\.titre'\), goParent\)/);
   assert.deepEqual(parentOf({ name: 'about', params: {} }), { name: 'settings', params: {} });
   assert.equal(fr['reglages.aPropos.titre'], 'À propos');
-  assert.match(settings, /const finish = \(\) => navigate\('account', \{\}, \{ replace: true \}\);/);
+  // (codes de secours : retour sur Mon compte, sauf l'écran imposé aux Admin, SEC-03, qui ouvre l'application)
+  assert.match(settings, /: \(\) => navigate\('account', \{\}, \{ replace: true \}\);/);
 });
 
 test('« Nouveautés » : dans Réglages › Notifications (partie « Dans l\'application »), plus dans Mon compte ; description seule sous le titre', () => {

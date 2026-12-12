@@ -102,7 +102,7 @@ test('restauration réelle : arrêter, remplacer listo.db, remettre la clé, red
   const root = tempDir(t);
   const dbPath = path.join(root, 'data', 'listo.db');
   const keyPath = path.join(root, 'secrets', 'secret.key');
-  const config = { ...loadConfig({}), publicUrl: ORIGIN, dbPath, keyPath };
+  const config = { ...loadConfig({}), publicUrl: ORIGIN, dbPath, keyPath, adminTwoFactor: false } // (2FA imposée : test/audit-securite.test.js);
   const start = async () => {
     const db = openDatabase(dbPath);
     const { key } = loadOrCreateKey(keyPath);

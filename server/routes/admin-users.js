@@ -18,6 +18,10 @@
 // (la liste des demandes en attente arrive avec GET /api/admin/users)
 //
 // Règles de sécurité :
+// - les gestes sensibles (créer, accepter ou relier une demande, changer un
+//   rôle, réinitialiser mot de passe ou 2FA, délier, « Connexion »,
+//   supprimer) demandent une reconfirmation de moins de 5 minutes (SEC-02,
+//   server/admin-confirm.js) ;
 // - un Admin ne peut ni se désactiver, ni se retirer le rôle Admin, ni se
 //   supprimer, ni réinitialiser son propre mot de passe ou sa 2FA par ici
 //   (il passe par ses réglages, où l'ancien mot de passe est demandé) ;
@@ -111,6 +115,13 @@ const loginWord = (ssoOnly) => (ssoOnly ? 'sso only' : 'password or sso');
 export function adminUserRoutes(ctx) {
   const router = express.Router();
   const { db, audit } = ctx;
+  // Gestes sensibles : mot de passe (et code) retapés, ou reconfirmation
+  // chez le fournisseur d'identité, depuis moins de 5 minutes (SEC-02,
+  // server/admin-confirm.js)
+  const sensitive = ctx.adminConfirm.requireAdminConfirmation;
+  // Changement de rôle seulement (le nom affiché, l'activation et les
+  // fonctions autorisées restent sans reconfirmation)
+  const sensitiveRole = (req, res, next) => (req.body?.role !== undefined ? sensitive(req, res, next) : next());
 
   const findUser = db.prepare('SELECT * FROM users WHERE id = ?');
   // Nombre d'Admin actifs autres que le compte indiqué
@@ -223,7 +234,7 @@ export function adminUserRoutes(ctx) {
 
   // Demande acceptée : le compte est créé, relié au compte chez le fournisseur d'identité de la
   // demande. L'Admin peut corriger l'identifiant et le nom proposés.
-  router.post('/account-requests/:id/accept', async (req, res) => {
+  router.post('/account-requests/:id/accept', sensitive, async (req, res) => {
     if (!ctx.oidc) return res.status(404).json({ error: req.t('comptes.routeInconnue') });
     const id = parseId(req.params.id);
     if (!id) return res.status(404).json({ error: req.t('comptes.demande.introuvable') });
@@ -246,7 +257,7 @@ export function adminUserRoutes(ctx) {
   // password } ; password = le mot de passe Listo du compte choisi, exigé
   // seulement pour un compte Admin qui se connecte avec son mot de passe
   // (server/oidc.js, linkRequest). Le compte garde sa façon de se connecter.
-  router.post('/account-requests/:id/link', async (req, res) => {
+  router.post('/account-requests/:id/link', sensitive, async (req, res) => {
     if (!ctx.oidc) return res.status(404).json({ error: req.t('comptes.routeInconnue') });
     const id = parseId(req.params.id);
     if (!id) return res.status(404).json({ error: req.t('comptes.demande.introuvable') });
@@ -282,7 +293,7 @@ export function adminUserRoutes(ctx) {
 
   // Délier un compte de son compte chez le fournisseur d'identité : le prochain compte du
   // fournisseur d'identité du même identifiant pourra de nouveau l'ouvrir (compte recréé chez le fournisseur d'identité…)
-  router.delete('/users/:id/authelia', (req, res) => {
+  router.delete('/users/:id/authelia', sensitive, (req, res) => {
     const user = target(req, res);
     if (!user) return;
     db.prepare('UPDATE users SET oidc_sub = NULL WHERE id = ?').run(user.id);
@@ -295,7 +306,7 @@ export function adminUserRoutes(ctx) {
   // « … seulement », ses sessions ouvertes par mot de passe sont fermées
   // tout de suite (celles du fournisseur restent) ; chaque requête le
   // revérifie ensuite (loadSession, server/auth.js).
-  router.put('/users/:id/login', (req, res) => {
+  router.put('/users/:id/login', sensitive, (req, res) => {
     if (!ctx.oidc) return res.status(404).json({ error: req.t('comptes.routeInconnue') });
     const user = target(req, res);
     if (!user) return;
@@ -321,7 +332,7 @@ export function adminUserRoutes(ctx) {
 
   // Création d'un compte. Le mot de passe initial est choisi par l'Admin :
   // l'utilisateur devra le changer à sa première connexion.
-  router.post('/users', async (req, res) => {
+  router.post('/users', sensitive, async (req, res) => {
     const { username, displayName, role = 'user', password, allowed: askedAllowed, ssoOnly: askedSsoOnly } = req.body ?? {};
     if (!isValidUsername(username)) return res.status(400).json({ error: req.t(USERNAME_RULE) });
     // « Connexion » : « … seulement » au choix de l'Admin (LISTO_OIDC=on
@@ -365,7 +376,7 @@ export function adminUserRoutes(ctx) {
   });
 
   // Modification : nom affiché, rôle, actif (désactiver ou réactiver)
-  router.patch('/users/:id', (req, res) => {
+  router.patch('/users/:id', sensitiveRole, (req, res) => {
     const user = target(req, res);
     if (!user) return;
     const { displayName, role, active, allowed } = req.body ?? {};
@@ -474,7 +485,7 @@ export function adminUserRoutes(ctx) {
 
   // Réinitialisation du mot de passe d'un autre compte : toutes ses sessions
   // sont fermées et il devra changer ce mot de passe à sa prochaine connexion.
-  router.post('/users/:id/password', async (req, res) => {
+  router.post('/users/:id/password', sensitive, async (req, res) => {
     if (ctx.config.localLogin === false) return res.status(403).json({ error: req.t('comptes.motDePasse.desactiveServeur') });
     const user = target(req, res);
     if (!user) return;
@@ -496,7 +507,7 @@ export function adminUserRoutes(ctx) {
   });
 
   // Désactivation de la 2FA d'un autre compte (téléphone et codes perdus)
-  router.delete('/users/:id/2fa', (req, res) => {
+  router.delete('/users/:id/2fa', sensitive, (req, res) => {
     const user = target(req, res);
     if (!user) return;
     if (user.id === req.user.id) {
@@ -510,7 +521,7 @@ export function adminUserRoutes(ctx) {
 
   // Suppression d'un compte, seulement s'il n'a jamais servi (aucune liste,
   // aucun article, membre d'aucune liste, aucune note). Sinon : le désactiver.
-  router.delete('/users/:id', (req, res) => {
+  router.delete('/users/:id', sensitive, (req, res) => {
     const user = target(req, res);
     if (!user) return;
     if (user.id === req.user.id) return res.status(400).json({ error: req.t('comptes.soiMeme.supprimer') });

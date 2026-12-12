@@ -26,10 +26,15 @@ export class NetworkError extends Error {
 
 // Fonctions appelées quand la session a expiré (401) ou quand le mot de
 // passe doit d'abord être changé (403 + mustChangePassword). Réglées par app.js.
-const handlers = { unauthorized: () => {}, mustChangePassword: () => {} };
-export function onSessionProblem({ unauthorized, mustChangePassword }) {
+// reconfirm : geste sensible d'un Admin (403 + reconfirm, SEC-02) ; ouvre
+// la feuille « Confirmez que c'est vous » et répond true une fois reconfirmé
+// (la requête est alors renvoyée une fois, toute seule).
+const handlers = { unauthorized: () => {}, mustChangePassword: () => {}, mustSetupTwoFactor: () => {}, reconfirm: async () => false };
+export function onSessionProblem({ unauthorized, mustChangePassword, mustSetupTwoFactor, reconfirm }) {
   handlers.unauthorized = unauthorized;
   handlers.mustChangePassword = mustChangePassword;
+  handlers.mustSetupTwoFactor = mustSetupTwoFactor;
+  if (reconfirm) handlers.reconfirm = reconfirm;
 }
 
 // Requête vers l'API. Le navigateur ajoute lui-même le cookie de session et
@@ -37,7 +42,7 @@ export function onSessionProblem({ unauthorized, mustChangePassword }) {
 // auth = false : une réponse 401 est une simple erreur (ex. mauvais mot de
 // passe), pas une session expirée.
 // raw : corps envoyé tel quel (une photo JPEG), au lieu de JSON.
-export async function request(method, url, body, { auth = true, raw = null } = {}) {
+export async function request(method, url, body, { auth = true, raw = null, retried = false } = {}) {
   let response;
   let headers = {};
   let payload;
@@ -64,6 +69,12 @@ export async function request(method, url, body, { auth = true, raw = null } = {
   if (!response.ok) {
     if (auth && response.status === 401) handlers.unauthorized();
     if (response.status === 403 && data?.mustChangePassword) handlers.mustChangePassword();
+    // Admin sans double authentification (SEC-03) : écran imposé
+    if (response.status === 403 && data?.mustSetupTwoFactor) handlers.mustSetupTwoFactor();
+    // Reconfirmation demandée (SEC-02) : une fois faite, la même requête repart
+    if (response.status === 403 && data?.reconfirm && !retried && await handlers.reconfirm(data)) {
+      return request(method, url, body, { auth, raw, retried: true });
+    }
     throw new ApiError(response.status, data?.error ?? messageFor(response.status), data);
   }
   return data;

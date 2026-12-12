@@ -10,7 +10,7 @@
 import express from 'express';
 import QRCode from 'qrcode';
 import { hashPassword, verifyPassword, passwordProblem, PASSWORD_MAX } from '../passwords.js';
-import { startSession, revokeAllSessions, closeOtherSessions, attemptKeys, publicUser, passwordLoginAllowed } from '../auth.js';
+import { startSession, revokeAllSessions, closeOtherSessions, attemptKeys, publicUser, passwordLoginAllowed, mustSetupTwoFactor } from '../auth.js';
 import { isLocale } from '../../public/js/i18n.js';
 import { accountRole } from '../../public/js/access.js';
 import { generateTotpSecret, toBase32, otpauthUri } from '../totp.js';
@@ -158,6 +158,13 @@ export function meRoutes(ctx) {
   router.post('/me/2fa/disable', async (req, res) => {
     const { password, code } = req.body ?? {};
     if (req.user.totp_enabled !== 1) return res.status(409).json({ error: req.t('comptes.deuxFacteurs.inactive') });
+    // Double authentification imposée aux Admin qui se connectent avec leur
+    // mot de passe (SEC-03, server/auth.js) : elle ne se retire pas tant que
+    // le compte est Admin. Pour en changer de téléphone : un autre Admin la
+    // réinitialise, ou la commande de secours ; elle est redemandée ensuite.
+    if (mustSetupTwoFactor({ ...req.user, totp_enabled: 0 }, 'password', ctx.config)) {
+      return res.status(409).json({ error: req.t('comptes.deuxFacteurs.obligatoireAdmin') });
+    }
 
     const keys = attemptKeys(req, req.user.username, { code: true });
     if (limiter.isBlocked(keys)) return res.status(429).json({ error: req.t(BLOCKED) });

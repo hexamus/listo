@@ -108,6 +108,9 @@ export function publicUser(user, config, { method = null } = {}) {
     role: accountRole(user),
     totpEnabled: user.totp_enabled === 1,
     mustChangePassword: user.must_change_password === 1,
+    // Admin connecté avec son mot de passe, sans double authentification
+    // (SEC-03) : écran « Activer la double authentification » avant tout
+    mustSetupTwoFactor: mustSetupTwoFactor(user, method, config),
     productLookup: config?.productLookup !== false,
     // Accès depuis Claude (LISTO_MCP=on) : l'adresse à saisir dans Claude,
     // pour afficher l'écran « Connexions Claude » et l'aide ; null sinon
@@ -311,6 +314,37 @@ export function requirePasswordChanged(req, res, next) {
     return res.status(403).json({ error: req.t('comptes.motDePasse.aChanger'), mustChangePassword: true });
   }
   next();
+}
+
+// Double authentification imposée aux Admin (audit du 12 décembre 2026,
+// SEC-03, choix du propriétaire « Imposée tout de suite ») : un Admin qui
+// s'est connecté avec son mot de passe Listo et n'a pas encore la double
+// authentification ne peut que voir son compte, l'activer ou se déconnecter
+// (403 partout ailleurs). Pas pour une session ouverte avec le fournisseur
+// d'identité (la double authentification est faite chez lui), ni pour un
+// compte « … seulement ». Revérifié à chaque requête : un compte qui devient
+// Admin y passe dès sa requête suivante.
+// config.adminTwoFactor : toujours vrai en service (jamais lu dans
+// l'environnement) ; seuls les tests qui ne portent pas sur ce point le
+// mettent à faux (test/helpers.js).
+export function mustSetupTwoFactor(user, method, config) {
+  return config?.adminTwoFactor !== false
+    && accountRole(user) === 'admin'
+    && method === 'password'
+    && user.totp_enabled !== 1
+    && passwordLoginAllowed(user, config);
+}
+const ALLOWED_BEFORE_TWO_FACTOR = new Set(['GET /me', 'POST /me/2fa/enable', 'GET /me/2fa/qr.png', 'POST /me/2fa/verify', 'POST /logout']);
+export function requireTwoFactorSetup(ctx) {
+  return (req, res, next) => {
+    // Mot de passe provisoire : d'abord le changer (requirePasswordChanged)
+    if (req.user.must_change_password !== 1
+      && mustSetupTwoFactor(req.user, req.sessionMethod, ctx.config)
+      && !ALLOWED_BEFORE_TWO_FACTOR.has(`${req.method} ${req.path}`)) {
+      return res.status(403).json({ error: req.t('comptes.deuxFacteurs.obligatoire'), mustSetupTwoFactor: true });
+    }
+    next();
+  };
 }
 
 // Refuse un compte qui n'est pas Admin (403)
