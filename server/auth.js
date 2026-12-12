@@ -28,6 +28,10 @@ export function cookieNames(config) {
 }
 const DAY = 24 * 60 * 60 * 1000;
 const PENDING_MS = 5 * 60 * 1000;            // 5 minutes pour saisir le code 2FA
+// Durée maximale d'une session depuis la connexion, même utilisée tous les
+// jours (audit du 12 décembre 2026, SEC-05 ; décision du propriétaire :
+// 90 jours). Au-delà, il faut se reconnecter.
+export const SESSION_MAX_DAYS = 90;
 
 // --- Outils ---
 
@@ -65,14 +69,29 @@ export function safeEqual(a, b) {
   return crypto.timingSafeEqual(hashA, hashB);
 }
 
-// Clés de limitation des tentatives : l'identifiant visé et l'adresse IP
-export function attemptKeys(req, username) {
+// Clés de limitation des tentatives : l'adresse IP (bloquée après 5 échecs)
+// et l'identifiant visé (bloqué après 50 échecs, venus forcément de
+// plusieurs adresses : audit du 12 décembre 2026, SEC-08 ; avant, 5 mauvais
+// mots de passe tapés par n'importe qui bloquaient le compte 15 minutes).
+// code : la saisie d'un code à 6 chiffres (ou de secours) ; une clé de plus
+// à son nom, bloquée après 5 échecs, pour que les essais de code restent
+// aussi rares qu'avant, d'où qu'ils viennent.
+export const ACCOUNT_ATTEMPTS_MAX = 50;
+export function attemptKeys(req, username, { code = false } = {}) {
   const keys = [`ip:${req.ip}`];
   // Un identifiant de plus de 100 caractères n'existe pas (50 au plus) : pas
   // de clé à son nom, pour que des essais avec des identifiants énormes ne
   // remplissent pas la mémoire (relecture de sécurité du 8 décembre 2026)
-  if (username && String(username).length <= 100) keys.push(`u:${String(username).toLowerCase()}`);
+  if (username && String(username).length <= 100) {
+    const name = String(username).toLowerCase();
+    keys.push(`u:${name}`);
+    if (code) keys.push(`code:${name}`);
+  }
   return keys;
+}
+// Seuil de chaque clé, pour le limiteur des connexions (createLimiter, maxFor)
+export function attemptLimit(key) {
+  return key.startsWith('u:') ? ACCOUNT_ATTEMPTS_MAX : undefined;
 }
 
 // Données d'un compte renvoyées au téléphone (jamais l'empreinte ni le secret)
@@ -150,7 +169,7 @@ function cookieOptions(ctx, maxAge) {
 export function startSession(ctx, res, userId, { method = 'password' } = {}) {
   const token = newToken();
   const now = ctx.now();
-  const maxAge = ctx.config.sessionDays * DAY;
+  const maxAge = Math.min(ctx.config.sessionDays, SESSION_MAX_DAYS) * DAY;
   ctx.db.prepare('INSERT INTO sessions (id, user_id, expires_at, created_at, method) VALUES (?, ?, ?, ?, ?)')
     .run(hashToken(token), userId, new Date(now + maxAge).toISOString(), new Date(now).toISOString(), method);
   res.cookie(cookieNames(ctx.config).session, token, cookieOptions(ctx, maxAge));
@@ -174,6 +193,21 @@ export function revokeAllSessions(ctx, userId, reason = 'account sessions closed
   ctx.oauth?.revokeAllForUser(userId, reason);
 }
 
+// Ferme les autres sessions d'un compte (double authentification activée ou
+// retirée : audit du 12 décembre 2026, SEC-06) ; celle de la requête reste
+// ouverte. Leurs flux temps réel sont coupés. Les connexions des assistants
+// IA restent : elles ont été accordées à part, avec mot de passe et code.
+// Renvoie le nombre de sessions fermées.
+export function closeOtherSessions(ctx, userId, keepSessionId) {
+  const ids = ctx.db.prepare('SELECT id FROM sessions WHERE user_id = ? AND id != ?').pluck().all(userId, keepSessionId ?? '');
+  const drop = ctx.db.prepare('DELETE FROM sessions WHERE id = ?');
+  for (const id of ids) {
+    drop.run(id);
+    ctx.events?.disconnectSession(id);
+  }
+  return ids.length;
+}
+
 // Ferme les sessions d'un compte ouvertes par mot de passe (compte passé
 // en « … seulement ») ; celles ouvertes par le fournisseur d'identité
 // restent. Leurs flux temps réel sont coupés. Renvoie leur nombre.
@@ -195,10 +229,11 @@ export function purgeExpiredSessions(ctx) {
 // Lit la session de la requête, si elle existe. Remplit req.user et
 // req.sessionId. La session est « glissante » : chaque jour d'utilisation la
 // prolonge de nouveau de 30 jours (une fois par jour au plus, pour ne pas
-// écrire dans la base à chaque requête).
+// écrire dans la base à chaque requête), jamais au-delà de 90 jours après
+// la connexion (SESSION_MAX_DAYS).
 export function loadSession(ctx) {
   const findSession = ctx.db.prepare(`
-    SELECT sessions.id AS session_id, sessions.expires_at, sessions.method AS session_method, users.*
+    SELECT sessions.id AS session_id, sessions.expires_at, sessions.created_at AS session_created_at, sessions.method AS session_method, users.*
     FROM sessions JOIN users ON users.id = sessions.user_id
     WHERE sessions.id = ? AND sessions.expires_at > ? AND users.active = 1
   `);
@@ -223,10 +258,19 @@ export function loadSession(ctx) {
       return next();
     }
 
+    // Fin absolue : 90 jours après la connexion (une session d'avant cette
+    // règle, sans date de connexion lisible, part de maintenant)
+    const created = Date.parse(row.session_created_at);
+    const hardEnd = (Number.isFinite(created) ? created : now) + SESSION_MAX_DAYS * DAY;
+    if (hardEnd <= now) {
+      drop.run(row.session_id);
+      return next();
+    }
     const maxAge = ctx.config.sessionDays * DAY;
-    if (Date.parse(row.expires_at) - now < maxAge - DAY) {
-      extend.run(new Date(now + maxAge).toISOString(), row.session_id);
-      res.cookie(cookieNames(ctx.config).session, token, cookieOptions(ctx, maxAge));
+    const until = Math.min(now + maxAge, hardEnd);
+    if (Date.parse(row.expires_at) - now < maxAge - DAY && until > Date.parse(row.expires_at)) {
+      extend.run(new Date(until).toISOString(), row.session_id);
+      res.cookie(cookieNames(ctx.config).session, token, cookieOptions(ctx, until - now));
     }
     req.sessionId = row.session_id;
     req.sessionMethod = row.session_method;

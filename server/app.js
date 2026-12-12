@@ -14,7 +14,7 @@ import { deriveKeys, buildId } from './secrets.js';
 import { createLimiter } from './limiter.js';
 import { createAudit } from './audit.js';
 import {
-  loadSession, requireAuth, requirePasswordChanged, requireSameOrigin, createPendingLogins, purgeExpiredSessions,
+  loadSession, requireAuth, requirePasswordChanged, requireSameOrigin, createPendingLogins, purgeExpiredSessions, attemptLimit,
 } from './auth.js';
 import { publicAuthRoutes, logoutRoute } from './routes/auth.js';
 import { meRoutes } from './routes/me.js';
@@ -174,7 +174,7 @@ export function createApp({
     config,
     now,
     keys: deriveKeys(masterKey),
-    limiter: createLimiter({ now }),
+    limiter: createLimiter({ now, maxFor: attemptLimit }),
     pending: createPendingLogins(now, config),
     audit: createAudit({ now, write: log, file: journalFile }),
     photos: createPhotoStore(photosDir),

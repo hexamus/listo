@@ -142,8 +142,9 @@ test('bon mot de passe : refusé (« Ce compte se connecte avec … »), sans se
   // En anglais, le nom du fournisseur aussi
   const english = await app.client({ ip: '203.0.113.10' }).request('POST', '/api/login', { username: 'lea', password: 'MotDePasse-lea' }, { 'accept-language': 'en' });
   assert.equal(english.body.error, 'This account signs in with Authelia: use “Sign in with Authelia”.');
-  // Mêmes limites : chaque tentative compte comme un échec (5 en 15 minutes)
-  for (let i = 0; i < 3; i++) assert.equal((await login(browser, 'lea', 'MotDePasse-lea')).status, 403);
+  // Mêmes limites : chaque tentative compte comme un échec (5 en 15 minutes
+  // par adresse : une déjà faite depuis cette adresse, plus haut)
+  for (let i = 0; i < 4; i++) assert.equal((await login(browser, 'lea', 'MotDePasse-lea')).status, 403);
   assert.equal((await login(browser, 'lea', 'MotDePasse-lea')).status, 429);
 });
 

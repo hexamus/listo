@@ -10,7 +10,7 @@
 import express from 'express';
 import QRCode from 'qrcode';
 import { hashPassword, verifyPassword, passwordProblem, PASSWORD_MAX } from '../passwords.js';
-import { startSession, revokeAllSessions, attemptKeys, publicUser, passwordLoginAllowed } from '../auth.js';
+import { startSession, revokeAllSessions, closeOtherSessions, attemptKeys, publicUser, passwordLoginAllowed } from '../auth.js';
 import { isLocale } from '../../public/js/i18n.js';
 import { accountRole } from '../../public/js/access.js';
 import { generateTotpSecret, toBase32, otpauthUri } from '../totp.js';
@@ -127,7 +127,7 @@ export function meRoutes(ctx) {
     if (first.totp_enabled === 1) return res.status(409).json({ error: req.t('comptes.deuxFacteurs.dejaActive') });
     if (!first.totp_secret) return res.status(400).json({ error: req.t('comptes.deuxFacteurs.demanderQr') });
 
-    const keys = attemptKeys(req, first.username);
+    const keys = attemptKeys(req, first.username, { code: true });
     if (limiter.isBlocked(keys)) return res.status(429).json({ error: req.t(BLOCKED) });
     limiter.fail(keys); // compté d'avance, remis à zéro en cas de succès
     const password = req.body?.password;
@@ -147,7 +147,9 @@ export function meRoutes(ctx) {
 
     db.prepare('UPDATE users SET totp_enabled = 1 WHERE id = ?').run(user.id);
     const recoveryCodes = createRecoveryCodes(ctx, user.id);
-    audit('2fa_enabled', { user: user.username, ip: req.ip });
+    // Les autres appareils devront se reconnecter, avec le code (SEC-06)
+    const closed = closeOtherSessions(ctx, user.id, req.sessionId);
+    audit('2fa_enabled', { user: user.username, ip: req.ip, ...(closed ? { closed_sessions: closed } : {}) });
     res.json({ recoveryCodes });
   });
 
@@ -157,7 +159,7 @@ export function meRoutes(ctx) {
     const { password, code } = req.body ?? {};
     if (req.user.totp_enabled !== 1) return res.status(409).json({ error: req.t('comptes.deuxFacteurs.inactive') });
 
-    const keys = attemptKeys(req, req.user.username);
+    const keys = attemptKeys(req, req.user.username, { code: true });
     if (limiter.isBlocked(keys)) return res.status(429).json({ error: req.t(BLOCKED) });
     limiter.fail(keys); // compté d'avance, remis à zéro en cas de succès
 
@@ -171,7 +173,10 @@ export function meRoutes(ctx) {
     limiter.reset(keys);
 
     disableTwoFactor(ctx, req.user.id);
-    audit('2fa_disabled', { user: req.user.username, ip: req.ip });
+    // Les autres appareils sont déconnectés (SEC-06) : une session restée
+    // ouverte ailleurs ne profite pas du retrait
+    const closed = closeOtherSessions(ctx, req.user.id, req.sessionId);
+    audit('2fa_disabled', { user: req.user.username, ip: req.ip, ...(closed ? { closed_sessions: closed } : {}) });
     res.json({ ok: true });
   });
 

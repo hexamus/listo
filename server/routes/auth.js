@@ -174,7 +174,7 @@ export function publicAuthRoutes(ctx) {
       return res.status(403).json({ error: req.t(SSO_ONLY, { provider: ctx.config.oidcName }), code: SSO_ONLY });
     }
 
-    const keys = attemptKeys(req, user.username);
+    const keys = attemptKeys(req, user.username, { code: true });
     if (limiter.isBlocked(keys)) {
       if (blockedDue(`${req.ip}|${user.username}|2fa`)) audit('login_blocked', { user: user.username, ip: req.ip, step: '2fa' });
       return res.status(429).json({ error: req.t(BLOCKED) });
