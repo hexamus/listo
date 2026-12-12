@@ -117,7 +117,7 @@ async function openStream(app, client) {
 }
 
 test('migration 38 : table inbox et compteur par personne ; base existante mise à jour ; lignes effacées avec le compte', () => {
-  assert.equal(MIGRATIONS.length, 65);
+  assert.equal(MIGRATIONS.length, 66);
   const db = openDatabase(':memory:');
   assert.equal(schemaVersion(db), 66);
   const cols = db.prepare('PRAGMA table_info(inbox)').all().map((c) => c.name);

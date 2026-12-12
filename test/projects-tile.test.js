@@ -176,7 +176,7 @@ test('pastilles des colonnes : deux lignes au plus, « +N » pour les autres (un
 
 test('migration 50 : deux colonnes, « Mes cartes » au départ, contrôles ; une base d\'avant migre sans rien changer', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 65);
+  assert.equal(MIGRATIONS.length, 66);
   assert.equal(schemaVersion(db), 66);
   const userId = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.deepEqual(db.prepare('SELECT home_projects, home_project_id FROM users WHERE id = ?').get(userId), { home_projects: 'cards', home_project_id: null });

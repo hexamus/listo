@@ -78,7 +78,7 @@ const statusOf = (res) => [res.status, res.code ?? null];
 // --- Migration 43 ---
 
 test('migration 43 : tables des projets, projects_enabled coupé au départ, home_start accepte « projects » ; base existante mise à jour, cascades', (t) => {
-  assert.equal(MIGRATIONS.length, 65);
+  assert.equal(MIGRATIONS.length, 66);
   const fresh = openDatabase(':memory:');
   assert.equal(schemaVersion(fresh), MIGRATIONS.length);
   for (const table of ['projects', 'project_members', 'project_columns', 'project_labels', 'cards', 'card_labels', 'card_assignees', 'card_events', 'project_user_state']) {

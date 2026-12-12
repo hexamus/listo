@@ -40,7 +40,7 @@ async function household(t) {
 // --- Migration 36 ---
 
 test('migration 36 : tables des notes créées sur une base neuve et sur une base existante, clés étrangères en ordre', (t) => {
-  assert.equal(MIGRATIONS.length, 65); // (37 : partage des notes, test/notes-share.test.js)
+  assert.equal(MIGRATIONS.length, 66); // (37 : partage des notes, test/notes-share.test.js)
   const fresh = openDatabase(':memory:');
   assert.equal(schemaVersion(fresh), 66);
   for (const table of ['notes', 'note_user_state']) {

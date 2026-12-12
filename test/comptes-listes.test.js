@@ -103,7 +103,7 @@ test('migration 49 : lists_allowed et lists_enabled, 1 pour la famille, 0 pour u
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(MIGRATIONS.length, 65);
+  assert.equal(MIGRATIONS.length, 66);
   assert.equal(schemaVersion(db), 66);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
   assert.deepEqual(after.map(({ lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, ...rest }) => rest), before);

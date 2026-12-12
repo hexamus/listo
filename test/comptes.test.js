@@ -130,7 +130,7 @@ test('migration 47 : colonne guest à 0 pour tous, rien d\'autre ne change ; la 
   migrate(db);
   t.after(() => db.close());
   assert.equal(schemaVersion(db), MIGRATIONS.length);
-  assert.equal(MIGRATIONS.length, 65);
+  assert.equal(MIGRATIONS.length, 66);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
   // (migrations 47 et 48 : guest, puis les fonctions autorisées, tout à 1)
   assert.deepEqual(after.map(({ guest, notes_allowed, projects_allowed, projects_create, mcp_allowed, lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, ...rest }) => rest), before);

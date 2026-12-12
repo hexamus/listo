@@ -421,6 +421,7 @@ La partie `environment:` du fichier, telle qu'elle est livrée (les lignes en co
       # - LISTO_UPDATE_CHECK=off
       # - LISTO_PRODUCT_LOOKUP=off
       # - LISTO_PRODUCT_CONTACT=https://listo.exemple.fr/contact
+      # - LISTO_PRICE_WATCH=on
       # LISTO_MCP : accès des assistants IA, désactivé par défaut (chapitre « Assistants IA (MCP) »)
       # Facultatif : n'accepter que ces sites (sinon, tout assistant IA)
       # - LISTO_MCP_SITES=claude.ai,claude.com
@@ -454,6 +455,7 @@ La partie `environment:` du fichier, telle qu'elle est livrée (les lignes en co
 | `LISTO_UPDATE_CHECK` | absente : activée | `off` désactive la vérification de mise à jour sur GitHub ([10.10 Savoir qu'une nouvelle version existe](#version)). |
 | `LISTO_PRODUCT_LOOKUP` | absente : activé | `off` désactive le mode scan : bouton masqué, plus aucune demande vers Open Food Facts ([guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_PRODUCT_CONTACT` | absente | Facultative : adresse e-mail ou adresse web de contact envoyée à Open Food Facts ([guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
+| `LISTO_PRICE_WATCH` | absente : désactivé | `on` active la détection du prix d'une envie sur la page de son lien (bouton « Détecter le prix » et mise à jour automatique une fois par jour). Le serveur appelle alors les adresses écrites par les comptes : les adresses privées et les ports autres que 80 et 443 sont toujours refusés ([guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#prix-des-envies)). |
 | `LISTO_MCP` | absente : désactivé | `on` active l'accès des assistants IA, par exemple Claude ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Toute autre valeur : désactivé. |
 | `LISTO_MCP_SITES` | absente : tous les assistants IA | Facultative : sites des assistants IA acceptés, séparés par des virgules (par exemple `claude.ai,claude.com`), en plus des applications de l'ordinateur (`localhost`). Absente : tout assistant IA qui suit le standard peut demander l'accès, toujours après votre accord ([9.17 Activer l'accès sur le serveur](#mcp-serveur)). Une valeur mal écrite (`https://`, chemin, port, adresse IP, `*`) : Listo ne démarre pas et l'explique dans `docker logs`. |
 | `LISTO_PUSH` | absente : désactivées | `on` active les notifications ([6.8 Activer la fonction sur le serveur](#notif-serveur)) ; clés créées dans `secrets/vapid.json`. Toute autre valeur : désactivées. |
@@ -1593,6 +1595,7 @@ Une liste d'envies rassemble des idées de cadeaux pour une personne, le bénéf
 - Une liste de courses ou de tâches peut devenir une liste d'envies : dans « Modifier la liste », choisissez « Envies », puis « Pour qui ? ». C'est définitif, il faut du réseau, et rien n'est effacé : les quantités et échéances sont gardées sans être affichées, les éléments cochés deviennent « Reçus », et un lien public en cours est arrêté.
 - Si la liste est pour un autre compte, cette personne en fait partie d'office, avec « Peut modifier » : elle ajoute ses souhaits elle-même. Dans « Partager avec des personnes », sa ligne est cochée, « Destinataire · Peut modifier », et ne se décoche pas.
 - Un souhait a un nom, et si l'on veut un lien (« Ouvrir le lien »), un « Prix indicatif » (dans la monnaie réglée sur le serveur, l'euro par défaut), une note et une photo.
+- Si l'Admin a activé `LISTO_PRICE_WATCH` ([3.3 Les réglages (variables)](#variables)), la fiche d'un souhait avec un lien propose « Détecter le prix sur la page » (le prix trouvé est proposé, il est gardé quand vous enregistrez) et « Mettre à jour le prix automatiquement » (une fois par jour). Beaucoup de boutiques ne montrent pas leur prix de façon lisible : « Aucun prix lisible sur cette page » est alors normal, tapez le prix comme avant.
 - Cocher un souhait le range dans « Reçus » : seuls le bénéficiaire et le propriétaire le peuvent ; les réservations n'y sont plus affichées.
 - Quand la liste est pour quelqu'un d'autre, son propriétaire voit qui participe et peut « Retirer » un participant ou « Libérer » le souhait (par exemple si quelqu'un a quitté la liste). Sur une liste « pour moi », personne ne peut retirer un participant parti ([10.12 Liste d'envies : un participant est parti](#faq-orphelin)).
 - Une liste d'envies n'a pas de copie (« Dupliquer » n'est pas proposé dans son menu).

@@ -235,7 +235,7 @@ test('copie locale : l\'opération s\'applique hors ligne (mêmes règles), gard
 
 test('migration 52 : colonne deadlines_enabled, 1 pour tous (Admin, Utilisateur, Invité), 0 ou 1 seulement ; rien d\'autre ne change', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 65);
+  assert.equal(MIGRATIONS.length, 66);
   assert.equal(schemaVersion(db), 66);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT deadlines_enabled FROM users WHERE id = ?').pluck().get(id), 1);

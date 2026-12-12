@@ -109,7 +109,7 @@ test('couleurs, liste des étiquettes d\'une note, ordre, étiquettes utilisées
 // --- Migration 42 ---
 
 test('migration 42 : tables labels et note_labels ; une base en version 41 migre sans rien changer ; nom unique, couleur, cascades', (t) => {
-  assert.equal(MIGRATIONS.length, 65);
+  assert.equal(MIGRATIONS.length, 66);
   const fresh = openDatabase(':memory:');
   assert.equal(schemaVersion(fresh), 66);
   for (const table of ['labels', 'note_labels']) assert.ok(fresh.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table), table);

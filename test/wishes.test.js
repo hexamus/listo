@@ -575,7 +575,7 @@ test('migration 19 : colonnes et table ajoutées, rien d\'autre ne change, idemp
   assert.equal(schemaVersion(db), 66);
   assert.deepEqual(db.prepare('SELECT * FROM lists ORDER BY id').all().map(({ for_user_id: a, for_name: b, assign_enabled: assign, subtasks_enabled: subtasks, archived_at: archived, ...rest }) => rest), before.lists.map(({ category_id: category, ...rest }) => rest));
   assert.deepEqual(db.prepare('SELECT * FROM lists ORDER BY id').all().map((l) => [l.for_user_id, l.for_name]), [[null, null], [null, null]]);
-  assert.deepEqual(db.prepare('SELECT * FROM items ORDER BY id').all().map(({ link, price_cents: price, repeat, assigned_to: assignee, due_time: dueTime, reminders, reminders_set_at: remindersSetAt, assign_mode: assignMode, assign_people: assignPeople, parent_id: parentId, position: pos, ...rest }) => rest), before.items);
+  assert.deepEqual(db.prepare('SELECT * FROM items ORDER BY id').all().map(({ link, price_cents: price, price_auto: priceAuto, price_checked_at: priceCheckedAt, repeat, assigned_to: assignee, due_time: dueTime, reminders, reminders_set_at: remindersSetAt, assign_mode: assignMode, assign_people: assignPeople, parent_id: parentId, position: pos, ...rest }) => rest), before.items);
   assert.equal(db.prepare('SELECT COUNT(*) FROM reservations').pluck().get(), 0);
   // Contraintes : un seul réservant par souhait ; jamais compte ET prénom
   db.prepare("INSERT INTO reservations (item_id, user_id, created_at, updated_at) VALUES ('i1', 1, 'x', 'x')").run();

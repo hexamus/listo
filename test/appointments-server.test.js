@@ -68,7 +68,7 @@ const OUTSIDERS = ['paul', 'gabriel', 'max'];
 // --- Migration 55 ---
 
 test('migration 55 : tables des rendez-vous, contraintes, case « Agenda » à 0 pour un invité existant, page Notifications ; base existante migrée sans rien perdre', (t) => {
-  assert.equal(MIGRATIONS.length, 65);
+  assert.equal(MIGRATIONS.length, 66);
   const fresh = openDatabase(':memory:');
   assert.equal(schemaVersion(fresh), 66);
   fresh.prepare("INSERT INTO users (id, username, display_name, password_hash) VALUES (1, 'a', 'A', 'x')").run();

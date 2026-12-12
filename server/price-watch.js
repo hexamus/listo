@@ -180,6 +180,10 @@ function getOnce(url, { agent, timeoutMs, maxBytes, lookup = guardedLookup, http
       stream.on('error', () => (size > 0 ? finish() : reject(new Error('lecture impossible'))));
     });
     req.on('timeout', () => req.destroy(new Error('délai dépassé')));
+    // Délai TOTAL (le délai ci-dessus ne compte que le silence) : un serveur qui
+    // distille sa réponse octet par octet est coupé lui aussi
+    const deadline = setTimeout(() => req.destroy(new Error('délai dépassé')), timeoutMs);
+    req.on('close', () => clearTimeout(deadline));
     req.on('error', reject);
     req.end();
   });
@@ -214,12 +218,16 @@ export async function fetchPage(link, { agent = userAgent(), timeoutMs = TIMEOUT
 
 // --- Prix dans la page ---
 
+// Monnaie lue dans la page : trois lettres (code ISO 4217), sinon inconnue
+// (null) : jamais un texte de la page
+const currencyOf = (value) => (typeof value === 'string' && /^[A-Za-z]{3}$/.test(value.trim()) ? value.trim().toUpperCase() : null);
+
 // « 1 299,00 », « 1,299.00 », « 12.99 », « 12,5 », 12.99 (nombre) -> centimes,
 // ou null (absent, négatif, nul, ou plus de 100 000)
 export function parseAmount(value) {
   let text;
   if (typeof value === 'number') text = Number.isFinite(value) ? String(value) : '';
-  else if (typeof value === 'string') text = value.replace(/[\s  ]/g, '').replace(/[^\d.,]/g, '');
+  else if (typeof value === 'string') text = value.trim().startsWith('-') ? '' : value.replace(/[\s  ]/g, '').replace(/[^\d.,]/g, '');
   else return null;
   if (!text || !/\d/.test(text)) return null;
   // Le dernier séparateur est décimal s'il n'est pas répété et n'est pas suivi
@@ -268,7 +276,7 @@ function offersIn(node, found = [], depth = 0) {
     const raw = node.price ?? node.lowPrice ?? node.priceSpecification?.price ?? (Array.isArray(node.priceSpecification) ? node.priceSpecification[0]?.price : undefined);
     const currency = node.priceCurrency ?? node.priceSpecification?.priceCurrency ?? (Array.isArray(node.priceSpecification) ? node.priceSpecification[0]?.priceCurrency : undefined);
     const cents = parseAmount(raw);
-    if (cents !== null) found.push({ cents, currency: typeof currency === 'string' ? currency.trim().toUpperCase() : null });
+    if (cents !== null) found.push({ cents, currency: currencyOf(currency) });
   }
   for (const key of ['@graph', 'offers', 'mainEntity', 'mainEntityOfPage', 'itemListElement', 'item', 'hasVariant']) offersIn(node[key], found, depth + 1);
   return found;
@@ -301,7 +309,7 @@ function fromMeta(html) {
   const cents = parseAmount(content(['product:price:amount', 'og:price:amount', 'twitter:data1', 'price']));
   if (cents === null) return null;
   const currency = content(['product:price:currency', 'og:price:currency', 'pricecurrency']);
-  return { cents, currency: currency ? currency.trim().toUpperCase() : null };
+  return { cents, currency: currencyOf(currency) };
 }
 
 function fromMicrodata(html) {

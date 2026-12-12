@@ -97,7 +97,7 @@ async function household(t) {
 // --- Migration 46 ---
 
 test('migration 46 : projects.deadlines_enabled, allumée au départ (projets existants compris), 0 ou 1 seulement ; une base 45 migre sans rien changer', (t) => {
-  assert.equal(MIGRATIONS.length, 65);
+  assert.equal(MIGRATIONS.length, 66);
   const fresh = openDatabase(':memory:');
   assert.equal(schemaVersion(fresh), 66);
   const column = fresh.prepare('PRAGMA table_info(projects)').all().find((c) => c.name === 'deadlines_enabled');

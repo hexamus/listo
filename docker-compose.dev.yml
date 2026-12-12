@@ -38,6 +38,7 @@ services:
       # - LISTO_UPDATE_CHECK=off
       # - LISTO_PRODUCT_LOOKUP=off
       # - LISTO_PRODUCT_CONTACT=https://listo.exemple.fr/contact
+      # - LISTO_PRICE_WATCH=on
       # LISTO_MCP: access for AI assistants, off by default (“AI assistants
       # (MCP)” chapter). Optional: only accept these websites.
       # - LISTO_MCP_SITES=claude.ai,claude.com

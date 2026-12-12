@@ -55,7 +55,7 @@ const noNetwork = async () => {
   throw new Error('réseau interdit dans les tests');
 };
 
-export async function startTestApp(t, { config = {}, journalFile = null, photosDir = tempDir(t), cardPhotosDir = tempDir(t), eventOptions = {}, backupDir = tempDir(t), githubRequest = noNetwork, productRequest = noNetwork, clientMetadataRequest = noNetwork, pushRequest = noNetwork, vapidKeys = null, oidcRequest = noNetwork, oidcClientSecret = '' } = {}) {
+export async function startTestApp(t, { config = {}, journalFile = null, photosDir = tempDir(t), cardPhotosDir = tempDir(t), eventOptions = {}, backupDir = tempDir(t), githubRequest = noNetwork, productRequest = noNetwork, priceRequest = noNetwork, clientMetadataRequest = noNetwork, pushRequest = noNetwork, vapidKeys = null, oidcRequest = noNetwork, oidcClientSecret = '' } = {}) {
   const clock = { now: Date.UTC(2026, 9, 16, 12, 0, 0) };
   const logs = [];
   const db = openDatabase(':memory:');
@@ -77,6 +77,7 @@ export async function startTestApp(t, { config = {}, journalFile = null, photosD
     backupDir,
     githubRequest,
     productRequest,
+    priceRequest,
     clientMetadataRequest,
     pushRequest,
     vapidKeys,

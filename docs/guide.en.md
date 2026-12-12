@@ -421,6 +421,7 @@ The `environment:` part of the file, as shipped (the commented-out lines, starti
       # - LISTO_UPDATE_CHECK=off
       # - LISTO_PRODUCT_LOOKUP=off
       # - LISTO_PRODUCT_CONTACT=https://listo.exemple.fr/contact
+      # - LISTO_PRICE_WATCH=on
       # LISTO_MCP: access for AI assistants, off by default (“AI assistants (MCP)” chapter)
       # Optional: only accept these sites (otherwise, any AI assistant)
       # - LISTO_MCP_SITES=claude.ai,claude.com
@@ -454,6 +455,7 @@ The `environment:` part of the file, as shipped (the commented-out lines, starti
 | `LISTO_UPDATE_CHECK` | not set: on | `off` disables the update check on GitHub ([10.10 Knowing a new version exists](#version)). |
 | `LISTO_PRODUCT_LOOKUP` | not set: on | `off` disables scan mode: button hidden, no more requests to Open Food Facts ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
 | `LISTO_PRODUCT_CONTACT` | not set | Optional: contact email address or web address sent to Open Food Facts ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#scan-serveur)). |
+| `LISTO_PRICE_WATCH` | not set: off | `on` enables price detection for a wish from the page of its link (“Detect the price” button and automatic update once a day). The server then calls web addresses typed by accounts: private addresses and ports other than 80 and 443 are always refused ([operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#prix-des-envies)). |
 | `LISTO_MCP` | not set: off | `on` turns on access for AI assistants, for example Claude ([9.17 Turn on access on the server](#mcp-serveur)). Any other value: off. |
 | `LISTO_MCP_SITES` | not set: all AI assistants | Optional: websites of the AI assistants that are accepted, separated by commas (for example `claude.ai,claude.com`), on top of apps on the computer (`localhost`). Not set: any AI assistant that follows the standard can ask for access, always after your approval ([9.17 Turn on access on the server](#mcp-serveur)). A badly written value (`https://`, path, port, IP address, `*`): Listo doesn't start and explains why in `docker logs`. |
 | `LISTO_PUSH` | not set: off | `on` turns on notifications ([6.8 Turning the feature on on the server](#notif-serveur)); keys created in `secrets/vapid.json`. Any other value: off. |
@@ -1593,6 +1595,7 @@ A wish list gathers gift ideas for one person, the recipient. The people close t
 - A shopping or task list can become a wish list: in “Edit list”, choose “Wishes”, then “Who is it for?”. This is permanent, it needs a network connection, and nothing is erased: quantities and due dates are kept without being shown, checked items become “Received”, and an active public link is stopped.
 - If the list is for another account, that person is automatically part of it, with “Can edit”: they add their wishes themselves. In “Share with people”, their row is checked, “Recipient · Can edit”, and can't be unchecked.
 - A wish has a name and, if you want, a link (“Open link”), an “Approximate price” (in the currency set on the server, euros by default), a note and a photo.
+- If the Admin has enabled `LISTO_PRICE_WATCH` ([3.3 Settings (variables)](#variables)), the sheet of a wish with a link offers “Detect the price on the page” (the price found is only suggested, and is kept when you save) and “Update the price automatically” (once a day). Many shops don't show their price in a readable way: “No readable price on this page” is then normal, type the price as before.
 - Checking a wish moves it to “Received”: only the recipient and the owner can do this; reservations are no longer shown there.
 - When the list is for someone else, its owner sees who's chipping in and can “Remove” a participant or “Release” the wish (for example if someone has left the list). On a list for yourself (“Me”), nobody can remove a participant who has left ([10.12 Wish list: a participant has left](#faq-orphelin)).
 - A wish list can't be copied (“Duplicate” isn't offered in its menu).

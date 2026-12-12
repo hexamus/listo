@@ -54,7 +54,7 @@ const journal = (app, event) => app.logs.filter((line) => line.includes('[journa
 
 test('migration 51 : une colonne sso_only, 0 au départ, 0 ou 1 seulement ; une base d\'avant migre sans rien changer', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 65);
+  assert.equal(MIGRATIONS.length, 66);
   assert.equal(schemaVersion(db), 66);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT sso_only FROM users WHERE id = ?').pluck().get(id), 0);

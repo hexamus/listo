@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 260,
+      "date": "2026-12-12",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Envies : Listo peut lire le prix sur la page du lien (bouton « Détecter le prix ») et le mettre à jour tout seul chaque jour. L'Admin doit d'abord activer cette fonction.",
+          "en": "Wishes: Listo can read the price on the link's page (“Detect the price” button) and update it by itself every day. The Admin has to enable this feature first."
+        }
+      ]
+    },
+    {
       "version": 259,
       "date": "2026-12-12",
       "items": [

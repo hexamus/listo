@@ -62,7 +62,7 @@ test('migration 18 : courses → shopping, autres → tasks, rien de perdu, idem
   assert.deepEqual(types, { 'l-courses': 'shopping', 'l-taches': 'tasks', 'l-bricolage': 'tasks', 'l-marche': 'shopping', 'l-supprimee': 'shopping' });
   // Rien d'autre ne change : listes (magasin, options, icône ; la catégorie est effacée par la migration 32), articles
   assert.deepEqual(db.prepare('SELECT * FROM lists ORDER BY id').all().map(({ type, for_user_id: forUser, for_name: forName, assign_enabled: assign, subtasks_enabled: subtasks, archived_at: archived, ...rest }) => rest), before.lists.map(({ category_id: category, ...rest }) => rest));
-  assert.deepEqual(db.prepare('SELECT * FROM items ORDER BY id').all().map(({ link, price_cents: price, repeat, assigned_to: assignee, due_time: dueTime, reminders, reminders_set_at: remindersSetAt, assign_mode: assignMode, assign_people: assignPeople, parent_id: parentId, position: pos, ...rest }) => rest), before.items);
+  assert.deepEqual(db.prepare('SELECT * FROM items ORDER BY id').all().map(({ link, price_cents: price, price_auto: priceAuto, price_checked_at: priceCheckedAt, repeat, assigned_to: assignee, due_time: dueTime, reminders, reminders_set_at: remindersSetAt, assign_mode: assignMode, assign_people: assignPeople, parent_id: parentId, position: pos, ...rest }) => rest), before.items);
   assert.equal(db.prepare("SELECT COUNT(*) FROM sqlite_master WHERE name = 'categories'").pluck().get(), 0, 'catégories effacées ensuite (migration 32)');
   assert.deepEqual(lines, ['Migration 18 (types de liste) : 3 liste(s) de courses, 2 liste(s) de tâches.']);
   db.close();

@@ -54,7 +54,7 @@ async function sharedNote(t) {
 // --- Migration 37 ---
 
 test('migration 37 : membres, lien public, lecture et sourdines ; base existante mise à jour, cascades', (t) => {
-  assert.equal(MIGRATIONS.length, 65);
+  assert.equal(MIGRATIONS.length, 66);
   const fresh = openDatabase(':memory:');
   assert.equal(schemaVersion(fresh), 66);
   for (const table of ['note_members', 'note_public_shares']) {

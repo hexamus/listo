@@ -52,6 +52,12 @@ services:
       # header sent to Open Food Facts, which asks for it to reach the
       # application if there is a problem. Without it: project address only.
       # - LISTO_PRODUCT_CONTACT=https://exemple.fr/contact
+      # Wish lists: detect an item's price from the page of its link
+      # (“Detect the price” button and “Update the price automatically”,
+      # once a day). OFF by default: the container then calls the web
+      # addresses typed by accounts (private addresses and ports other than
+      # 80 and 443 are always refused). Uncomment the line below to turn it on.
+      # - LISTO_PRICE_WATCH=on
       # LISTO_MCP: access for AI assistants (Claude, for example), off by
       # default and deliberately left out of here; to turn it on, first read
       # docs/guide.en.md, chapter “AI assistants (MCP)” (real trial before
