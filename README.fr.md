@@ -43,7 +43,7 @@ Le pas à pas complet (réglages, ce que doit faire le proxy avec un exemple pou
 
 ## Limites
 
-**Aucune donnée envoyée ailleurs que sur votre serveur**, sauf quatre exceptions désactivables : la vérification d'une nouvelle version (GitHub), le nom d'un produit scanné (Open Food Facts), les **notifications push** (désactivées par défaut, `LISTO_PUSH=on`) et la **dictée vocale** (choisie par chacun ; la voix va au service de reconnaissance du navigateur). Un assistant IA que vous connectez (`LISTO_MCP=on`) reçoit ce que vous lui avez autorisé. Détail : [guide](docs/guide.md#limites). En français et en anglais, pas de paiement ; notifications sur iPhone et iPad : iOS 16.4 ou plus, Listo installé sur l'écran d'accueil ([chapitre Notifications](docs/guide.md#notifications)).
+**Aucune donnée envoyée ailleurs que sur votre serveur**, sauf cinq exceptions désactivables : la vérification d'une nouvelle version (GitHub), le nom d'un produit scanné (Open Food Facts), les **notifications push** (désactivées par défaut, `LISTO_PUSH=on`), le **prix d'une envie lu sur la page de son lien** (désactivé par défaut, `LISTO_PRICE_WATCH=on`) et la **dictée vocale** (choisie par chacun ; la voix va au service de reconnaissance du navigateur). Un assistant IA que vous connectez (`LISTO_MCP=on`) reçoit ce que vous lui avez autorisé. Détail : [guide](docs/guide.md#limites). En français et en anglais, pas de paiement ; notifications sur iPhone et iPad : iOS 16.4 ou plus, Listo installé sur l'écran d'accueil ([chapitre Notifications](docs/guide.md#notifications)).
 
 ## Liens utiles
 

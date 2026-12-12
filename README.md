@@ -43,7 +43,7 @@ The full step-by-step (settings, what the proxy must do with an example for Ngin
 
 ## Limits
 
-**No data sent anywhere other than your server**, except for four exceptions that can be disabled: the check for a new version (GitHub), the name of a scanned product (Open Food Facts), **push notifications** (off by default, `LISTO_PUSH=on`) and **voice dictation** (chosen by each person; the voice goes to the browser's speech recognition service). An AI assistant you connect (`LISTO_MCP=on`) receives what you allowed it. Details: [guide](docs/guide.en.md#limites). In French and English, no payment; notifications on iPhone and iPad: iOS 16.4 or later, with Listo installed on the home screen ([Notifications chapter](docs/guide.en.md#notifications)).
+**No data sent anywhere other than your server**, except for five exceptions that can be disabled: the check for a new version (GitHub), the name of a scanned product (Open Food Facts), **push notifications** (off by default, `LISTO_PUSH=on`), **a wish's price read from the page of its link** (off by default, `LISTO_PRICE_WATCH=on`) and **voice dictation** (chosen by each person; the voice goes to the browser's speech recognition service). An AI assistant you connect (`LISTO_MCP=on`) receives what you allowed it. Details: [guide](docs/guide.en.md#limites). In French and English, no payment; notifications on iPhone and iPad: iOS 16.4 or later, with Listo installed on the home screen ([Notifications chapter](docs/guide.en.md#notifications)).
 
 ## Useful links
 
