@@ -2,7 +2,8 @@
 // La vérification du rôle est faite une fois pour toutes en tête du routeur :
 // aucune route ajoutée ici ne peut l'oublier.
 //
-// - Comptes : voir admin-users.js
+// - Comptes : voir admin-users.js (gestes sensibles reconfirmés : POST
+//   /api/admin/confirm, voir admin-confirm.js)
 // - Catégories, magasins, rayons : voir admin-references.js
 // - Articles (historique des noms saisis, onglet « Articles ») : voir admin-names.js
 // - Étiquettes des notes (onglet « Étiquettes ») : voir labels.js
@@ -21,10 +22,15 @@ import { adminReferenceRoutes } from './admin-references.js';
 import { adminNameRoutes } from './admin-names.js';
 import { adminLabelRoutes } from './labels.js';
 import { adminOidcRoutes } from './admin-oidc.js';
+import { createAdminConfirmation } from '../admin-confirm.js';
 
 export function adminRoutes(ctx) {
   const router = express.Router();
   router.use(requireAdmin);
+  // Reconfirmation avant les gestes sensibles sur les comptes (SEC-02,
+  // server/admin-confirm.js) : valable 5 minutes pour la session
+  ctx.adminConfirm = createAdminConfirmation(ctx);
+  router.post('/confirm', ctx.adminConfirm.confirmRoute);
   router.use(adminUserRoutes(ctx));
   router.use(adminReferenceRoutes(ctx));
   router.use(adminNameRoutes(ctx));

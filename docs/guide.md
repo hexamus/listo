@@ -447,7 +447,7 @@ La partie `environment:` du fichier, telle qu'elle est livrée (les lignes en co
 | `LISTO_PUBLIC_URL` | `https://listo.exemple.fr` | Adresse publique exacte, obligatoirement en `https://` en production (sinon Listo refuse de démarrer et l'explique dans `docker logs listo`). |
 | `LISTO_DB_PATH` | `/data/listo.db` | Base de données (dossier `data/`). |
 | `LISTO_KEY_PATH` | `/secrets/secret.key` | Clé de chiffrement, créée au premier démarrage (dossier `secrets/`). |
-| `LISTO_SESSION_DAYS` | `30` | Durée d'une session sans se reconnecter, en jours. |
+| `LISTO_SESSION_DAYS` | `30` | Durée d'une session sans se reconnecter, en jours. Une session ne dure jamais plus de 90 jours, même utilisée chaque jour. |
 | `LISTO_LANG` | absente : `fr` | Langue par défaut, `fr` ou `en` : celle d'un compte en « Automatique » quand le navigateur ne donne pas une langue connue, et celle des notifications d'un tel compte. Une autre valeur : Listo ne démarre pas et l'explique dans `docker logs`. |
 | `LISTO_CURRENCY` | absente : `EUR` | Monnaie du prix des envies, en code de trois lettres (`EUR`, `USD`, `CHF`, `GBP`…), à deux décimales. Seul l'affichage change : les prix déjà saisis ne sont pas convertis. Une autre valeur : Listo ne démarre pas et l'explique dans `docker logs`. |
 | `LISTO_COMMIT` | posée par l'image | Version installée, affichée dans Réglages › « À propos ». Ne pas la remplir. |
@@ -693,7 +693,8 @@ Sur la page d'un compte (Administration, onglet « Comptes », bouton ⋮), sous
 1. Ouvrez l'adresse de Listo (par exemple `https://listo.exemple.fr`).
 2. Saisissez votre « Identifiant » et votre « Mot de passe », puis « Se connecter ».
 3. Avec un mot de passe provisoire, l'écran « Nouveau mot de passe » demande d'en choisir un nouveau (au moins 10 caractères), puis « Enregistrer ».
-4. Vous restez connecté 30 jours sur ce téléphone (réglable par la personne qui gère le serveur).
+4. Compte Admin : l'écran « Activez la double authentification » vient ensuite, avant tout le reste ([4.7 Double authentification et codes de secours](#double-auth)).
+5. Vous restez connecté 30 jours sur ce téléphone (réglable par la personne qui gère le serveur), et jamais plus de 90 jours sans retaper votre mot de passe, même en vous servant de Listo chaque jour.
 
 <a id="telephone"></a>
 
@@ -710,13 +711,13 @@ L'icône Listo apparaît. Ouverte depuis l'écran d'accueil, Listo s'affiche en 
 
 ### 4.6 Changer de mot de passe
 
-Réglages, « Mon compte », « Mot de passe » : « Mot de passe actuel », « Nouveau mot de passe » (au moins 10 caractères), « Confirmation », puis « Enregistrer ». Vos autres appareils sont alors déconnectés, ainsi que vos connexions d'assistants IA ([9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions)). Connecté avec un fournisseur d'identité, ou avec un compte « … seulement », « Mon compte » n'a ni « Mot de passe » ni « Double authentification » : ils se gèrent chez le fournisseur ([4.10 Se connecter avec un fournisseur d'identité](#sso)).
+Réglages, « Mon compte », « Mot de passe » : « Mot de passe actuel », « Nouveau mot de passe » (au moins 10 caractères), « Confirmation », puis « Enregistrer ». Listo refuse un mot de passe trop courant (par exemple “azertyuiop” ou “motdepasse”) ou qui reprend votre identifiant : une petite phrase est plus sûre et plus facile à retenir. Vos autres appareils sont alors déconnectés, ainsi que vos connexions d'assistants IA ([9.12 Voir, modifier et déconnecter un assistant IA](#claude-connexions)). Connecté avec un fournisseur d'identité, ou avec un compte « … seulement », « Mon compte » n'a ni « Mot de passe » ni « Double authentification » : ils se gèrent chez le fournisseur ([4.10 Se connecter avec un fournisseur d'identité](#sso)).
 
 <a id="double-auth"></a>
 
 ### 4.7 Double authentification et codes de secours
 
-Conseillée pour l'Admin. Il faut une application d'authentification sur le téléphone (Aegis, Google Authenticator, Microsoft Authenticator…).
+Conseillée pour tout le monde, obligatoire pour un compte Admin qui se connecte avec son mot de passe : dès sa connexion, l'écran « Activez la double authentification » passe avant tout le reste (seul « Se déconnecter » reste possible), et elle ne se désactive plus tant que le compte est Admin. Pas pour une session ouverte avec un fournisseur d'identité, qui fait sa propre double authentification ([4.10 Se connecter avec un fournisseur d'identité](#sso)). Il faut une application d'authentification sur le téléphone (Aegis, Google Authenticator, Microsoft Authenticator…).
 
 1. Réglages, « Mon compte », « Double authentification ».
 2. « Étape 1 sur 2 » : scannez le QR code avec l'application (ou recopiez la clé affichée sous « Ou saisissez cette clé »), saisissez le « Code à 6 chiffres » qu'elle montre et votre « Mot de passe actuel », puis « Vérifier et activer ».
@@ -724,7 +725,9 @@ Conseillée pour l'Admin. Il faut une application d'authentification sur le tél
 
 Ensuite, chaque connexion demande le mot de passe, puis le code (« Vérification en deux étapes »). Sans le téléphone, « Utiliser un code de secours » : chaque code ne fonctionne qu'une fois.
 
-Pour la retirer : même écran, « Mot de passe » et « Code » (de l'application, ou un code de secours), puis « Désactiver la double authentification ».
+L'activer ou la retirer déconnecte vos autres appareils : ils devront se reconnecter.
+
+Pour la retirer (pas pour un Admin) : même écran, « Mot de passe » et « Code » (de l'application, ou un code de secours), puis « Désactiver la double authentification ». Un Admin qui change de téléphone demande à un autre Admin de la réinitialiser sur son compte ; sans autre Admin, la commande de secours ([4.9 Compte Admin perdu](#secours)).
 
 <a id="oubli"></a>
 
@@ -732,7 +735,7 @@ Pour la retirer : même écran, « Mot de passe » et « Code » (de l'applicati
 
 - Mot de passe oublié : demandez à l'Admin. Dans « Administration », « Comptes », bouton ⋮ de votre compte, « Réinitialiser le mot de passe » : il vous donne un mot de passe provisoire, à changer à la connexion suivante. Il n'y a pas d'envoi par e-mail.
 - Téléphone de double authentification perdu, et plus de codes de secours : l'Admin choisit « Désactiver la double authentification » sur votre compte ; vous pourrez la réactiver ensuite.
-- Trop d'essais : 5 mauvais mots de passe bloquent la connexion pendant 15 minutes.
+- Trop d'essais : 5 mauvais mots de passe depuis un même endroit bloquent la connexion pendant 15 minutes (le compte lui-même n'est bloqué qu'après 50 échecs venus de plusieurs endroits) ; 5 mauvais codes de double authentification bloquent les codes du compte pendant 15 minutes.
 - L'Admin a lui-même perdu son mot de passe : voir [4.9 Compte Admin perdu](#secours).
 
 <a id="secours"></a>
@@ -753,7 +756,7 @@ Un mot de passe provisoire s'affiche une fois : se connecter avec, puis en chois
 
 ### 4.10 Se connecter avec un fournisseur d'identité
 
-Si le serveur le propose, l'écran de connexion montre aussi « Se connecter avec … », suivi du nom choisi par l'Admin (Authelia, Authentik, Pocket ID… ; « SSO » s'il n'en a pas choisi). Touchez-le, connectez-vous chez ce fournisseur : vous revenez dans Listo, connecté. Votre compte chez le fournisseur ouvre le compte Listo qui a le même identifiant. Pour un compte Admin, la toute première fois, Listo demande en plus votre mot de passe Listo (écran « Relier votre compte ») : c'est la preuve que ce compte est bien le vôtre ; ensuite, plus jamais. L'identifiant et le mot de passe Listo restent possibles. Si l'Admin vous avait donné un mot de passe provisoire, il est effacé à la première connexion par le fournisseur.
+Si le serveur le propose, l'écran de connexion montre aussi « Se connecter avec … », suivi du nom choisi par l'Admin (Authelia, Authentik, Pocket ID… ; « SSO » s'il n'en a pas choisi). Touchez-le, connectez-vous chez ce fournisseur : vous revenez dans Listo, connecté. Votre compte chez le fournisseur ouvre le compte Listo qui a le même identifiant. Si votre compte a un mot de passe Listo, la toute première fois, Listo le demande en plus (écran « Relier votre compte ») : c'est la preuve que ce compte est bien le vôtre ; ensuite, plus jamais. Un compte « … seulement » (voir plus bas) est relié directement. L'identifiant et le mot de passe Listo restent possibles. Si l'Admin vous avait donné un mot de passe provisoire, il est effacé à la première connexion par le fournisseur.
 
 Connecté par le fournisseur, « Mon compte » le dit (« Connecté avec … ») : votre mot de passe et votre double authentification se changent chez le fournisseur, pas dans Listo. Autoriser un assistant IA se confirme alors aussi chez le fournisseur ([9.11 Connecter un assistant IA](#claude-connecter)).
 
@@ -1515,7 +1518,8 @@ Réglages, « Administration » (visible seulement pour un Admin).
 - « Ajouter un compte » ([4.2 Créer les autres comptes](#creer-comptes)).
 - Les comptes : Admin et Utilisateurs d'abord, puis les invités sous « Invités », avec la pastille « Discret ». Sous le prénom : le rôle, puis ce qui est ouvert à un invité (par exemple « Projets », ou « Listes, Projets ») ou retiré à un utilisateur (par exemple « sans projets »), sinon l'état de la double authentification ; et « … seulement » pour un compte qui se connecte avec le fournisseur d'identité seulement.
 - Bouton ⋮ d'un compte : sa page, avec son « Rôle » et ses « Fonctions autorisées » ([4.3 Rôles des comptes : Admin, Utilisateur, Invité](#roles-comptes)), et sa « Sécurité » : « Réinitialiser le mot de passe », « Désactiver la double authentification », « Désactiver le compte » ou « Réactiver le compte », « Supprimer le compte » s'il n'a jamais servi (un compte qui possède un projet, en est membre ou y a écrit a servi).
-- Rôle : « Utilisateur », « Invité » ou « Admin ». Il reste toujours au moins un Admin actif.
+- Rôle : « Utilisateur », « Invité » ou « Admin ». Il reste toujours au moins un Admin actif. Un compte qui devient Admin doit activer la double authentification à sa prochaine action, s'il se connecte avec son mot de passe ([4.7 Double authentification et codes de secours](#double-auth)).
+- Gestes sensibles : créer un compte, accepter ou relier une demande de compte, changer un rôle, réinitialiser un mot de passe ou une double authentification, délier un compte du fournisseur, changer sa « Connexion », supprimer un compte. Listo demande d'abord « Confirmez que c'est vous » : votre mot de passe (et votre code), ou, connecté avec le fournisseur d'identité, « Confirmer avec … » chez lui. La confirmation vaut 5 minutes sur cet appareil : les gestes suivants passent sans la redemander.
 - « Connexion » (seulement avec un fournisseur d'identité, [3.10 Connexion avec un fournisseur d'identité (facultative)](#sso-serveur)) : « Mot de passe ou … » (au départ) ou « … seulement » (… : le nom du fournisseur). Passer à « … seulement » demande confirmation et déconnecte tout de suite ses appareils connectés par mot de passe ; « Réinitialiser le mot de passe » disparaît. Pour un compte « … seulement » qui ne s'est encore jamais connecté avec le fournisseur, la page le dit : la personne devra y utiliser le même identifiant. Le choix est pâli, avec sa raison, pour votre propre compte (un autre Admin le change), pour le dernier Admin qui se connecte avec son mot de passe (il le garde, pour entrer si le fournisseur est en panne), et quand la connexion par mot de passe est désactivée sur le serveur (`LISTO_LOCAL_LOGIN=off` : tout le monde est déjà « … seulement »).
 
 **Onglet « Courses »**
@@ -2000,7 +2004,7 @@ Le proxy retient les messages du temps réel ([3.4 Ce que doit faire le proxy](#
 
 ### 10.6 Je ne peux pas me connecter
 
-- « Trop de tentatives » : 5 mauvais mots de passe bloquent la connexion 15 minutes. Attendez, ou la personne qui gère le serveur redémarre Listo (`docker compose restart`).
+- « Trop de tentatives » : 5 mauvais mots de passe depuis un même endroit bloquent la connexion 15 minutes (un autre appareil, sur un autre réseau, peut encore se connecter). Attendez, ou la personne qui gère le serveur redémarre Listo (`docker compose restart`).
 - « Requête refusée : origine inconnue. » : l'adresse tapée n'est pas exactement celle de `LISTO_PUBLIC_URL` (autre sous-domaine, `http` au lieu de `https`) ([3.2 Le dossier et docker-compose.yml](#dossier)).
 - Mot de passe oublié, téléphone perdu : [4.8 Mot de passe oublié, téléphone perdu](#oubli).
 - « Ce compte se connecte avec … » : l'Admin a choisi « … seulement » pour votre compte ; utilisez « Se connecter avec … » ([4.10 Se connecter avec un fournisseur d'identité](#sso)).
@@ -2010,8 +2014,8 @@ Le proxy retient les messages du temps réel ([3.4 Ce que doit faire le proxy](#
 
 ### 10.7 Double authentification : plus d'accès
 
-- Téléphone changé ou perdu : connectez-vous avec un de vos « Codes de secours » (« Utiliser un code de secours »), puis réactivez la double authentification avec le nouveau téléphone ([4.7 Double authentification et codes de secours](#double-auth)).
-- Plus de téléphone ni de codes de secours : l'Admin choisit « Désactiver la double authentification » sur votre compte (« Administration », « Comptes », bouton ⋮). Vous vous connectez avec votre seul mot de passe, puis vous la réactivez.
+- Téléphone changé ou perdu : connectez-vous avec un de vos « Codes de secours » (« Utiliser un code de secours »), puis réactivez la double authentification avec le nouveau téléphone ([4.7 Double authentification et codes de secours](#double-auth)). Pour un Admin, qui ne peut pas la désactiver lui-même : un autre Admin la réinitialise, sinon la commande de secours.
+- Plus de téléphone ni de codes de secours : l'Admin choisit « Désactiver la double authentification » sur votre compte (« Administration », « Comptes », bouton ⋮). Vous vous connectez avec votre seul mot de passe, puis vous la réactivez (un Admin : tout de suite, l'écran « Activez la double authentification » le demande).
 - C'est l'Admin qui est bloqué : voir [4.9 Compte Admin perdu](#secours) (commande de secours avec `--retirer-2fa`).
 - Le code à 6 chiffres est toujours refusé : l'heure du téléphone est peut-être fausse ; mettez-la en réglage automatique.
 - Plus personne ne peut valider ses codes après une panne du serveur : la clé secrète a peut-être été perdue ([10.8 La clé secrète a été perdue](#cle-perdue)).

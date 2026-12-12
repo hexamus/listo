@@ -226,6 +226,11 @@ export default {
   'reglages.desactivation.consigne': 'To disable it, confirm with your password and a code.',
   'reglages.desactivation.manquant': 'Enter your password and a code.',
   'reglages.desactivation.faite': 'Two-factor authentication disabled',
+  // Two-factor authentication required for Admins (SEC-03)
+  'reglages.deuxFacteurs.imposee.titre': 'Enable two-factor authentication',
+  'reglages.deuxFacteurs.imposee.texte': 'Your account is an Admin: to protect Listo and the whole family, a code from your phone will be asked at each sign-in. Enable it now to continue.',
+  'reglages.deuxFacteurs.imposee.deconnexion': 'Sign out',
+  'reglages.deuxFacteurs.imposee.active': 'Two-factor authentication is required for an Admin account: it cannot be disabled. To switch phones, another Admin can reset it; otherwise, use the rescue command.',
   // Two Home screens, "A list" and "A note" tiles, editable computer
   // preview (10 December 2026)
   'reglages.accueil.appareil': 'Home screen being set',

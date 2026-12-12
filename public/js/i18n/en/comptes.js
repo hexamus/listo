@@ -11,6 +11,8 @@ export default {
   // Règles du mot de passe (server/passwords.js)
   'comptes.motDePasse.manquant': 'Password missing.',
   'comptes.motDePasse.tropCourt': 'Password must be at least {min} characters.',
+  'comptes.motDePasse.tropCourant': 'This password is too common: it is among the most used. Choose another one, for example a short sentence.',
+  'comptes.motDePasse.identifiant': 'The password must not repeat the account username. Choose another one.',
   'comptes.motDePasse.tropLong': 'Password must be no more than {max} characters.',
 
   // Règle de l'identifiant (server/validate.js)
@@ -38,6 +40,8 @@ export default {
   'comptes.deuxFacteurs.codeIncorrect': 'Incorrect code. Check the time on your phone and try again.',
   'comptes.deuxFacteurs.inactive': 'Two-factor authentication isn\'t enabled.',
   'comptes.deuxFacteurs.refus': 'Incorrect password or code.',
+  'comptes.deuxFacteurs.obligatoire': 'First enable two-factor authentication: it is required for an Admin account.',
+  'comptes.deuxFacteurs.obligatoireAdmin': 'Two-factor authentication is required for an Admin account: it cannot be disabled. To switch phones, another Admin can reset it; otherwise, use the rescue command.',
 
   // Administration des comptes et demandes de compte (server/routes/admin-users.js, server/oidc.js)
   'comptes.introuvable': 'Account not found.',

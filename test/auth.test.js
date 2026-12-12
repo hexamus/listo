@@ -147,17 +147,33 @@ test('la 6e tentative ratée est bloquée, puis le blocage expire au bout de 15 
   for (let i = 1; i <= 5; i++) {
     assert.equal((await login(client, 'marie', 'MauvaisMotDePasse')).status, 401, `tentative ${i}`);
   }
-  // 6e tentative : bloquée, même avec le bon mot de passe, et même depuis une
-  // autre adresse IP (l'identifiant est bloqué)
+  // 6e tentative : bloquée, même avec le bon mot de passe (cette adresse
+  // est bloquée) ; depuis une autre adresse, Marie entre (SEC-08 : un
+  // inconnu ne bloque plus son compte avec 5 mauvais mots de passe)
   const blocked = await login(client, 'marie', PASSWORD);
   assert.equal(blocked.status, 429);
   assert.equal(blocked.setCookies.length, 0);
-  assert.equal((await login(app.client({ ip: '198.51.100.9' }), 'marie', PASSWORD)).status, 429);
+  assert.equal((await login(app.client({ ip: '198.51.100.9' }), 'marie', PASSWORD)).status, 200);
 
   app.clock.now += 15 * MINUTE - 1000;
   assert.equal((await login(client, 'marie', PASSWORD)).status, 429, 'encore bloqué à 14 min 59 s');
   app.clock.now += 1000;
   assert.equal((await login(client, 'marie', PASSWORD)).status, 200, 'débloqué après 15 minutes');
+});
+
+test('SEC-08 : le compte n\'est bloqué qu\'après 50 échecs venus de plusieurs adresses, puis débloqué 15 minutes plus tard', async (t) => {
+  const { app } = await withUser(t);
+  // 49 échecs, répartis sur 10 adresses (5 au plus par adresse) : pas encore bloqué
+  for (let i = 0; i < 49; i++) {
+    const res = await login(app.client({ ip: `203.0.113.${100 + Math.floor(i / 5)}` }), 'marie', 'MauvaisMotDePasse');
+    assert.equal(res.status, 401, `échec ${i + 1}`);
+  }
+  assert.equal((await login(app.client({ ip: '198.51.100.20' }), 'marie', PASSWORD)).status, 200, 'encore permis au 50e essai, le bon');
+  // Le succès remet le compte à zéro ; 50 nouveaux échecs le bloquent, pour toutes les adresses
+  for (let i = 0; i < 50; i++) await login(app.client({ ip: `192.0.2.${10 + Math.floor(i / 5)}` }), 'marie', 'MauvaisMotDePasse');
+  assert.equal((await login(app.client({ ip: '198.51.100.21' }), 'marie', PASSWORD)).status, 429, 'compte bloqué');
+  app.clock.now += 15 * MINUTE;
+  assert.equal((await login(app.client({ ip: '198.51.100.21' }), 'marie', PASSWORD)).status, 200, 'débloqué après 15 minutes');
 });
 
 test('une même adresse IP est bloquée après 5 échecs, quels que soient les identifiants', async (t) => {

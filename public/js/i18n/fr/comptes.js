@@ -11,6 +11,8 @@ export default {
   // Règles du mot de passe (server/passwords.js)
   'comptes.motDePasse.manquant': 'Mot de passe manquant.',
   'comptes.motDePasse.tropCourt': 'Le mot de passe doit faire au moins {min} caractères.',
+  'comptes.motDePasse.tropCourant': 'Ce mot de passe est trop courant : il figure parmi les plus utilisés. Choisissez-en un autre, par exemple une petite phrase.',
+  'comptes.motDePasse.identifiant': 'Le mot de passe ne doit pas reprendre l\'identifiant du compte. Choisissez-en un autre.',
   'comptes.motDePasse.tropLong': 'Le mot de passe doit faire au plus {max} caractères.',
 
   // Règle de l'identifiant (server/validate.js)
@@ -38,6 +40,8 @@ export default {
   'comptes.deuxFacteurs.codeIncorrect': 'Code incorrect. Vérifiez l\'heure du téléphone et réessayez.',
   'comptes.deuxFacteurs.inactive': 'La double authentification n\'est pas active.',
   'comptes.deuxFacteurs.refus': 'Mot de passe ou code incorrect.',
+  'comptes.deuxFacteurs.obligatoire': 'Activez d\'abord la double authentification : elle est obligatoire pour un compte Admin.',
+  'comptes.deuxFacteurs.obligatoireAdmin': 'La double authentification est obligatoire pour un compte Admin : elle ne peut pas être désactivée. Pour changer de téléphone, un autre Admin peut la réinitialiser ; sinon, utilisez la commande de secours.',
 
   // Administration des comptes et demandes de compte (server/routes/admin-users.js, server/oidc.js)
   'comptes.introuvable': 'Compte introuvable.',

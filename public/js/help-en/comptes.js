@@ -78,7 +78,8 @@ export default {
         "Open Listo's address (for example `https://listo.exemple.fr`).",
         "Enter your “Username” and your “Password”, then “Sign in”.",
         "With a temporary password, the “New password” screen asks you to choose a new one (at least 10 characters), then “Save”.",
-        "You stay signed in for 30 days on this phone (the person who runs the server can change this).",
+        "Admin account: the “Enable two-factor authentication” screen comes next, before anything else ([[double-auth]]).",
+        "You stay signed in for 30 days on this phone (the person who runs the server can change this), and never more than 90 days without typing your password again, even if you use Listo every day.",
       ] }],
     },
     {
@@ -96,20 +97,21 @@ export default {
     {
       id: 'mot-de-passe',
       title: "Changing your password",
-      blocks: ["Settings, “My account”, “Password”: “Current password”, “New password” (at least 10 characters), “Confirm password”, then “Save”. Your other devices are then signed out, and so are your AI assistant connections ([[claude-connexions]]). When you're signed in through an identity provider, or with an “… only” account, “My account” has neither “Password” nor “Two-factor authentication”: they're managed at the provider ([[sso]])."],
+      blocks: ["Settings, “My account”, “Password”: “Current password”, “New password” (at least 10 characters), “Confirm password”, then “Save”. Listo refuses a password that is too common (for example ‘qwertyuiop’ or ‘password123’) or that repeats your username: a short sentence is safer and easier to remember. Your other devices are then signed out, and so are your AI assistant connections ([[claude-connexions]]). When you're signed in through an identity provider, or with an “… only” account, “My account” has neither “Password” nor “Two-factor authentication”: they're managed at the provider ([[sso]])."],
     },
     {
       id: 'double-auth',
       title: "Two-factor authentication and recovery codes",
       blocks: [
-        "Recommended for the Admin. You need an authenticator app on your phone (Aegis, Google Authenticator, Microsoft Authenticator…).",
+        "Recommended for everyone, required for an Admin account that signs in with its password: right after signing in, the “Enable two-factor authentication” screen comes before anything else (only “Sign out” is still possible), and it can't be disabled while the account is an Admin. Not for a session opened with an identity provider, which does its own two-factor authentication ([[sso]]). You need an authenticator app on your phone (Aegis, Google Authenticator, Microsoft Authenticator…).",
         { ol: [
           "Settings, “My account”, “Two-factor authentication”.",
           "“Step 1 of 2”: scan the QR code with the app (or copy the key shown under “Or enter this key”), enter the “6-digit code” it shows and your “Current password”, then “Verify and enable”.",
           "“Step 2 of 2”: Listo shows 10 “Recovery codes”, only once. “Copy codes”, keep them in a password manager, then “I've saved my codes”.",
         ] },
         "After that, each sign-in asks for your password, then the code (“Two-factor authentication”). Without your phone, “Use a recovery code”: each code works only once.",
-        "To turn it off: same screen, “Password” and “Code” (from the app, or a recovery code), then “Disable two-factor authentication”.",
+        "Turning it on or off signs out your other devices: they'll have to sign in again.",
+        "To turn it off (not for an Admin): same screen, “Password” and “Code” (from the app, or a recovery code), then “Disable two-factor authentication”. An Admin who changes phones asks another Admin to reset it on their account; with no other Admin, the rescue command ([[secours]]).",
       ],
     },
     {
@@ -118,7 +120,7 @@ export default {
       blocks: [{ ul: [
         "Forgotten password: ask the Admin. In “Administration”, “Accounts”, the ⋮ button of your account, “Reset password”: they give you a temporary password, to change the next time you sign in. Nothing is sent by email.",
         "Lost the phone you use for two-factor authentication, and no recovery codes left: the Admin chooses “Disable two-factor authentication” on your account; you can turn it on again afterwards.",
-        "Too many attempts: 5 wrong passwords block signing in for 15 minutes.",
+        "Too many attempts: 5 wrong passwords from the same place block signing in for 15 minutes (the account itself is only blocked after 50 failures coming from several places); 5 wrong two-factor codes block the account's codes for 15 minutes.",
         "The Admin has lost their own password: see [[secours]].",
       ] }],
     },
@@ -136,7 +138,7 @@ export default {
       id: 'sso',
       title: "Signing in with an identity provider",
       blocks: [
-        "If the server offers it, the sign-in screen also shows “Sign in with …”, followed by the name chosen by the Admin (Authelia, Authentik, Pocket ID…; “SSO” if they didn't choose one). Tap it and sign in with that provider: you come back to Listo, signed in. Your account with the provider opens the Listo account that has the same username. For an Admin account, the very first time, Listo also asks for your Listo password (“Link your account” screen): it proves that this account is really yours; after that, never again. Your Listo username and password still work. If the Admin had given you a temporary password, it's erased the first time you sign in through the provider.",
+        "If the server offers it, the sign-in screen also shows “Sign in with …”, followed by the name chosen by the Admin (Authelia, Authentik, Pocket ID…; “SSO” if they didn't choose one). Tap it and sign in with that provider: you come back to Listo, signed in. Your account with the provider opens the Listo account that has the same username. If your account has a Listo password, the very first time, Listo also asks for it (“Link your account” screen): it proves that this account is really yours; after that, never again. An “… only” account (see below) is linked directly. Your Listo username and password still work. If the Admin had given you a temporary password, it's erased the first time you sign in through the provider.",
         "When you're signed in through the provider, “My account” says so (“Signed in with …”): your password and two-factor authentication are changed with the provider, not in Listo. Authorizing an AI assistant is then also confirmed with the provider ([[claude-connecter]]).",
         "The Admin can reserve your account for the provider: “… only”. You then get in only with “Sign in with …”; with your Listo password, even the right one, the screen answers “This account signs in with” followed by the provider's name, and doesn't sign you in. “My account” has neither “Password” nor “Two-factor authentication”. If the provider is down, ask the Admin ([[sso-serveur]]).",
         "No Listo account yet: “Your account request has been sent to the Admin”. The Admin sees it in Settings, “Administration” (badge), “Accounts” tab, “Account request” section: “Accept”, or “Decline”. When accepting, they choose “New account” (they can correct the username and name, and choose the role) or “Existing account”: if you already have a Listo account under a different username than at the provider, they link the request to that account instead of creating a second one; the account keeps its role, its password and everything in it. For their own Admin account, the Admin types their Listo password; for another Admin's account, the link waits and that Admin confirms it with their Listo password the next time they sign in through the provider (“Link your account” screen); until then nothing is opened, and the Admin can cancel it. Once the request is accepted, sign in again through the provider. A declined request can't be made again for 30 days.",

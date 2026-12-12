@@ -93,7 +93,13 @@ export async function oidcApp(t, fake, config = {}) {
 // ou false pour s'arrêter sur cet écran. Après « Relier » : l'adresse où
 // l'écran mène ('/#/connexion?authelia=code', '/#/<retour>'), ou
 // 'relier:<statut>' si Listo refuse.
-export async function signIn(client, fake, username, { alter, link = 'MotDePasseAdmin!' } = {}) {
+// Depuis SEC-04 (audit du 12 décembre 2026), tout compte qui se connecte avec
+// son mot de passe passe par cet écran, pas seulement un Admin : par défaut,
+// le mot de passe des tests pour ce compte (LINK_PASSWORDS), sinon celui de
+// setupAdmin.
+export const LINK_PASSWORDS = { lea: 'MotDePasse-lea' };
+export async function signIn(client, fake, username, { alter, link } = {}) {
+  link ??= LINK_PASSWORDS[username.toLowerCase()] ?? 'MotDePasseAdmin!';
   const start = await client.request('GET', '/oidc/connexion', undefined, {}, { redirect: 'manual' });
   assert.equal(start.status, 303);
   const back = fake.authorize(start.headers.get('location'), username);

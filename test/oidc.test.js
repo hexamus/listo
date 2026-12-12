@@ -140,7 +140,7 @@ test('retour refusé : sans cookie, autre state, state réutilisé, expiré, err
   const s2 = await b.request('GET', '/oidc/connexion', undefined, {}, { redirect: 'manual' });
   const back2 = fake.authorize(s2.headers.get('location'), 'lea');
   const cookie = [...b.jar].find(([name]) => name === 'listo_oidc');
-  assert.equal((await b.request('GET', `/oidc/retour?code=${back2.code}&state=${back2.state}`, undefined, {}, { redirect: 'manual' })).headers.get('location'), '/#/listes');
+  assert.equal((await b.request('GET', `/oidc/retour?code=${back2.code}&state=${back2.state}`, undefined, {}, { redirect: 'manual' })).headers.get('location'), '/#/connexion?authelia=relier');
   const replay = app.client();
   replay.jar.set(...cookie);
   assert.equal((await replay.request('GET', `/oidc/retour?code=${back2.code}&state=${back2.state}`, undefined, {}, { redirect: 'manual' })).headers.get('location'), '/#/connexion?authelia=expiree');
@@ -289,7 +289,9 @@ test('Administration : refuser une demande ; délier un compte ; réservé à l\
   assert.equal((await lea.del(`/api/admin/users/${leaId}/authelia`)).status, 403);
   const unlinked = await admin.del(`/api/admin/users/${leaId}/authelia`);
   assert.equal(unlinked.body.user.authelia, false);
-  assert.equal(await signIn(app.client(), fake, 'imposteur'), '/#/listes');
+  // SEC-04 : sans le mot de passe Listo de Léa, l'autre compte n'entre pas
+  assert.equal(await signIn(app.client(), fake, 'imposteur'), 'relier:401');
+  assert.equal(await signIn(app.client(), fake, 'imposteur', { link: 'MotDePasse-lea' }), '/#/listes');
   // Connexion Authelia coupée : routes des demandes inconnues
   const off = await startTestApp(t);
   const offAdmin = await setupAdmin(off);
@@ -305,7 +307,8 @@ test('mot de passe provisoire jamais changé : effacé à la connexion avec Auth
   await admin.post('/api/admin/users', { username: 'lea', displayName: 'Léa', password: 'provisoire-lea-123' });
   assert.equal(app.db.prepare("SELECT must_change_password FROM users WHERE username = 'lea'").pluck().get(), 1);
   const browser = app.client();
-  assert.equal(await signIn(browser, fake, 'lea'), '/#/listes');
+  // SEC-04 : le mot de passe provisoire reçu de l'Admin prouve que c'est bien elle
+  assert.equal(await signIn(browser, fake, 'lea', { link: 'provisoire-lea-123' }), '/#/listes');
   assert.equal((await browser.get('/api/me')).body.user.mustChangePassword, false);
   assert.equal((await app.client().post('/api/login', { username: 'lea', password: 'provisoire-lea-123' })).status, 401);
   assert.ok(app.logs.some((line) => line.includes('temporary_password_cleared')));

@@ -96,6 +96,14 @@ test('clé perdue puis recréée : 2FA refusée sans erreur interne, lien public
 
   // Le propriétaire voit son lien, sans adresse (illisible), et peut l'arrêter
   await rescued.post('/api/me/password', { currentPassword: provisional, newPassword: 'NouveauMotDePasse!' });
+  // Compte Admin : la double authentification est de nouveau imposée (SEC-03)
+  const forced = await rescued.get(`/api/lists/${listId}/share`);
+  assert.equal(forced.status, 403);
+  assert.equal(forced.body.mustSetupTwoFactor, true);
+  assert.equal((await rescued.post('/api/me/2fa/enable')).status, 200);
+  const renewed = listo.db.prepare('SELECT * FROM users').get();
+  const newCode = totpCode(openTotpSecret(listo.ctx, renewed), totpStep(Date.now()));
+  assert.equal((await rescued.post('/api/me/2fa/verify', { code: newCode, password: 'NouveauMotDePasse!' })).status, 200);
   const shown = await rescued.get(`/api/lists/${listId}/share`);
   assert.equal(shown.status, 200);
   assert.equal(shown.body.share.url, null);

@@ -228,6 +228,11 @@ export default {
   'reglages.desactivation.consigne': 'Pour la désactiver, confirmez avec votre mot de passe et un code.',
   'reglages.desactivation.manquant': 'Saisissez votre mot de passe et un code.',
   'reglages.desactivation.faite': 'Double authentification désactivée',
+  // Double authentification imposée aux Admin (SEC-03)
+  'reglages.deuxFacteurs.imposee.titre': 'Activez la double authentification',
+  'reglages.deuxFacteurs.imposee.texte': 'Votre compte est Admin : pour protéger Listo et toute la famille, un code de votre téléphone sera demandé à chaque connexion. Activez-la maintenant pour continuer.',
+  'reglages.deuxFacteurs.imposee.deconnexion': 'Se déconnecter',
+  'reglages.deuxFacteurs.imposee.active': 'La double authentification est obligatoire pour un compte Admin : elle ne peut pas être désactivée. Pour changer de téléphone, un autre Admin peut la réinitialiser ; sinon, utilisez la commande de secours.',
   // Deux Accueils, tuiles « Une liste » et « Une note », aperçu modifiable
   // de l'ordinateur (10 décembre 2026, design/accueil-perso/appareils/)
   'reglages.accueil.appareil': 'Accueil réglé',

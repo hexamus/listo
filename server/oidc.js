@@ -23,16 +23,18 @@
 //    compte chez le fournisseur d'identité ouvre ce compte Listo (un compte recréé chez le fournisseur d'identité avec
 //    le même nom est refusé). Personne de ce nom : une demande de compte
 //    est faite à l'Admin (account_requests), qui l'accepte ou la refuse.
-//    Exception, un compte Admin pas encore relié (relecture de sécurité du
-//    8 décembre 2026, décision du propriétaire) : le même identifiant ne
-//    suffit pas ; Listo demande une fois le mot de passe Listo de ce compte
-//    (POST /api/login/relier, écran « Relier votre compte ») avant de le
-//    relier. Sinon, quelqu'un qui obtiendrait chez le fournisseur un compte
-//    du même nom entrerait dans le compte Admin. Seulement pour un compte
-//    Admin qui se connecte avec son mot de passe (passwordLoginAllowed) :
-//    un compte « … seulement », ou tous avec LISTO_LOCAL_LOGIN=off, a été
-//    confié au fournisseur par l'Admin (même identifiant), souvent sans
-//    mot de passe connu de personne ; il est relié comme avant.
+//    Un compte pas encore relié qui a un mot de passe Listo (Admin depuis la
+//    relecture de sécurité du 8 décembre 2026, tous les comptes depuis
+//    l'audit du 12 décembre 2026, SEC-04 ; décisions du propriétaire) : le
+//    même identifiant ne suffit pas ; Listo demande une fois le mot de passe
+//    Listo de ce compte (POST /api/login/relier, écran « Relier votre
+//    compte ») avant de le relier. Sinon, quelqu'un qui obtiendrait chez le
+//    fournisseur un compte du même nom entrerait dans ce compte. Seulement
+//    pour un compte qui se connecte avec son mot de passe
+//    (passwordLoginAllowed) : un compte « … seulement », ou tous avec
+//    LISTO_LOCAL_LOGIN=off, a été confié au fournisseur par l'Admin (même
+//    identifiant), souvent sans mot de passe connu de personne ; il est
+//    relié comme avant.
 // 4. Double authentification : le fournisseur d'identité s'en charge. Seule exception : un
 //    compte Listo qui a activé la sienne, quand le fournisseur d'identité ne l'a pas faite
 //    (« amr » sans « mfa ») : Listo demande alors son code à 6 chiffres.
@@ -51,6 +53,7 @@ import { REQUEST_ID } from './oauth.js';
 import { hashPassword, verifyPassword, PASSWORD_MAX } from './passwords.js';
 import { accountRole } from '../public/js/access.js';
 import { cleanName } from './validate.js';
+import { ADMIN_ACTIONS_KEY } from './admin-confirm.js';
 
 const FLOW_MS = 10 * 60 * 1000;          // 10 minutes pour se connecter chez le fournisseur d'identité
 const MAX_FLOWS = 200;                   // connexions en cours au plus (mémoire bornée)
@@ -327,7 +330,15 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
 
   // Compte Admin qui se connecte avec son mot de passe : n'est relié à un
   // compte du fournisseur qu'après avoir tapé une fois son mot de passe Listo
+  // (lien préparé par un Admin, relier sa propre demande)
   const needsLinkPassword = (row) => accountRole(row) === 'admin' && passwordLoginAllowed(row, config);
+  // Rattachement automatique par le même identifiant : tout compte qui a un
+  // mot de passe Listo le tape une fois (audit du 12 décembre 2026, SEC-04 ;
+  // décision du propriétaire : vérifier que c'est bien le bon compte, même
+  // avec un fournisseur sans inscription libre). Un compte « … seulement »
+  // n'a pas de mot de passe que la personne connaît : relié par
+  // l'identifiant, comme avant (choix de l'Admin pour ce compte).
+  const nameLinkNeedsPassword = (row) => passwordLoginAllowed(row, config);
 
   // Personne inconnue de Listo : demande de compte à l'Admin
   function accountRequest(identity, ip) {
@@ -372,7 +383,9 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
   //   puis cet écran reprend ;
   // - administration : même reconfirmation, pour un compte Admin qui règle
   //   la connexion par fournisseur (Administration › Connexion), puis cet
-  //   écran reprend.
+  //   écran reprend ;
+  // - gestion=<écran> : même reconfirmation, avant un geste sensible sur les
+  //   comptes (SEC-02), puis Administration › Comptes ou la page du compte.
   router.get('/oidc/connexion', loadSession(ctx), async (req, res) => {
     const returnMatch = typeof req.query.retour === 'string' ? /^autoriser\/([A-Za-z0-9_-]+)$/.exec(req.query.retour) : null;
     const returnTo = returnMatch && REQUEST_ID.test(returnMatch[1]) ? `autoriser/${returnMatch[1]}` : null;
@@ -393,6 +406,13 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
       // session ouverte avec le fournisseur
       if (!req.user || accountRole(req.user) !== 'admin' || req.sessionMethod !== 'oidc' || !req.user.oidc_sub) return finish(res, 'erreur');
       confirm = { key: ADMIN_CONFIRM_KEY, userId: req.user.id, returnTo: 'administration/connexion', step: 'identity provider settings' };
+    } else if (req.query.gestion !== undefined) {
+      // Gestes sensibles sur les comptes (SEC-02, server/admin-confirm.js) :
+      // un compte Admin, depuis une session ouverte avec le fournisseur ;
+      // retour sur Administration › Comptes, ou sur la page d'un compte
+      const back = typeof req.query.gestion === 'string' && /^administration\/comptes(\/\d{1,15})?$/.test(req.query.gestion) ? req.query.gestion : 'administration/comptes';
+      if (!req.user || accountRole(req.user) !== 'admin' || req.sessionMethod !== 'oidc' || !req.user.oidc_sub) return finish(res, 'erreur');
+      confirm = { key: ADMIN_ACTIONS_KEY, userId: req.user.id, returnTo: back, step: 'admin action' };
     }
     if (ctx.limiter.isBlocked(failKeys(req))) {
       audit('oidc_login_blocked', { ip: req.ip });
@@ -488,9 +508,10 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     // Quel compte Listo ? D'abord celui qui est déjà relié à ce compte du
     // fournisseur d'identité ; sinon celui qui porte le même identifiant, s'il n'est
     // relié à aucun autre (il est alors relié à celui-ci)
-    // Compte Admin pas encore relié, qui se connecte avec son mot de passe :
-    // le mot de passe Listo d'abord (une seule fois ; ensuite, le « sub »
-    // suffit). Écran « Relier votre compte » (POST /api/login/relier).
+    // Compte pas encore relié, qui se connecte avec son mot de passe (tout
+    // compte trouvé par l'identifiant, SEC-04 ; un Admin pour un lien
+    // préparé) : le mot de passe Listo d'abord (une seule fois ; ensuite, le
+    // « sub » suffit). Écran « Relier votre compte » (POST /api/login/relier).
     const askLinkPassword = (target, step) => {
       if (target.active !== 1) {
         audit('oidc_login_refused', { user: target.username, reason: 'account disabled', ip: req.ip });
@@ -533,7 +554,7 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
         audit('oidc_login_refused', { user: sameName.username, reason: 'account linked to another identity provider account', ip: req.ip });
         return finish(res, 'refuse');
       }
-      if (sameName && needsLinkPassword(sameName)) return askLinkPassword(sameName);
+      if (sameName && nameLinkNeedsPassword(sameName)) return askLinkPassword(sameName, accountRole(sameName) === 'admin' ? null : 'same username');
       if (sameName) {
         q.bind.run(identity.sub, sameName.id);
         user = q.bySub.get(identity.sub);
@@ -576,7 +597,7 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
     return 'session';
   }
 
-  // --- Relier un compte Admin (mot de passe Listo, une seule fois) ---
+  // --- Relier un compte (mot de passe Listo, une seule fois) ---
 
   function pruneLinks() {
     for (const [key, entry] of links) if (entry.expiresAt <= nowMs()) links.delete(key);

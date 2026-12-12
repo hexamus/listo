@@ -27,7 +27,7 @@ export function createPasswordCheck(ctx) {
       res.status(400).json({ error: req.t('autorisation.saisirCode') });
       return false;
     }
-    const keys = attemptKeys(req, user.username);
+    const keys = attemptKeys(req, user.username, { code: user.totp_enabled === 1 });
     if (limiter.isBlocked(keys)) {
       audit('login_blocked', { user: user.username, ip: req.ip, step });
       res.status(429).json({ error: req.t(BLOCKED) });

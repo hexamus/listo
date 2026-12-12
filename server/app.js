@@ -14,7 +14,7 @@ import { deriveKeys, buildId } from './secrets.js';
 import { createLimiter } from './limiter.js';
 import { createAudit } from './audit.js';
 import {
-  loadSession, requireAuth, requirePasswordChanged, requireSameOrigin, createPendingLogins, purgeExpiredSessions,
+  loadSession, requireAuth, requirePasswordChanged, requireTwoFactorSetup, requireSameOrigin, createPendingLogins, purgeExpiredSessions, attemptLimit,
 } from './auth.js';
 import { publicAuthRoutes, logoutRoute } from './routes/auth.js';
 import { meRoutes } from './routes/me.js';
@@ -174,7 +174,7 @@ export function createApp({
     config,
     now,
     keys: deriveKeys(masterKey),
-    limiter: createLimiter({ now }),
+    limiter: createLimiter({ now, maxFor: attemptLimit }),
     pending: createPendingLogins(now, config),
     audit: createAudit({ now, write: log, file: journalFile }),
     photos: createPhotoStore(photosDir),
@@ -338,7 +338,7 @@ export function createApp({
   // peut avoir 20 000 caractères, voir queue.js) : la
   // connexion est vérifiée AVANT de lire le corps. Un visiteur non connecté
   // reçoit 401 sans que Listo lise ni analyse ce qu'il envoie.
-  api.use('/ops', loadSession(ctx), requireAuth, requirePasswordChanged, express.json({ limit: '2mb' }));
+  api.use('/ops', loadSession(ctx), requireAuth, requirePasswordChanged, requireTwoFactorSetup(ctx), express.json({ limit: '2mb' }));
   // Tout le reste : corps JSON de 20 ko au plus (la connexion et la création
   // du premier Admin en ont besoin avant toute session)
   api.use(express.json({ limit: '20kb' }));
@@ -350,9 +350,11 @@ export function createApp({
   // fournisseur d'identité ; LISTO_OIDC=on seulement)
   api.use((req, res, next) => (ctx.oidc ? ctx.oidc.apiRouter(req, res, next) : next()));
 
-  // Tout le reste exige d'être connecté, avec un mot de passe à jour
+  // Tout le reste exige d'être connecté, avec un mot de passe à jour (et,
+  // pour un Admin connecté avec son mot de passe, la double authentification)
   api.use(requireAuth);
   api.use(requirePasswordChanged);
+  api.use(requireTwoFactorSetup(ctx));
   api.use(logoutRoute(ctx));
   api.use(meRoutes(ctx));
   // Listes non utilisées par ce compte (un invité sans « Listes »,

@@ -409,19 +409,23 @@ test('le cookie de consultation n\'ouvre rien d\'autre : toutes les routes de mo
   assert.equal(h.app.db.prepare('SELECT checked FROM items WHERE id = ?').pluck().get(h.items.lait), 0);
 });
 
-test('5 mots de passe faux bloquent la saisie (par lien, et par adresse IP)', async (t) => {
+test('mots de passe faux : 5 bloquent une adresse ; le lien seulement après 50, venus de plusieurs adresses (SEC-09)', async (t) => {
   const h = await household(t);
   const { share, token } = await createLink(h, { protect: true });
   const attacker = visitor(h, '203.0.113.50');
   for (let i = 1; i <= 4; i++) assert.equal((await attacker.post(`/api/public/${token}/acces`, { password: `faux${i}` })).status, 401);
   const fifth = await attacker.post(`/api/public/${token}/acces`, { password: 'faux5' });
   assert.deepEqual([fifth.status, fifth.body.error], [429, "Trop d'essais, réessayez plus tard."]);
-  // Même le bon mot de passe est refusé pendant le blocage, depuis n'importe où (blocage du lien)
+  // Même le bon mot de passe est refusé à cette adresse pendant le blocage...
   assert.equal((await attacker.post(`/api/public/${token}/acces`, { password: share.password })).status, 429);
-  assert.equal((await visitor(h, '203.0.113.51').post(`/api/public/${token}/acces`, { password: share.password })).status, 429);
+  // ... mais un autre visiteur entre : un inconnu ne bloque plus le lien pour tous
+  assert.equal((await visitor(h, '203.0.113.51').post(`/api/public/${token}/acces`, { password: share.password })).status, 200);
+  // 50 échecs pour ce lien, répartis sur 10 adresses : le lien est bloqué pour tout le monde
+  for (let i = 0; i < 45; i++) await visitor(h, `198.51.100.${10 + Math.floor(i / 5)}`).post(`/api/public/${token}/acces`, { password: 'faux' });
+  assert.equal((await visitor(h, '203.0.113.52').post(`/api/public/${token}/acces`, { password: share.password })).status, 429);
   // 15 minutes plus tard : débloqué
   h.app.clock.now += 15 * 60 * 1000 + 1;
-  assert.equal((await visitor(h, '203.0.113.51').post(`/api/public/${token}/acces`, { password: share.password })).status, 200);
+  assert.equal((await visitor(h, '203.0.113.52').post(`/api/public/${token}/acces`, { password: share.password })).status, 200);
 
   // Blocage par adresse IP : 5 échecs répartis sur deux liens
   const other = await createLink(h, { protect: true }, h.otherListId);

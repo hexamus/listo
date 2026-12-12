@@ -95,7 +95,7 @@ test('Activer depuis l\'interface : reconfirmation, appliqué sans redémarrer, 
   // Appliqué tout de suite : bouton, adresses, et la connexion marche
   assert.deepEqual((await a.client().get('/api/setup')).body.oidc, { name: 'Authelia' });
   const lea = a.client();
-  assert.equal(await signIn(lea, a.fake, 'lea'), '/#/listes');
+  assert.equal(await signIn(lea, a.fake, 'lea', { link: 'MotDePasseLea!' }), '/#/listes');
   assert.equal((await lea.get('/api/me')).status, 200);
 
   // Désactivée : de nouveau 404, sans redémarrer
@@ -153,7 +153,7 @@ test('Autre fournisseur : comptes déliés, demandes oubliées', async (t) => {
   const admin = await setupAdmin(a);
   await addUser(a.db, { username: 'lea', password: 'MotDePasseLea!' });
   assert.equal((await admin.request('PUT', '/api/admin/oidc', ENABLE)).status, 200);
-  assert.equal(await signIn(a.client(), a.fake, 'lea'), '/#/listes');
+  assert.equal(await signIn(a.client(), a.fake, 'lea', { link: 'MotDePasseLea!' }), '/#/listes');
   await signIn(a.client(), a.fake, 'nouveau');
   assert.equal(a.db.prepare('SELECT oidc_sub FROM users WHERE username = ?').pluck().get('lea'), 'sub-lea');
   assert.equal(a.db.prepare('SELECT COUNT(*) FROM account_requests').pluck().get(), 1);
@@ -199,7 +199,7 @@ test('Session ouverte avec le fournisseur : reconfirmation chez lui, une seule f
   // Un compte qui n'est pas Admin ne peut pas demander cette confirmation
   await addUser(a.db, { username: 'lea', password: 'MotDePasseLea!' });
   const lea = a.client();
-  await signIn(lea, fake, 'lea');
+  await signIn(lea, fake, 'lea', { link: 'MotDePasseLea!' });
   const leaStart = await lea.request('GET', '/oidc/connexion?administration', undefined, {}, { redirect: 'manual' });
   assert.equal(leaStart.headers.get('location'), '/#/connexion?authelia=erreur');
 });

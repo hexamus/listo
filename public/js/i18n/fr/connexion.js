@@ -22,7 +22,7 @@ export default {
   'connexion.oidc.bouton': 'Se connecter avec {name}',
   // Compte Admin pas encore relié au fournisseur d'identité (8 décembre 2026)
   'connexion.relier.titre': 'Relier votre compte',
-  'connexion.relier.texte': 'Première connexion de ce compte Admin avec {name} : pour vérifier que c\'est bien vous, tapez une seule fois votre mot de passe Listo.',
+  'connexion.relier.texte': 'Première connexion de votre compte avec {name} : pour vérifier que c\'est bien vous, tapez une seule fois votre mot de passe Listo.',
   'connexion.relier.motDePasse': 'Mot de passe Listo',
   'connexion.relier.bouton': 'Relier et se connecter',
   'connexion.relier.erreurVide': 'Tapez votre mot de passe Listo.',

@@ -110,7 +110,7 @@ test('restauration d\'une ancienne sauvegarde (avant les types) : migrée au dé
   // Démarrage : la migration 18 s'applique
   const db = openDatabase(dbPath);
   const { key } = loadOrCreateKey(path.join(root, 'secrets', 'secret.key'));
-  const app = createApp({ db, config: { ...loadConfig({}), publicUrl: ORIGIN, dbPath }, masterKey: key, log: () => {} });
+  const app = createApp({ db, config: { ...loadConfig({}), publicUrl: ORIGIN, dbPath, adminTwoFactor: false }, masterKey: key, log: () => {} });
   const server = app.listen(0);
   await once(server, 'listening');
   t.after(() => {

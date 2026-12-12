@@ -6,14 +6,22 @@
 // une adresse IP (« ip:1.2.3.4 ») : il suffit que l'une des deux soit bloquée
 // pour refuser la tentative, même avec le bon mot de passe.
 //
+// Seuil propre à certaines clés (maxFor) : depuis l'audit du 12 décembre
+// 2026 (SEC-08, SEC-09), un identifiant ou un lien public n'est bloqué
+// qu'après beaucoup plus d'échecs (venus de plusieurs adresses) qu'une
+// adresse IP : un inconnu ne peut plus bloquer le compte de quelqu'un, ni un
+// lien public protégé, avec quelques mauvais mots de passe.
+//
 // Les compteurs sont gardés en mémoire : un redémarrage de Listo les remet à
 // zéro, ce qui est sans conséquence (un attaquant ne peut pas le provoquer).
 
 const MINUTE = 60 * 1000;
 
-export function createLimiter({ max = 5, windowMs = 15 * MINUTE, blockMs = 15 * MINUTE, now = Date.now } = {}) {
+export function createLimiter({ max = 5, windowMs = 15 * MINUTE, blockMs = 15 * MINUTE, now = Date.now, maxFor = null } = {}) {
   // clé -> { failures: [dates des échecs récents], blockedUntil: date ou 0 }
   const entries = new Map();
+  // Nombre d'échecs qui bloque cette clé (max, sauf seuil propre)
+  const limitOf = (key) => maxFor?.(key) ?? max;
 
   // Renvoie l'entrée à jour d'une clé (ou null s'il n'y a plus rien à retenir)
   function entry(key) {
@@ -40,13 +48,14 @@ export function createLimiter({ max = 5, windowMs = 15 * MINUTE, blockMs = 15 * 
       return keys.some((key) => Boolean(entry(key)?.blockedUntil));
     },
 
-    // Enregistre un échec pour chaque clé ; au 5e échec, la clé est bloquée
+    // Enregistre un échec pour chaque clé ; au 5e échec (ou à son seuil
+    // propre), la clé est bloquée
     fail(keys) {
       const t = now();
       for (const key of keys) {
         const e = entry(key) ?? { failures: [], blockedUntil: 0 };
         e.failures.push(t);
-        if (!e.blockedUntil && e.failures.length >= max) e.blockedUntil = t + blockMs;
+        if (!e.blockedUntil && e.failures.length >= limitOf(key)) e.blockedUntil = t + blockMs;
         entries.set(key, e);
       }
     },
@@ -60,7 +69,7 @@ export function createLimiter({ max = 5, windowMs = 15 * MINUTE, blockMs = 15 * 
         if (!e || e.failures.length === 0) continue;
         const last = e.failures.pop();
         // Si c'est justement cette tentative qui avait déclenché le blocage
-        if (e.blockedUntil === last + blockMs && e.failures.length < max) e.blockedUntil = 0;
+        if (e.blockedUntil === last + blockMs && e.failures.length < limitOf(key)) e.blockedUntil = 0;
         if (!e.blockedUntil && e.failures.length === 0) entries.delete(key);
       }
     },

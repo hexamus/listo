@@ -447,7 +447,7 @@ The `environment:` part of the file, as shipped (the commented-out lines, starti
 | `LISTO_PUBLIC_URL` | `https://listo.exemple.fr` | Exact public address, which must start with `https://` in production (otherwise Listo refuses to start and explains why in `docker logs listo`). |
 | `LISTO_DB_PATH` | `/data/listo.db` | Database (`data/` folder). |
 | `LISTO_KEY_PATH` | `/secrets/secret.key` | Encryption key, created on first start (`secrets/` folder). |
-| `LISTO_SESSION_DAYS` | `30` | How long a session lasts without signing in again, in days. |
+| `LISTO_SESSION_DAYS` | `30` | How long a session lasts without signing in again, in days. A session never lasts more than 90 days, even if used every day. |
 | `LISTO_LANG` | not set: `fr` | Default language, `fr` or `en`: the one used by an account set to “Automatic” when the browser doesn't give a known language, and for that account's notifications. Any other value: Listo doesn't start and explains why in `docker logs`. |
 | `LISTO_CURRENCY` | not set: `EUR` | Currency for wish prices, as a three-letter code (`EUR`, `USD`, `CHF`, `GBP`…), with two decimals. Only the display changes: prices already entered are not converted. Any other value: Listo doesn't start and explains why in `docker logs`. |
 | `LISTO_COMMIT` | set by the image | Installed version, shown in Settings › “About”. Don't fill it in. |
@@ -693,7 +693,8 @@ On an account's page (Administration, “Accounts” tab, ⋮ button), under “
 1. Open Listo's address (for example `https://listo.exemple.fr`).
 2. Enter your “Username” and your “Password”, then “Sign in”.
 3. With a temporary password, the “New password” screen asks you to choose a new one (at least 10 characters), then “Save”.
-4. You stay signed in for 30 days on this phone (the person who runs the server can change this).
+4. Admin account: the “Enable two-factor authentication” screen comes next, before anything else ([4.7 Two-factor authentication and recovery codes](#double-auth)).
+5. You stay signed in for 30 days on this phone (the person who runs the server can change this), and never more than 90 days without typing your password again, even if you use Listo every day.
 
 <a id="telephone"></a>
 
@@ -710,13 +711,13 @@ The Listo icon appears. When you open it from the home screen, Listo shows full 
 
 ### 4.6 Changing your password
 
-Settings, “My account”, “Password”: “Current password”, “New password” (at least 10 characters), “Confirm password”, then “Save”. Your other devices are then signed out, and so are your AI assistant connections ([9.12 See, edit and disconnect an AI assistant](#claude-connexions)). When you're signed in through an identity provider, or with an “… only” account, “My account” has neither “Password” nor “Two-factor authentication”: they're managed at the provider ([4.10 Signing in with an identity provider](#sso)).
+Settings, “My account”, “Password”: “Current password”, “New password” (at least 10 characters), “Confirm password”, then “Save”. Listo refuses a password that is too common (for example ‘qwertyuiop’ or ‘password123’) or that repeats your username: a short sentence is safer and easier to remember. Your other devices are then signed out, and so are your AI assistant connections ([9.12 See, edit and disconnect an AI assistant](#claude-connexions)). When you're signed in through an identity provider, or with an “… only” account, “My account” has neither “Password” nor “Two-factor authentication”: they're managed at the provider ([4.10 Signing in with an identity provider](#sso)).
 
 <a id="double-auth"></a>
 
 ### 4.7 Two-factor authentication and recovery codes
 
-Recommended for the Admin. You need an authenticator app on your phone (Aegis, Google Authenticator, Microsoft Authenticator…).
+Recommended for everyone, required for an Admin account that signs in with its password: right after signing in, the “Enable two-factor authentication” screen comes before anything else (only “Sign out” is still possible), and it can't be disabled while the account is an Admin. Not for a session opened with an identity provider, which does its own two-factor authentication ([4.10 Signing in with an identity provider](#sso)). You need an authenticator app on your phone (Aegis, Google Authenticator, Microsoft Authenticator…).
 
 1. Settings, “My account”, “Two-factor authentication”.
 2. “Step 1 of 2”: scan the QR code with the app (or copy the key shown under “Or enter this key”), enter the “6-digit code” it shows and your “Current password”, then “Verify and enable”.
@@ -724,7 +725,9 @@ Recommended for the Admin. You need an authenticator app on your phone (Aegis, G
 
 After that, each sign-in asks for your password, then the code (“Two-factor authentication”). Without your phone, “Use a recovery code”: each code works only once.
 
-To turn it off: same screen, “Password” and “Code” (from the app, or a recovery code), then “Disable two-factor authentication”.
+Turning it on or off signs out your other devices: they'll have to sign in again.
+
+To turn it off (not for an Admin): same screen, “Password” and “Code” (from the app, or a recovery code), then “Disable two-factor authentication”. An Admin who changes phones asks another Admin to reset it on their account; with no other Admin, the rescue command ([4.9 Lost Admin account](#secours)).
 
 <a id="oubli"></a>
 
@@ -732,7 +735,7 @@ To turn it off: same screen, “Password” and “Code” (from the app, or a r
 
 - Forgotten password: ask the Admin. In “Administration”, “Accounts”, the ⋮ button of your account, “Reset password”: they give you a temporary password, to change the next time you sign in. Nothing is sent by email.
 - Lost the phone you use for two-factor authentication, and no recovery codes left: the Admin chooses “Disable two-factor authentication” on your account; you can turn it on again afterwards.
-- Too many attempts: 5 wrong passwords block signing in for 15 minutes.
+- Too many attempts: 5 wrong passwords from the same place block signing in for 15 minutes (the account itself is only blocked after 50 failures coming from several places); 5 wrong two-factor codes block the account's codes for 15 minutes.
 - The Admin has lost their own password: see [4.9 Lost Admin account](#secours).
 
 <a id="secours"></a>
@@ -753,7 +756,7 @@ A temporary password is shown once: sign in with it, then choose a new one. If t
 
 ### 4.10 Signing in with an identity provider
 
-If the server offers it, the sign-in screen also shows “Sign in with …”, followed by the name chosen by the Admin (Authelia, Authentik, Pocket ID…; “SSO” if they didn't choose one). Tap it and sign in with that provider: you come back to Listo, signed in. Your account with the provider opens the Listo account that has the same username. For an Admin account, the very first time, Listo also asks for your Listo password (“Link your account” screen): it proves that this account is really yours; after that, never again. Your Listo username and password still work. If the Admin had given you a temporary password, it's erased the first time you sign in through the provider.
+If the server offers it, the sign-in screen also shows “Sign in with …”, followed by the name chosen by the Admin (Authelia, Authentik, Pocket ID…; “SSO” if they didn't choose one). Tap it and sign in with that provider: you come back to Listo, signed in. Your account with the provider opens the Listo account that has the same username. If your account has a Listo password, the very first time, Listo also asks for it (“Link your account” screen): it proves that this account is really yours; after that, never again. An “… only” account (see below) is linked directly. Your Listo username and password still work. If the Admin had given you a temporary password, it's erased the first time you sign in through the provider.
 
 When you're signed in through the provider, “My account” says so (“Signed in with …”): your password and two-factor authentication are changed with the provider, not in Listo. Authorizing an AI assistant is then also confirmed with the provider ([9.11 Connect an AI assistant](#claude-connecter)).
 
@@ -1515,7 +1518,8 @@ Settings, “Administration” (visible only to an Admin).
 - “Add account” ([4.2 Creating the other accounts](#creer-comptes)).
 - The accounts: Admin and Users first, then the guests under “Guests”, with the “Discreet” badge. Under the name: the role, then what is open to a guest (for example “Projects”, or “Lists, Projects”) or removed from a user (for example “no projects”), otherwise the two-factor authentication status; and “… only” for an account that signs in with the identity provider only.
 - An account's ⋮ button: its page, with its “Role” and its “Allowed features” ([4.3 Account roles: Admin, User, Guest](#roles-comptes)), and its “Security”: “Reset password”, “Disable two-factor authentication”, “Disable account” or “Re-enable account”, “Delete account” if it has never been used (an account that owns a project, is a member of one or wrote in one has been used).
-- Role: “User”, “Guest” or “Admin”. There's always at least one active Admin.
+- Role: “User”, “Guest” or “Admin”. There's always at least one active Admin. An account that becomes an Admin must enable two-factor authentication at its next action, if it signs in with its password ([4.7 Two-factor authentication and recovery codes](#double-auth)).
+- Sensitive actions: creating an account, accepting or linking an account request, changing a role, resetting a password or two-factor authentication, unlinking an account from the provider, changing its “Sign-in”, deleting an account. Listo first asks “Confirm that it's you”: your password (and your code), or, signed in with the identity provider, “Confirm with …” at the provider. The confirmation lasts 5 minutes on this device: the next actions go through without asking again.
 - “Sign-in” (only with an identity provider, [3.10 Sign-in with an identity provider (optional)](#sso-serveur)): “Password or …” (the default) or “… only” (…: the provider's name). Switching to “… only” asks for confirmation and signs out their devices signed in with a password right away; “Reset password” goes away. For an “… only” account that has never signed in through the provider, the page says so: the person will need to use the same username there. The choice is greyed out, with its reason, for your own account (another Admin changes it), for the last Admin who signs in with a password (they keep it, to get in if the provider is down), and when password sign-in is disabled on the server (`LISTO_LOCAL_LOGIN=off`: everyone is already “… only”).
 
 **“Shopping” tab**
@@ -2000,7 +2004,7 @@ The proxy is holding back the real-time messages ([3.4 What the proxy must do](#
 
 ### 10.6 I can't sign in
 
-- “Too many attempts”: 5 wrong passwords block signing in for 15 minutes. Wait, or the person who runs the server restarts Listo (`docker compose restart`).
+- “Too many attempts”: 5 wrong passwords from the same place block signing in for 15 minutes (another device, on another network, can still sign in). Wait, or the person who runs the server restarts Listo (`docker compose restart`).
 - “Request rejected: unknown origin.”: the address you typed isn't exactly the one in `LISTO_PUBLIC_URL` (another subdomain, `http` instead of `https`) ([3.2 The folder and docker-compose.yml](#dossier)).
 - Forgotten password, lost phone: [4.8 Forgotten password, lost phone](#oubli).
 - “This account signs in with” followed by the provider's name: the Admin chose “… only” for your account; use “Sign in with …” ([4.10 Signing in with an identity provider](#sso)).
@@ -2010,8 +2014,8 @@ The proxy is holding back the real-time messages ([3.4 What the proxy must do](#
 
 ### 10.7 Two-factor authentication: locked out
 
-- Phone changed or lost: sign in with one of your “Recovery codes” (“Use a recovery code”), then turn two-factor authentication back on with the new phone ([4.7 Two-factor authentication and recovery codes](#double-auth)).
-- No phone and no recovery codes left: the Admin chooses “Disable two-factor authentication” on your account (“Administration”, “Accounts”, ⋮ button). You sign in with just your password, then turn it back on.
+- Phone changed or lost: sign in with one of your “Recovery codes” (“Use a recovery code”), then turn two-factor authentication back on with the new phone ([4.7 Two-factor authentication and recovery codes](#double-auth)). For an Admin, who can't disable it themselves: another Admin resets it, otherwise the rescue command.
+- No phone and no recovery codes left: the Admin chooses “Disable two-factor authentication” on your account (“Administration”, “Accounts”, ⋮ button). You sign in with just your password, then turn it back on (an Admin: right away, the “Enable two-factor authentication” screen asks for it).
 - It's the Admin who is locked out: see [4.9 Lost Admin account](#secours) (recovery command with `--remove-2fa`).
 - The 6-digit code is always refused: the phone's clock may be wrong; set it to automatic.
 - Nobody can get their codes accepted anymore after a server failure: the secret key may have been lost ([10.8 The secret key was lost](#cle-perdue)).
