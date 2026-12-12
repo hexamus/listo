@@ -10,15 +10,44 @@
 import crypto from 'node:crypto';
 import { promisify } from 'node:util';
 
-const scrypt = promisify(crypto.scrypt);
+const scryptRaw = promisify(crypto.scrypt);
 
-// Réglages de scrypt : N = coût (2^15), r = taille de bloc, p = parallélisme.
-// Avec ces valeurs, un calcul prend environ 32 Mo de mémoire.
-const N = 2 ** 15;
+// Réglages de scrypt : N = coût, r = taille de bloc, p = parallélisme.
+// N = 2^17 depuis l'audit du 12 décembre 2026 (SEC-10 : recommandation de
+// l'OWASP ; 2^15 avant) : un calcul prend environ 128 Mo de mémoire et un
+// tiers de seconde. Une empreinte plus ancienne reste valable ; elle est
+// recalculée avec ces réglages à la prochaine connexion réussie
+// (needsRehash).
+export const SCRYPT_N = 2 ** 17;
+let N = SCRYPT_N;
 const R = 8;
 const P = 1;
 const KEY_LENGTH = 64;
-const MAX_MEMORY = 64 * 1024 * 1024;
+const MAX_MEMORY = 256 * 1024 * 1024;
+
+// Deux calculs au plus en même temps (256 Mo au plus) : les suivants
+// attendent leur tour. Évite qu'une rafale de connexions remplisse la
+// mémoire du serveur.
+const MAX_PARALLEL = 2;
+let running = 0;
+const waiting = [];
+async function scrypt(...args) {
+  if (running >= MAX_PARALLEL) await new Promise((resolve) => waiting.push(resolve));
+  running += 1;
+  try {
+    return await scryptRaw(...args);
+  } finally {
+    running -= 1;
+    waiting.shift()?.();
+  }
+}
+
+// Pour les tests seulement (test/helpers.js) : un coût plus bas, pour que
+// les centaines de comptes créés par les tests ne prennent pas des minutes.
+// Jamais appelé par le serveur.
+export function setScryptCostForTests(cost) {
+  N = cost;
+}
 
 // Longueurs acceptées pour un mot de passe (en caractères)
 export const PASSWORD_MIN = 10;
@@ -45,15 +74,30 @@ export async function hashPassword(password) {
 // Vérifie un mot de passe saisi contre une empreinte stockée.
 // La comparaison se fait en temps constant (timingSafeEqual) : sa durée ne
 // révèle rien sur la ressemblance entre les deux.
-export async function verifyPassword(password, stored) {
+// sameCost : pour une empreinte plus ancienne (coût plus bas), des calculs
+// en plus, jetés, pour que la réponse prenne le même temps qu'avec une
+// empreinte actuelle ou l'empreinte factice d'un identifiant inconnu (la
+// durée ne dit pas si le compte existe, même avant son recalcul).
+export async function verifyPassword(password, stored, { sameCost = false } = {}) {
   if (typeof password !== 'string' || typeof stored !== 'string') return false;
   const [algo, n, r, p, saltB64, hashB64] = stored.split('$');
   if (algo !== 'scrypt' || !saltB64 || !hashB64) return false;
   const expected = Buffer.from(hashB64, 'base64');
-  const actual = await scrypt(password.normalize('NFC'), Buffer.from(saltB64, 'base64'), expected.length, {
-    N: Number(n), r: Number(r), p: Number(p), maxmem: MAX_MEMORY,
-  });
+  const options = { N: Number(n), r: Number(r), p: Number(p), maxmem: MAX_MEMORY };
+  const actual = await scrypt(password.normalize('NFC'), Buffer.from(saltB64, 'base64'), expected.length, options);
+  if (sameCost && options.N > 0 && options.N < N) {
+    for (let done = options.N; done < N; done += options.N) await scrypt('', crypto.randomBytes(16), expected.length, options);
+  }
   return crypto.timingSafeEqual(actual, expected);
+}
+
+// Vrai si une empreinte a été calculée avec des réglages plus faibles que
+// ceux d'aujourd'hui : à recalculer quand le mot de passe est connu
+// (connexion réussie).
+export function needsRehash(stored) {
+  if (typeof stored !== 'string') return false;
+  const [algo, n, r, p] = stored.split('$');
+  return algo === 'scrypt' && (Number(n) < N || Number(r) < R || Number(p) < P);
 }
 
 // Empreinte d'un mot de passe aléatoire, utilisée quand l'identifiant saisi

@@ -442,7 +442,7 @@ export function publicRoutes(ctx, { publicDir }) {
     const typed = req.body?.password;
     const usable = typeof typed === 'string' && typed.length <= PASSWORD_MAX;
     // Même calcul scrypt dans tous les cas (comparaison en temps constant)
-    const ok = await verifyPassword(usable ? typed : '', usable ? share.password_hash : await getDummyHash()) && usable;
+    const ok = await verifyPassword(usable ? typed : '', usable ? share.password_hash : await getDummyHash(), { sameCost: true }) && usable;
     // Le lien a pu être arrêté, ou son mot de passe changé, pendant le calcul
     const still = lookup(req.params.token);
     if (!ok || !still || still.password_hash !== share.password_hash) {

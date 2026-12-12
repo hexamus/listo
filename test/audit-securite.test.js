@@ -8,6 +8,7 @@ import { startTestApp, setupAdmin, addUser, login } from './helpers.js';
 import { totpCode, totpStep } from '../server/totp.js';
 import { openTotpSecret } from '../server/twofactor.js';
 import { SESSION_MAX_DAYS } from '../server/auth.js';
+import { setScryptCostForTests, SCRYPT_N } from '../server/passwords.js';
 
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
@@ -123,4 +124,19 @@ test('SEC-08 : les essais de code à 6 chiffres restent bloqués après 5 échec
   const sixth = app.client({ ip: '198.51.100.9' });
   await login(sixth, 'marie', PASSWORD);
   assert.equal((await sixth.post('/api/login/2fa', { code: currentCode(app, marieId) })).status, 429);
+});
+
+// --- SEC-10 : empreintes recalculées à la connexion ---
+
+test('SEC-10 : une empreinte d\'avant (2^15) est recalculée à 2^17 à la connexion réussie, pas après un échec', async (t) => {
+  const { app, marieId } = await withUser(t); // comptes créés au coût d'avant (2^15)
+  setScryptCostForTests(SCRYPT_N);
+  t.after(() => setScryptCostForTests(2 ** 15));
+  const hashOf = () => app.db.prepare('SELECT password_hash FROM users WHERE id = ?').pluck().get(marieId);
+  assert.match(hashOf(), /^scrypt\$32768\$/);
+  assert.equal((await login(app.client({ ip: '203.0.113.1' }), 'marie', 'MauvaisMotDePasse')).status, 401);
+  assert.match(hashOf(), /^scrypt\$32768\$/, 'rien de recalculé sur un échec');
+  assert.equal((await login(app.client({ ip: '203.0.113.2' }), 'marie', PASSWORD)).status, 200);
+  assert.match(hashOf(), /^scrypt\$131072\$8\$1\$/);
+  assert.equal((await login(app.client({ ip: '203.0.113.3' }), 'marie', PASSWORD)).status, 200, 'la nouvelle empreinte marche');
 });

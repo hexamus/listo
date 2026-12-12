@@ -8,7 +8,12 @@ import Database from 'better-sqlite3';
 import { openDatabase, MIGRATIONS } from '../server/db.js';
 import { loadConfig } from '../server/config.js';
 import { createApp } from '../server/app.js';
-import { hashPassword } from '../server/passwords.js';
+import { hashPassword, setScryptCostForTests } from '../server/passwords.js';
+
+// Coût de scrypt abaissé pour les tests (2^15, celui d'avant l'audit du
+// 12 décembre 2026) : les tests créent des centaines de comptes. Le vrai
+// coût (2^17) est vérifié par test/audit-securite.test.js.
+setScryptCostForTests(2 ** 15);
 
 // Adresse publique utilisée par les tests (pour l'en-tête Origin)
 export const ORIGIN = 'http://listo.test';

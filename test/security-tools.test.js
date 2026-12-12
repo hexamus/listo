@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { hashPassword, verifyPassword, passwordProblem } from '../server/passwords.js';
+import crypto2 from 'node:crypto';
+import { hashPassword, verifyPassword, passwordProblem, needsRehash, SCRYPT_N } from '../server/passwords.js';
 import { totpCode, verifyTotp, totpStep, toBase32 } from '../server/totp.js';
 import { createLimiter } from '../server/limiter.js';
 import { deriveKeys, encryptSecret, decryptSecret } from '../server/secrets.js';
@@ -12,12 +13,25 @@ import { translate } from '../public/js/i18n.js';
 
 test('mot de passe : scrypt, empreinte salée, vérification', async () => {
   const hash = await hashPassword('correct horse battery');
-  assert.match(hash, /^scrypt\$32768\$8\$1\$/);
+  // Coût 2^17 depuis l'audit du 12 décembre 2026 (SEC-10)
+  assert.equal(SCRYPT_N, 2 ** 17);
+  assert.match(hash, /^scrypt\$131072\$8\$1\$/);
+  assert.equal(needsRehash(hash), false);
   assert.ok(!hash.includes('correct horse battery'));
   assert.notEqual(hash, await hashPassword('correct horse battery'), 'le sel doit changer à chaque fois');
   assert.equal(await verifyPassword('correct horse battery', hash), true);
   assert.equal(await verifyPassword('correct horse batterie', hash), false);
   assert.equal(await verifyPassword('x', 'empreinte abîmée'), false);
+});
+
+test('SEC-10 : une empreinte d\'avant (2^15) reste valable et doit être recalculée', async () => {
+  const salt = crypto2.randomBytes(16);
+  const key = crypto2.scryptSync('correct horse battery', salt, 64, { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
+  const old = ['scrypt', 2 ** 15, 8, 1, salt.toString('base64'), key.toString('base64')].join('$');
+  assert.equal(await verifyPassword('correct horse battery', old), true);
+  assert.equal(await verifyPassword('autre chose', old, { sameCost: true }), false);
+  assert.equal(needsRehash(old), true);
+  assert.equal(needsRehash('pas une empreinte'), false);
 });
 
 test('mot de passe : 10 caractères minimum (accents comptés comme un caractère)', () => {

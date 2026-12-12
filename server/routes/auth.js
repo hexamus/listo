@@ -7,7 +7,7 @@
 //   POST /api/logout
 
 import express from 'express';
-import { hashPassword, verifyPassword, getDummyHash, passwordProblem } from '../passwords.js';
+import { hashPassword, verifyPassword, getDummyHash, passwordProblem, needsRehash } from '../passwords.js';
 import {
   startSession, endSession, requireAuth, attemptKeys, publicUser, safeEqual, passwordLoginAllowed,
 } from '../auth.js';
@@ -115,7 +115,7 @@ export function publicAuthRoutes(ctx) {
 
     // Le mot de passe est vérifié même si le compte n'existe pas (empreinte
     // factice), pour que la durée de la réponse ne trahisse rien.
-    const passwordOk = await verifyPassword(password, user?.password_hash ?? (await getDummyHash()));
+    const passwordOk = await verifyPassword(password, user?.password_hash ?? (await getDummyHash()), { sameCost: true });
     if (!user || !passwordOk || user.active !== 1) {
       audit('login_failure', { ...who, ip: req.ip });
       return res.status(401).json({ error: req.t(BAD_LOGIN) });
@@ -140,6 +140,14 @@ export function publicAuthRoutes(ctx) {
     if (!passwordLoginAllowed(current, ctx.config)) {
       audit('password_login_refused', { ...who, reason: 'account signs in with the identity provider only', ip: req.ip });
       return res.status(403).json({ error: req.t(SSO_ONLY, { provider: ctx.config.oidcName }), code: SSO_ONLY });
+    }
+
+    // Empreinte calculée avec d'anciens réglages (scrypt 2^15, avant l'audit
+    // du 12 décembre 2026, SEC-10) : recalculée maintenant que le mot de
+    // passe est connu et juste. Rien n'est écrit si elle a changé entre-temps.
+    if (needsRehash(current.password_hash)) {
+      const fresh = await hashPassword(password);
+      db.prepare('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?').run(fresh, current.id, current.password_hash);
     }
 
     // Compte avec 2FA : pas de session tant que le code n'est pas donné.
