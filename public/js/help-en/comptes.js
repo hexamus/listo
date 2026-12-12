@@ -97,7 +97,7 @@ export default {
     {
       id: 'mot-de-passe',
       title: "Changing your password",
-      blocks: ["Settings, “My account”, “Password”: “Current password”, “New password” (at least 10 characters), “Confirm password”, then “Save”. Listo refuses a password that is too common (for example “qwertyuiop” or “password123”) or that repeats your username: a short sentence is safer and easier to remember. Your other devices are then signed out, and so are your AI assistant connections ([[claude-connexions]]). When you're signed in through an identity provider, or with an “… only” account, “My account” has neither “Password” nor “Two-factor authentication”: they're managed at the provider ([[sso]])."],
+      blocks: ["Settings, “My account”, “Password”: “Current password”, “New password” (at least 10 characters), “Confirm password”, then “Save”. Listo refuses a password that is too common (for example ‘qwertyuiop’ or ‘password123’) or that repeats your username: a short sentence is safer and easier to remember. Your other devices are then signed out, and so are your AI assistant connections ([[claude-connexions]]). When you're signed in through an identity provider, or with an “… only” account, “My account” has neither “Password” nor “Two-factor authentication”: they're managed at the provider ([[sso]])."],
     },
     {
       id: 'double-auth',

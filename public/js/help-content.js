@@ -580,7 +580,7 @@ export const GUIDE = [
       {
         id: 'mot-de-passe',
         title: 'Changer de mot de passe',
-        blocks: ['Réglages, « Mon compte », « Mot de passe » : « Mot de passe actuel », « Nouveau mot de passe » (au moins 10 caractères), « Confirmation », puis « Enregistrer ». Listo refuse un mot de passe trop courant (par exemple « azertyuiop » ou « motdepasse ») ou qui reprend votre identifiant : une petite phrase est plus sûre et plus facile à retenir. Vos autres appareils sont alors déconnectés, ainsi que vos connexions d\'assistants IA ([[claude-connexions]]). Connecté avec un fournisseur d\'identité, ou avec un compte « … seulement », « Mon compte » n\'a ni « Mot de passe » ni « Double authentification » : ils se gèrent chez le fournisseur ([[sso]]).'],
+        blocks: ['Réglages, « Mon compte », « Mot de passe » : « Mot de passe actuel », « Nouveau mot de passe » (au moins 10 caractères), « Confirmation », puis « Enregistrer ». Listo refuse un mot de passe trop courant (par exemple “azertyuiop” ou “motdepasse”) ou qui reprend votre identifiant : une petite phrase est plus sûre et plus facile à retenir. Vos autres appareils sont alors déconnectés, ainsi que vos connexions d\'assistants IA ([[claude-connexions]]). Connecté avec un fournisseur d\'identité, ou avec un compte « … seulement », « Mon compte » n\'a ni « Mot de passe » ni « Double authentification » : ils se gèrent chez le fournisseur ([[sso]]).'],
       },
       {
         id: 'double-auth',
