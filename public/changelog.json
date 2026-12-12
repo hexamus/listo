@@ -1,6 +1,49 @@
 {
   "entries": [
     {
+      "version": 259,
+      "date": "2026-12-12",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Sécurité : un mot de passe trop courant (« motdepasse123 »…) ou identique à l'identifiant est refusé. Les mots de passe actuels restent valables.",
+          "en": "Security: a password that is too common (“password123”…) or the same as the username is refused. Current passwords still work."
+        },
+        {
+          "kind": "better",
+          "fr": "Sécurité : il faut se reconnecter au moins tous les trois mois, même en ouvrant Listo chaque jour.",
+          "en": "Security: you'll need to sign in again at least every three months, even if you open Listo every day."
+        },
+        {
+          "kind": "better",
+          "fr": "Sécurité : activer ou désactiver la double authentification déconnecte vos autres appareils.",
+          "en": "Security: turning two-step verification on or off signs out your other devices."
+        },
+        {
+          "kind": "better",
+          "fr": "Sécurité : quelqu'un qui essaie de deviner votre mot de passe ne peut plus bloquer votre compte aussi facilement.",
+          "en": "Security: someone trying to guess your password can no longer lock your account so easily."
+        },
+        {
+          "kind": "better",
+          "fr": "Connexion avec le fournisseur d'identité : la première fois, Listo demande votre mot de passe Listo pour vérifier que c'est bien votre compte.",
+          "en": "Sign-in with the identity provider: the first time, Listo asks for your Listo password to check that it's really your account."
+        },
+        {
+          "kind": "new",
+          "admin": true,
+          "fr": "Admin : la double authentification est obligatoire pour les comptes Admin qui se connectent avec leur mot de passe ; elle est demandée tout de suite.",
+          "en": "Admin: two-step verification is required for Admin accounts that sign in with their password; it is asked for right away."
+        },
+        {
+          "kind": "new",
+          "admin": true,
+          "fr": "Admin : créer, supprimer un compte, changer son rôle ou son mot de passe demande de confirmer que c'est vous (mot de passe et code), une fois toutes les 5 minutes.",
+          "en": "Admin: creating or deleting an account, or changing its role or password, asks you to confirm it's you (password and code), once every 5 minutes."
+        }
+      ]
+    },
+    {
       "version": 258,
       "date": "2026-12-11",
       "items": [

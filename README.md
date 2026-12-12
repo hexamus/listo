@@ -52,8 +52,8 @@ The full step-by-step (settings, what the proxy must do with an example for Ngin
 
 ## Security
 
-Two-factor authentication, optional sign-in through your own identity provider (Authelia, Authentik, Pocket ID…), nightly backup. Listo's port is only published on the local network; only the HTTPS proxy must be able to reach it. Hashed passwords, protected cookies, lockout after 5 attempts, strict content security policy. To report a vulnerability, privately: [SECURITY.md](SECURITY.md).
+Two-factor authentication (required for Admins), optional sign-in through your own identity provider (Authelia, Authentik, Pocket ID…), nightly backup. Listo's port is only published on the local network; only the HTTPS proxy must be able to reach it. Strongly hashed passwords (too common ones refused), protected cookies, sessions of 90 days at most, lockout after 5 attempts, password asked again before sensitive Admin actions, strict content security policy. To report a vulnerability, privately: [SECURITY.md](SECURITY.md).
 
 ## Licence and credits
 
-**Apache-2.0** licence, © magicgg91: [LICENSE](LICENSE). If you reuse it, keep [NOTICE](NOTICE) and the author credit. Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Barcode reader: [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT and Apache-2.0). Product names: [Open Food Facts](https://world.openfoodfacts.org) (ODbL). Developed with the help of Claude (Anthropic).
+**Apache-2.0** licence, © magicgg91: [LICENSE](LICENSE). If you reuse it, keep [NOTICE](NOTICE) and the author credit. Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Barcode reader: [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT and Apache-2.0). Common-password list: [SecLists](https://github.com/danielmiessler/SecLists) (MIT) and [Richelieu](https://github.com/tarraschk/richelieu) (CC BY 4.0). Product names: [Open Food Facts](https://world.openfoodfacts.org) (ODbL). Developed with the help of Claude (Anthropic).

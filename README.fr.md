@@ -52,8 +52,8 @@ Le pas à pas complet (réglages, ce que doit faire le proxy avec un exemple pou
 
 ## Sécurité
 
-Double authentification, connexion possible par votre propre fournisseur d'identité (Authelia, Authentik, Pocket ID…), sauvegarde chaque nuit. Le port de Listo n'est publié que sur le réseau local ; seul le proxy HTTPS doit pouvoir le joindre. Mots de passe hachés, cookies protégés, blocage après 5 essais, politique de sécurité du contenu stricte. Signaler une faille, en privé : [SECURITY.md](SECURITY.md).
+Double authentification (obligatoire pour les Admin), connexion possible par votre propre fournisseur d'identité (Authelia, Authentik, Pocket ID…), sauvegarde chaque nuit. Le port de Listo n'est publié que sur le réseau local ; seul le proxy HTTPS doit pouvoir le joindre. Mots de passe solidement hachés (les trop courants sont refusés), cookies protégés, sessions de 90 jours au plus, blocage après 5 essais, mot de passe redemandé avant les gestes sensibles de l'Admin, politique de sécurité du contenu stricte. Signaler une faille, en privé : [SECURITY.md](SECURITY.md).
 
 ## Licence et crédits
 
-Licence **Apache-2.0**, © magicgg91 : [LICENSE](LICENSE). En cas de réutilisation, conserver [NOTICE](NOTICE) et la mention de l'auteur. Contribuer : [CONTRIBUTING.md](CONTRIBUTING.md). Lecteur de codes-barres : [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT et Apache-2.0). Noms des produits : [Open Food Facts](https://world.openfoodfacts.org) (ODbL). Développé avec l'aide de Claude (Anthropic).
+Licence **Apache-2.0**, © magicgg91 : [LICENSE](LICENSE). En cas de réutilisation, conserver [NOTICE](NOTICE) et la mention de l'auteur. Contribuer : [CONTRIBUTING.md](CONTRIBUTING.md). Lecteur de codes-barres : [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT et Apache-2.0). Liste des mots de passe trop courants : [SecLists](https://github.com/danielmiessler/SecLists) (MIT) et [Richelieu](https://github.com/tarraschk/richelieu) (CC BY 4.0). Noms des produits : [Open Food Facts](https://world.openfoodfacts.org) (ODbL). Développé avec l'aide de Claude (Anthropic).

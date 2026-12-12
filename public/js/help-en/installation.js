@@ -48,7 +48,7 @@ export default {
             ['`LISTO_PUBLIC_URL`', '`https://listo.exemple.fr`', "Exact public address, which must start with `https://` in production (otherwise Listo refuses to start and explains why in `docker logs listo`)."],
             ['`LISTO_DB_PATH`', '`/data/listo.db`', "Database (`data/` folder)."],
             ['`LISTO_KEY_PATH`', '`/secrets/secret.key`', "Encryption key, created on first start (`secrets/` folder)."],
-            ['`LISTO_SESSION_DAYS`', '`30`', "How long a session lasts without signing in again, in days."],
+            ['`LISTO_SESSION_DAYS`', '`30`', "How long a session lasts without signing in again, in days. A session never lasts more than 90 days, even if used every day."],
             ['`LISTO_LANG`', 'not set: `fr`', "Default language, `fr` or `en`: the one used by an account set to “Automatic” when the browser doesn't give a known language, and for that account's notifications. Any other value: Listo doesn't start and explains why in `docker logs`."],
             ['`LISTO_CURRENCY`', 'not set: `EUR`', "Currency for wish prices, as a three-letter code (`EUR`, `USD`, `CHF`, `GBP`…), with two decimals. Only the display changes: prices already entered are not converted. Any other value: Listo doesn't start and explains why in `docker logs`."],
             ['`LISTO_COMMIT`', 'set by the image', "Installed version, shown in Settings › “About”. Don't fill it in."],
