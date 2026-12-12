@@ -11,6 +11,7 @@
 // - 200 { status: 'notfound' } : page sans prix lisible (ou introuvable) ;
 // - 200 { status: 'currency', currency } : prix trouvé dans une autre monnaie
 //   que celle de l'installation (LISTO_CURRENCY), jamais converti ;
+// - 200 { status: 'blocked' } : le site refuse la lecture automatique (403, 429, 503…) ;
 // - 200 { status: 'unavailable' } : page injoignable, lente, trop lente, ou limite atteinte ;
 // - 200 { status: 'disabled' } : fonction désactivée (LISTO_PRICE_WATCH) ;
 // - 400 : lien invalide ; 404 : liste inconnue, dont le compte n'est pas

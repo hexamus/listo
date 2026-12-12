@@ -242,6 +242,7 @@ export default {
   'liste.fiche.prix.introuvable': 'No readable price on this page.',
   'liste.fiche.prix.desactive': 'Price detection is disabled on this server.',
   'liste.fiche.prix.indisponible': 'Page unreachable right now. Try again later.',
+  'liste.fiche.prix.bloque': 'This site refuses automatic reading of its pages: type the price by hand.',
   'liste.fiche.prix.auto': 'Update the price automatically',
   'liste.fiche.prix.auto.aide': 'Once a day, from the link\'s page',
   'liste.fiche.prix.auto.sansLien': 'Add a link first',

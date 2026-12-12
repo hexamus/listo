@@ -130,7 +130,7 @@ export function userAgent(version = '0') {
 
 // Une demande, sans suivre de redirection : { status, location, html }
 // (html : texte de la page, au plus MAX_BYTES octets décompressés)
-function getOnce(url, { agent, timeoutMs, maxBytes, lookup = guardedLookup, httpsImpl = https, httpImpl = http }) {
+export function getOnce(url, { agent, timeoutMs, maxBytes, lookup = guardedLookup, httpsImpl = https, httpImpl = http }) {
   return new Promise((resolve, reject) => {
     const transport = url.protocol === 'https:' ? httpsImpl : httpImpl;
     const req = transport.request(url, {
@@ -210,6 +210,9 @@ export async function fetchPage(link, { agent = userAgent(), timeoutMs = TIMEOUT
       continue;
     }
     if (res.status === 404 || res.status === 410) return { notFound: true };
+    // Le site refuse les programmes (accès interdit, trop de demandes, protection
+    // anti-robot) : un cas à part, annoncé tel quel à la personne
+    if ([401, 403, 429, 503].includes(res.status)) throw Object.assign(new Error(`HTTP ${res.status}`), { blocked: true });
     if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
     return { html: res.html };
   }
@@ -387,7 +390,7 @@ export function createPriceWatch({ config, now = Date.now, request = fetchPage, 
       return result;
     } catch (err) {
       log(translate(lang, 'demarrage.prixImpossible', { reason: err?.message ?? err }));
-      return UNAVAILABLE;
+      return err?.blocked ? { status: 'blocked' } : UNAVAILABLE;
     }
   }
 

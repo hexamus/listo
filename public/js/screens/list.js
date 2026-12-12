@@ -1926,6 +1926,8 @@ export function renderList(listId, onLeave) {
           toast(t('liste.fiche.prix.autreMonnaie', { currency: answer.currency }));
         } else if (answer.status === 'notfound') {
           toast(t('liste.fiche.prix.introuvable'));
+        } else if (answer.status === 'blocked') {
+          toast(t('liste.fiche.prix.bloque'));
         } else if (answer.status === 'disabled') {
           toast(t('liste.fiche.prix.desactive'));
         } else {

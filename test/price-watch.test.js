@@ -79,6 +79,8 @@ test('redirections : suivies à la main, chacune revérifiée, trois au plus', a
     'https://exemple.fr/boucle': { status: 302, location: '/boucle' },
     'https://exemple.fr/absent': { status: 404 },
     'https://exemple.fr/panne': { status: 500 },
+    'https://exemple.fr/interdit': { status: 403 },
+    'https://exemple.fr/robot': { status: 429 },
   };
   const once = async (url) => {
     seen.push(url.href);
@@ -90,7 +92,8 @@ test('redirections : suivies à la main, chacune revérifiée, trois au plus', a
   }
   // Jamais demandée : l'adresse privée de la redirection
   assert.equal(seen.some((url) => url.includes('169.254') || url.includes('localhost') || url.includes('8443')), false);
-  await assert.rejects(fetchPage('https://exemple.fr/panne', { once }), /HTTP 500/);
+  await assert.rejects(fetchPage('https://exemple.fr/panne', { once }), (err) => /HTTP 500/.test(err.message) && !err.blocked);
+  for (const path of ['interdit', 'robot']) await assert.rejects(fetchPage(`https://exemple.fr/${path}`, { once }), (err) => err.blocked === true, path);
   // Une adresse refusée d'emblée n'est jamais demandée
   seen.length = 0;
   assert.deepEqual(await fetchPage('http://10.0.0.1/x', { once }), { notFound: true });
@@ -173,6 +176,7 @@ test('service : prix trouvé, introuvable, autre monnaie, panne ; cache d\'une h
     now: () => clock,
     request: async (link) => {
       if (link.endsWith('/panne')) throw new Error('délai dépassé');
+      if (link.endsWith('/interdit')) throw Object.assign(new Error('HTTP 403'), { blocked: true });
       if (link.endsWith('/vide')) return { html: '<p>rien</p>' };
       if (link.endsWith('/absent')) return { notFound: true };
       if (link.endsWith('/usd')) return { html: ld({ '@type': 'Offer', price: '30', priceCurrency: 'USD' }) };
@@ -184,6 +188,7 @@ test('service : prix trouvé, introuvable, autre monnaie, panne ; cache d\'une h
   assert.deepEqual(await watch.detect('https://exemple.fr/absent'), { status: 'notfound' });
   assert.deepEqual(await watch.detect('https://exemple.fr/usd'), { status: 'currency', currency: 'USD' });
   assert.deepEqual(await watch.detect('https://exemple.fr/panne'), { status: 'unavailable' });
+  assert.deepEqual(await watch.detect('https://exemple.fr/interdit'), { status: 'blocked' });
   assert.deepEqual(await watch.detect('http://10.0.0.1/p'), { status: 'notfound' }, 'adresse privée : jamais demandée');
   assert.equal(asked.includes('http://10.0.0.1/p'), false);
   // Cache : la même page n'est pas redemandée avant une heure
@@ -403,10 +408,58 @@ test('compte : le téléphone sait si la détection est activée', async (t) => 
 });
 
 test('textes : tous les textes de la fonction existent en français et en anglais', () => {
-  const keys = Object.keys(fr).filter((key) => /^liste\.fiche\.prix\.(detecter|detecte|autreMonnaie|introuvable|desactive|indisponible|auto)|^references\.prix\.|^ops\.prixAuto|^demarrage\.prixImpossible/.test(key));
+  const keys = Object.keys(fr).filter((key) => /^liste\.fiche\.prix\.(detecter|detecte|autreMonnaie|introuvable|desactive|indisponible|bloque|auto)|^references\.prix\.|^ops\.prixAuto|^demarrage\.prixImpossible/.test(key));
   assert.ok(keys.length >= 14, `${keys.length} textes`);
   for (const key of keys) {
     assert.ok(en[key], `anglais manquant : ${key}`);
     assert.equal([...fr[key].matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(), [...en[key].matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(), `variables : ${key}`);
   }
+});
+
+// --- Chemin HTTP réel (serveur local, la vérification des adresses est remplacée) ---
+
+import zlib from 'node:zlib';
+import { getOnce } from '../server/price-watch.js';
+
+test('lecture réelle : page compressée (gzip, br, deflate), flux coupé trop long, redirection, types refusés', async (t) => {
+  const page = `<html><head>${ld({ '@type': 'Product', offers: { '@type': 'Offer', price: '24.90', priceCurrency: 'EUR' } })}</head><body>${'x'.repeat(5000)}</body></html>`;
+  const server = http.createServer((req, res) => {
+    const accept = String(req.headers['accept-encoding'] ?? '');
+    if (req.url === '/gzip') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Encoding': 'gzip' }); return res.end(zlib.gzipSync(page)); }
+    if (req.url === '/br') { res.writeHead(200, { 'Content-Type': 'text/html', 'Content-Encoding': 'br' }); return res.end(zlib.brotliCompressSync(page)); }
+    if (req.url === '/deflate') { res.writeHead(200, { 'Content-Type': 'text/html', 'Content-Encoding': 'deflate' }); return res.end(zlib.deflateSync(page)); }
+    if (req.url === '/plain') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end(page); }
+    if (req.url === '/gros') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end(page + 'y'.repeat(300_000)); }
+    if (req.url === '/bombe') { res.writeHead(200, { 'Content-Type': 'text/html', 'Content-Encoding': 'gzip' }); return res.end(zlib.gzipSync('z'.repeat(5_000_000))); }
+    if (req.url === '/json') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end('{}'); }
+    if (req.url === '/inconnu') { res.writeHead(200, { 'Content-Type': 'text/html', 'Content-Encoding': 'zstd' }); return res.end('x'); }
+    if (req.url === '/redir') { res.writeHead(302, { Location: '/plain' }); return res.end(); }
+    if (req.url === '/lent') { res.writeHead(200, { 'Content-Type': 'text/html' }); const timer = setInterval(() => res.write('.'), 30); res.on('close', () => clearInterval(timer)); return; }
+    res.writeHead(404); res.end(accept);
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  // Ici seulement : la vérification des adresses est remplacée (le serveur de test est en 127.0.0.1)
+  const get = (path, extra = {}) => getOnce(new URL(base + path), { agent: 'test', timeoutMs: 2000, maxBytes: 100_000, lookup: (host, opts, cb) => (typeof opts === 'function' ? opts : cb)(null, '127.0.0.1', 4), ...extra });
+  for (const path of ['/gzip', '/br', '/deflate', '/plain']) {
+    const res = await get(path);
+    assert.equal(res.status, 200, path);
+    assert.deepEqual(extractPrice(res.html), { cents: 2490, currency: 'EUR' }, path);
+  }
+  // Page trop longue : début gardé (le prix y est), jamais plus que la limite
+  const big = await get('/gros', { maxBytes: 20_000 });
+  assert.equal(big.status, 200);
+  assert.ok(big.html.length <= 20_000);
+  assert.equal(extractPrice(big.html).cents, 2490);
+  // Bombe de décompression : coupée à la limite
+  const bomb = await get('/bombe', { maxBytes: 50_000 });
+  assert.ok(bomb.html.length <= 50_000);
+  // Types refusés, compression inconnue, redirection rendue telle quelle
+  assert.equal((await get('/json')).status, 415);
+  assert.equal((await get('/inconnu')).status, 415);
+  assert.deepEqual([(await get('/redir')).status, (await get('/redir')).location], [302, '/plain']);
+  // Serveur qui distille sa réponse : coupé par le délai total
+  await assert.rejects(get('/lent', { timeoutMs: 300 }), /délai/);
 });

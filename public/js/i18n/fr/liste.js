@@ -243,6 +243,7 @@ export default {
   'liste.fiche.prix.introuvable': 'Aucun prix lisible sur cette page.',
   'liste.fiche.prix.desactive': 'La détection du prix est désactivée sur ce serveur.',
   'liste.fiche.prix.indisponible': 'Page injoignable pour le moment. Réessayez plus tard.',
+  'liste.fiche.prix.bloque': 'Ce site refuse la lecture automatique de ses pages : tapez le prix à la main.',
   'liste.fiche.prix.auto': 'Mettre à jour le prix automatiquement',
   'liste.fiche.prix.auto.aide': 'Une fois par jour, d\'après la page du lien',
   'liste.fiche.prix.auto.sansLien': 'Ajoutez d\'abord un lien',
