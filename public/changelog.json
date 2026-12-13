@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 265,
+      "date": "2026-12-13",
+      "items": [
+        {
+          "kind": "fix",
+          "fr": "« Exporter mes données » télécharge bien le fichier, au lieu d'afficher « Requête refusée ».",
+          "en": "“Export my data” now downloads the file, instead of showing “Request rejected”."
+        }
+      ]
+    },
+    {
       "version": 264,
       "date": "2026-12-13",
       "items": [

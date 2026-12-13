@@ -539,7 +539,7 @@ Ces points ne peuvent pas être testés automatiquement : à vérifier une fois 
 | `POST /api/me/2fa/disable` | Désactiver sa 2FA : `password`, `code` |
 | `PUT /api/me/locale` | Choisir sa langue : `locale` vaut `fr`, `en`, ou `null` (automatique) |
 
-Règles : mot de passe de 10 caractères minimum ; 5 échecs en 15 minutes (même identifiant ou même adresse IP) bloquent 15 minutes ; toute requête de modification doit porter l'en-tête `Origin` égal à `LISTO_PUBLIC_URL`.
+Règles : mot de passe de 10 caractères minimum ; 5 échecs en 15 minutes (même identifiant ou même adresse IP) bloquent 15 minutes ; toute requête de modification doit porter l'en-tête `Origin` égal à `LISTO_PUBLIC_URL`. Seule exception (`FORM_POSTS` dans `server/auth.js`) : le formulaire de téléchargement de l'export (`POST /api/me/export/download`) ; avec `Referrer-Policy: no-referrer`, le navigateur y écrit `Origin: null`, accepté seulement avec `Sec-Fetch-Site: same-origin`, la vraie protection restant le ticket à usage unique lié à la session.
 
 ### Vérifier à la main avec curl
 

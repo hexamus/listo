@@ -357,11 +357,26 @@ export function requireAdmin(req, res, next) {
 // DELETE) doit porter un en-tête Origin égal à l'adresse publique de Listo.
 // Les navigateurs ajoutent cet en-tête tout seuls et un autre site ne peut
 // pas le falsifier.
+//
+// Exception étroite : les formulaires envoyés par l'application elle-même
+// (FORM_POSTS, aujourd'hui le seul téléchargement de l'export). Listo
+// demande aux navigateurs de ne jamais dire d'où vient une requête
+// (Referrer-Policy: no-referrer) ; pour un formulaire envoyé, ils écrivent
+// alors « null » à la place de l'origine. On l'accepte seulement si le
+// navigateur affirme aussi que la requête vient du même site
+// (Sec-Fetch-Site: same-origin, qu'un autre site ne peut pas falsifier).
+// La vraie protection de ces adresses reste leur ticket à usage unique,
+// lié à la session.
+export const FORM_POSTS = new Set(['POST /me/export/download']);
 export function requireSameOrigin(publicUrl) {
   const allowed = new URL(publicUrl).origin;
   return (req, res, next) => {
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
-    if (req.get('origin') !== allowed) {
+    const origin = req.get('origin');
+    const ownForm = origin === 'null'
+      && req.get('sec-fetch-site') === 'same-origin'
+      && FORM_POSTS.has(`${req.method} ${req.path}`);
+    if (origin !== allowed && !ownForm) {
       return res.status(403).json({ error: req.t('comptes.origineInconnue') });
     }
     next();

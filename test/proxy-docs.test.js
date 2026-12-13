@@ -61,7 +61,8 @@ test('guide : les besoins du proxy correspondent au code', () => {
   assert.match(read('public/js/i18n/fr/demarrage.js'), /En production, LISTO_PUBLIC_URL doit commencer par https:\/\//);
   assert.match(proxy, /refuse de démarrer si `LISTO_PUBLIC_URL` ne commence pas par `https:\/\/`/);
   // Origine : le navigateur doit être sur LISTO_PUBLIC_URL (server/auth.js)
-  assert.match(read('server/auth.js'), /if \(req\.get\('origin'\) !== allowed\)/);
+  assert.match(read('server/auth.js'), /const origin = req\.get\('origin'\);/);
+  assert.match(read('server/auth.js'), /if \(origin !== allowed && !ownForm\)/);
   assert.match(proxy, /en-tête `Origin`/);
 });
 
