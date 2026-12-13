@@ -127,10 +127,10 @@ test('écran : ouvrir la page ne marque rien ; toucher une ligne la marque lue e
   // Élément : la fiche s'ouvre en arrivant dans sa liste (comme Échéances)
   assert.match(screen, /app\.openItem = \{ listId: target\.listId, itemId: target\.itemId \};\s*navigate\('list', \{ id: target\.listId \}\);/);
   // Non lue : gras, point ET « Non lue » dans le nom lu
-  assert.match(screen, /'aria-label': t\(unread \? 'inbox\.ligne\.nonLue' : 'inbox\.ligne', \{ text: row\.text, sub: row\.sub, time \}\)/);
+  assert.match(screen, /speak: t\(unread \? 'inbox\.ligne\.nonLue' : 'inbox\.ligne', \{ text: row\.text, sub: row\.sub, time \}\)/);
   assert.match(screen, /unread \? h\('span', \{ class: 'inbox-row__dot', 'aria-hidden': 'true' \}\) : null/);
   // Glissement (comme les lignes d'une liste) et bouton ⋮ (menu)
-  assert.match(screen, /'inbox-row__more'\);\s*more\.setAttribute\('aria-haspopup', 'menu'\);/);
+  assert.match(screen, /'inbox-row__more'\);\s*asMenuButton\(more\);/);
   assert.match(screen, /\{ icon: 'trash', label: t\('inbox\.effacer'\), danger: true, onSelect: remove \}/);
   // Tout effacer : confirmation d'abord
   assert.match(screen, /const ok = await confirmDialog\(\{[\s\S]*?\}\);\s*if \(!ok\) return;\s*actions\.clearInbox\(\);/);

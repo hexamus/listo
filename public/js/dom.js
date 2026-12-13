@@ -29,13 +29,15 @@ export function openPickerOnClick(control) {
 //   h('button', { class: 'btn', type: 'button', onClick: f }, 'Texte', autreElement)
 // - les attributs « onXxx » deviennent des écouteurs d'événements ;
 // - les valeurs true ajoutent l'attribut, false/null/undefined l'omettent ;
-// - les enfants peuvent être du texte, des éléments, des tableaux ou rien.
+// - les enfants peuvent être du texte, des éléments, des tableaux ou rien ;
+// - speak : nom lu de l'élément quand il affiche plusieurs choses (voir
+//   speakAs plus bas ; à la place d'un aria-label).
 import { announce } from './announce.js';
 
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
   for (const [name, value] of Object.entries(attrs ?? {})) {
-    if (value === undefined || value === null || value === false) continue;
+    if (value === undefined || value === null || value === false || name === 'speak') continue;
     if (name.startsWith('on') && typeof value === 'function') {
       el.addEventListener(name.slice(2).toLowerCase(), value);
     } else if (name === 'value') {
@@ -48,6 +50,7 @@ export function h(tag, attrs = {}, ...children) {
     }
   }
   append(el, children);
+  if (typeof attrs?.speak === 'string') speakAs(el, attrs.speak);
   return el;
 }
 
@@ -86,9 +89,44 @@ export function iconButton(name, label, onClick, extraClass = '') {
 // s'il est ouvert (aria-expanded, mis à jour par openMenu dans ui.js), dès
 // son affichage (audit A11Y-03)
 export function asMenuButton(button) {
-  asMenuButton(button);
+  button?.setAttribute('aria-haspopup', 'menu');
   button?.setAttribute('aria-expanded', 'false');
   return button;
+}
+
+// Nom lu d'un bouton ou d'un lien qui affiche plusieurs choses à la fois
+// (un nom et des nombres, une heure, une date…) : audit A11Y-01, 13
+// décembre 2026. Un aria-label y masquait le texte affiché, et les
+// commandes vocales (« cliquer sur Listes ») le comparent mot à mot à ce
+// qui est à l'écran. À la place, le nom est un texte caché à l'écran posé
+// dans l'élément, et ce qui est affiché est caché aux lecteurs d'écran (lu
+// une seule fois). Le nom commence par le texte principal affiché
+// (« Listes, 7 listes » ; « En retard, 2 tâches »). text null : plus de nom
+// caché, l'élément est lu tel qu'il est affiché. À rappeler après chaque
+// changement de ce qui est affiché dans l'élément.
+export function speakAs(el, text) {
+  if (!el) return el;
+  el.removeAttribute('aria-label');
+  let spoken = el.querySelector(':scope > .speak-as');
+  if (text === null || text === undefined) {
+    spoken?.remove();
+    for (const child of el.children) if (child.dataset.speakHidden) { child.removeAttribute('aria-hidden'); delete child.dataset.speakHidden; }
+    return el;
+  }
+  if (!spoken) spoken = h('span', { class: 'visually-hidden speak-as' });
+  for (const node of [...el.childNodes]) {
+    if (node === spoken) continue;
+    // Un texte nu ne peut pas être caché : il est mis dans un <span>
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (node.textContent.trim()) node.replaceWith(h('span', { 'aria-hidden': 'true', 'data-speak-hidden': '1' }, node.textContent));
+    } else if (node.nodeType === Node.ELEMENT_NODE && node.getAttribute('aria-hidden') !== 'true') {
+      node.setAttribute('aria-hidden', 'true');
+      node.dataset.speakHidden = '1';
+    }
+  }
+  spoken.textContent = text;
+  el.append(spoken);
+  return el;
 }
 
 // Champ de mot de passe avec le bouton « œil » pour l'afficher

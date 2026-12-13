@@ -599,7 +599,6 @@ export function renderProjectCard(projectId, cardId, onLeave) {
     if (items.length) openMenu(items, { label: menuLabel, anchor: menuButton });
   });
   asMenuButton(menuButton);
-  menuButton.setAttribute('aria-expanded', 'false');
 
   const draw = () => {
     if (!app.data.loaded) return;

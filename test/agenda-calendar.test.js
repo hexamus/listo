@@ -257,7 +257,7 @@ test('tuile « Agenda » de l\'Accueil : trois nombres côte à côte ; rendez-v
   assert.equal(list[0].title, 'Judo', 'la liste reçue n\'est pas réordonnée');
   const home = code('public/js/screens/home.js');
   assert.match(home, /h\('ul', \{ class: 'rdv-tile__stats' \}/);
-  assert.match(home, /h\('button', \{ class: 'tile__row rdv-tile__stat', type: 'button', 'aria-label': line\.spoken\(line\.count\), onClick: line\.onClick \}/);
+  assert.match(home, /speakAs\(h\('button', \{ class: 'tile__row rdv-tile__stat', type: 'button', onClick: line\.onClick \}/);
   assert.match(home, /const shownToday = tileAppointments\(below\.entries\.map\(\(\{ appointment, occurrence \}\) => appointmentInfo\(appointment, occurrence\)\), filledCount\(TILE_APPOINTMENTS, columns\)\);\s*if \(!shownToday\.length\) return null;/);
   assert.match(home, /const caption = \(text\) => h\('p', \{ class: 'rdv-tile__caption', 'aria-hidden': 'true' \}, text\);/);
   assert.match(home, /return \[caption\(t\('accueil\.agenda\.rendezVous'\)\), rowsOf\(shownToday\.map\(\(info\) => entryRow\(info, wide\)\), columns\)\];/);

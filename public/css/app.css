@@ -270,6 +270,10 @@ html[data-keyboard] .toast--low { bottom: var(--space-3); }
 
 /* Élément masqué visuellement mais lu par les lecteurs d'écran */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Lettres des boutons de mise en forme des notes (« H1 », « 1. », « ab »),
+   dessinées comme des icônes : le nom lu du bouton reste « Titre »
+   (note-toolbar.js, audit A11Y-01) */
+.note-tool [data-glyph]::before { content: attr(data-glyph); }
 
 /* Type de liste : trois cartes de même largeur sur une seule ligne, même à
    320 px (icône au-dessus, libellé centré dessous, qui ne déborde pas) */

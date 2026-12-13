@@ -447,7 +447,6 @@ function noteEditor(initialId, onLeave, { pc }) {
     openMenu(noteMenuItems(n, { onDeleted: afterDelete, withPin: !pc, withPeople: false }), { label: t('notes.carte.actions', { name: titleOf(n) }), anchor: menuButton });
   });
   asMenuButton(menuButton);
-  menuButton.setAttribute('aria-expanded', 'false');
   const pinButton = pc ? h('button', { class: 'icon-btn', type: 'button', onClick: () => {
     const n = note();
     if (n) actions.pinNote(n.id, !app.data.pinnedNotes.has(n.id));

@@ -34,7 +34,7 @@ const jsFiles = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: t
 
 test('interface : « invité » ne désigne jamais une personne qui peut modifier', () => {
   // (hors du guide, en français et en anglais : help-content.js, help-content-en.js, help-en/)
-  for (const file of jsFiles('public/js').filter((f) => !/(^|\/)help-content(-en)?\.js$|(^|\/)help-en\/|(^|\/)i18n\//.test(f))) {
+  for (const file of jsFiles('public/js').filter((f) => !/(^|\/)help-content(-en)?\.js$|(^|\/)help-(en|fr)\/|(^|\/)i18n\//.test(f))) {
     const text = withoutKeys(code(file));
     // Aucun texte d'écran, de menu, de message ou d'aria-label ne dit « invité » :
     // il y est question de « personnes avec qui la liste est partagée »

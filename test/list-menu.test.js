@@ -58,7 +58,7 @@ test('carte : bouton « ⋯ » à côté du lien (jamais dedans), aria-label, ar
   assert.match(lists, /return h\('div', \{ class: 'list-card-wrap' \}, card, menuButton\);/);
   assert.match(lists, /const menuButton = iconButton\('more', t\('listes\.carte\.actions', \{ name: list\.name \}\), \(\) => \{\s*menuButton\.setAttribute\('aria-expanded', 'true'\);\s*openMenu\(actions, \{ label: t\('listes\.carte\.actions', \{ name: list\.name \}\), anchor: menuButton, onClose: \(\) => menuButton\.setAttribute\('aria-expanded', 'false'\) \}\);/);
   assert.equal(fr['listes.carte.actions'], 'Actions de la liste {name}');
-  assert.match(lists, /menuButton\.setAttribute\('aria-haspopup', 'menu'\);\s*menuButton\.setAttribute\('aria-expanded', 'false'\);/);
+  assert.match(lists, /asMenuButton\(menuButton\);/);
   const ui = read('public/js/ui.js');
   assert.match(ui, /panel\.style\.top = `\$\{Math\.max\(8, Math\.min\(below, room\)\)\}px`;/);
   assert.match(ui, /item\.separated \? h\('div', \{ class: 'menu__sep', role: 'separator' \}\) : null/);

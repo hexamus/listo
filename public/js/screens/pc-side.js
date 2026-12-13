@@ -39,7 +39,7 @@
 // Rien ici ne donne un droit : chaque action est revérifiée par le serveur.
 
 import { noteDictationButton } from './dictation.js';
-import { h, icon, iconButton, avatar, replace } from '../dom.js';
+import { h, icon, iconButton, avatar, replace, speakAs } from '../dom.js';
 import { navigate, pathFor } from '../router.js';
 import { newsBadgeLabel } from '../format.js';
 import { progressText, progressLabel } from '../words.js';
@@ -153,7 +153,7 @@ export function createPcSide() {
   const homeLink = fixedLink('home', 'home', t('navigation.accueil'));
   // « Agenda » (« Échéances » jusqu'au 1er décembre 2026 ; deadlines.js) avec ses deux pastilles : rouge (en
   // retard) puis verte (aujourd'hui), les nombres .count du kit ; cachées
-  // aux lecteurs d'écran (les nombres sont dans le nom de l'entrée)
+  // aux lecteurs d'écran (les nombres sont dans le nom lu, speakAs)
   const deadlinesLate = h('span', { class: 'count count--danger', 'aria-hidden': 'true', hidden: true });
   const deadlinesToday = h('span', { class: 'count count--success', 'aria-hidden': 'true', hidden: true });
   const deadlinesLink = fixedLink('deadlines', 'calendar', t('navigation.echeances'), deadlinesLate, deadlinesToday);
@@ -212,11 +212,10 @@ export function createPcSide() {
     deadlinesLate.textContent = badgeText(counts.late);
     deadlinesToday.hidden = counts.today === 0;
     deadlinesToday.textContent = badgeText(counts.today);
-    deadlinesLink.setAttribute('aria-label', deadlinesLabel(counts));
+    speakAs(deadlinesLink, deadlinesLabel(counts));
     const lists = app.data.loaded ? app.data.lists.size : null;
     listsCount.textContent = lists === null ? '' : String(lists);
-    if (lists === null) listsLink.removeAttribute('aria-label');
-    else listsLink.setAttribute('aria-label', t('navigation.listes.nombre', { count: lists }));
+    speakAs(listsLink, lists === null ? null : t('navigation.listes.nombre', { count: lists }));
     // Accueil coupé : ni entrée « Accueil », ni « Accueil » dans le nom lu
     // de la marque (elle mène au premier écran choisi)
     const first = openingScreen();
@@ -233,8 +232,7 @@ export function createPcSide() {
     notesCount.textContent = notes === null ? '' : String(notes);
     const notesNew = app.data.loaded && notesHaveNews(app.data);
     notesNews.hidden = !notesNew;
-    if (notes === null) notesLink.removeAttribute('aria-label');
-    else notesLink.setAttribute('aria-label', t(notesNew ? 'notes.nav.nombre.nouveautes' : 'navigation.notes.nombre', { count: notes }));
+    speakAs(notesLink, notes === null ? null : t(notesNew ? 'notes.nav.nombre.nouveautes' : 'navigation.notes.nombre', { count: notes }));
     markCurrent(notesLink, NOTE_SCREENS.includes(selected.name));
     // Listes non utilisées (un invité sans « Listes », docs/cadrage-
     // comptes.md, étape 3) : ni « Listes », ni « Nouvelle liste », ni
@@ -256,8 +254,7 @@ export function createPcSide() {
     projectsCount.textContent = app.data.loaded ? String(projects.length) : '';
     const projectsNew = projects.some((project) => projectUnread(app.data, project.id));
     projectsNews.hidden = !projectsNew;
-    if (app.data.loaded) projectsLink.setAttribute('aria-label', t(projectsNew ? 'navigation.projets.nombre.nouveautes' : 'navigation.projets.nombre', { count: projects.length }));
-    else projectsLink.removeAttribute('aria-label');
+    speakAs(projectsLink, app.data.loaded ? t(projectsNew ? 'navigation.projets.nombre.nouveautes' : 'navigation.projets.nombre', { count: projects.length }) : null);
     markCurrent(projectsLink, selected.name === 'projects');
     const onProjects = projectsUsed && PROJECT_SCREENS.includes(selected.name);
     const board = onProjects && BOARD_SCREENS.includes(selected.name) ? app.data.projects.get(selected.projectId) : null;
@@ -312,13 +309,10 @@ export function createPcSide() {
     const open = selected.listId ? app.data.lists.get(selected.listId) : null;
     // « À offrir » : une vue des listes d'envies
     const ofOpenList = (Boolean(open) && typeOf(open) === type) || (selected.name === 'gifts' && type === 'wishes');
-    return h('li', {}, h('a', {
+    const link = h('a', {
       class: 'pc-nav__item',
       href: pathFor('lists'),
       'aria-current': chosen ? 'page' : ofOpenList ? 'true' : null,
-      'aria-label': news
-        ? t('listes.type.lu.nouveautes', { type: TYPE_LABELS[type], count })
-        : t('listes.type.lu', { type: TYPE_LABELS[type], count }),
       onClick: (event) => {
         event.preventDefault();
         setPcListType(type);
@@ -328,7 +322,12 @@ export function createPcSide() {
     h('span', { class: 'pc-nav__icon' }, icon(TYPE_ICONS[type], 'icon--sm')),
     h('span', { class: 'pc-nav__name' }, TYPE_LABELS[type]),
     news ? h('span', { class: 'news-badge news-badge--dot', 'aria-hidden': 'true' }) : null,
-    h('span', { class: 'pc-nav__count', 'aria-hidden': 'true' }, String(count))));
+    h('span', { class: 'pc-nav__count', 'aria-hidden': 'true' }, String(count)));
+    // Lu « Tâches, 3 listes » (speakAs)
+    speakAs(link, news
+      ? t('listes.type.lu.nouveautes', { type: TYPE_LABELS[type], count })
+      : t('listes.type.lu', { type: TYPE_LABELS[type], count }));
+    return h('li', {}, link);
   };
 
   const draw = () => {

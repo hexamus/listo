@@ -536,7 +536,6 @@ function renderPhone(projectId, onLeave) {
     if (p) openMenu(projectMenuItems(p, { inside: true, onGone: () => navigate('projects', {}, { replace: true }) }), { label: menuLabel, anchor: menuButton });
   });
   asMenuButton(menuButton);
-  menuButton.setAttribute('aria-expanded', 'false');
   const filterText = h('span', {});
   const filterButton = h('button', { class: 'btn btn--sm btn--secondary', type: 'button', 'aria-haspopup': 'dialog', onClick: () => {
     const p = project();
@@ -796,7 +795,6 @@ function renderBoard(projectId, onLeave) {
     if (p) openMenu(projectMenuItems(p, { inside: true, onGone: () => navigate('projects', {}, { replace: true }) }), { label: menuLabel, anchor: menuButton });
   });
   asMenuButton(menuButton);
-  menuButton.setAttribute('aria-expanded', 'false');
   const board = h('div', { class: 'kboard', role: 'list', 'aria-label': t('projets.colonnes') });
   const searchMeta = h('p', { class: 'search-meta', role: 'status' });
   const search = createSearchRow(board, { label: t('projets.recherche.projet'), onChange: () => draw(), docked: true, placeholder: t('navigation.recherche.placeholder') });

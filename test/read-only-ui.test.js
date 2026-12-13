@@ -95,7 +95,7 @@ test('écran en lecture seule : bandeau, ni champ d\'ajout, ni Scanner, ni gliss
   // Case visible mais inactive (comme la page publique) ; cochée = remplie ET barrée (.is-done)
   assert.match(list, /h\('span', \{ class: `check check--static\$\{item\.checked \? ' is-on' : ''\}`, role: 'img', 'aria-label': isWishList\(view\?\.list\) \? \(item\.checked \? t\('liste\.etat\.recu'\) : t\('liste\.etat\.pasRecu'\)\) : item\.checked \? t\('liste\.etat\.coche'\) : t\('liste\.etat\.nonCoche'\) \}/);
   assert.deepEqual(['liste.etat.recu', 'liste.etat.pasRecu', 'liste.etat.coche', 'liste.etat.nonCoche'].map((key) => fr[key]), ['Reçu', 'Pas encore reçu', 'Coché', 'Non coché']);
-  assert.match(list, /'aria-label': `\$\{canEdit \? t\('liste\.modifier\.nom', \{ name: item\.name \}\) : t\('liste\.voir\.nom', \{ name: item\.name \}\)\}\$\{meta\.spoken\}`, onClick: \(\) => \(canEdit \? openItemSheet\(item\) : openItemView\(item\)\)/);
+  assert.match(list, /speak: `\$\{canEdit \? t\('liste\.modifier\.nom', \{ name: item\.name \}\) : t\('liste\.voir\.nom', \{ name: item\.name \}\)\}\$\{meta\.spoken\}`, onClick: \(\) => \(canEdit \? openItemSheet\(item\) : openItemView\(item\)\)/);
   assert.equal(fr['liste.modifier.nom'], 'Modifier {name}');
   assert.equal(fr['liste.voir.nom'], 'Voir {name}');
   // Pas d'actions sur les cochés

@@ -47,7 +47,6 @@ export function listCard(list, { selected = false, query = '' } = {}) {
     openMenu(actions, { label: t('listes.carte.actions', { name: list.name }), anchor: menuButton, onClose: () => menuButton.setAttribute('aria-expanded', 'false') });
   }, 'list-card__menu');
   asMenuButton(menuButton);
-  menuButton.setAttribute('aria-expanded', 'false');
   return h('div', { class: 'list-card-wrap' }, card, menuButton);
 }
 

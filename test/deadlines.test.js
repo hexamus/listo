@@ -191,7 +191,7 @@ test('pastilles : deux sur le bouton du téléphone (rouge à gauche, verte à d
   assert.match(tabbar, /const lateBadge = h\('span', \{ class: 'tabbar__badge tabbar__badge--late', 'aria-hidden': 'true', hidden: true \}\);/);
   assert.match(tabbar, /const todayBadge = h\('span', \{ class: 'tabbar__badge tabbar__badge--today', 'aria-hidden': 'true', hidden: true \}\);/);
   assert.match(tabbar, /icon\(iconName\), name === 'deadlines' \? \[lateBadge, todayBadge\] : null\)/);
-  assert.match(tabbar, /lateBadge\.hidden = counts\.late === 0;\s*lateBadge\.textContent = badgeText\(counts\.late\);\s*todayBadge\.hidden = counts\.today === 0;\s*todayBadge\.textContent = badgeText\(counts\.today\);\s*buttons\.get\('deadlines'\)\.setAttribute\('aria-label', deadlinesLabel\(counts\)\);/);
+  assert.match(tabbar, /lateBadge\.hidden = counts\.late === 0;\s*lateBadge\.textContent = badgeText\(counts\.late\);\s*todayBadge\.hidden = counts\.today === 0;\s*todayBadge\.textContent = badgeText\(counts\.today\);\s*speakAs\(buttons\.get\('deadlines'\), deadlinesLabel\(counts\)\);/);
   // Recalculées à chaque changement, à minuit et à chaque minute
   assert.match(tabbar, /onDataChange\(\(\) => \{\s*drawBadge\(\);/);
   assert.match(tabbar, /watchNewDay\(drawBadge\);\s*watchMinute\(drawBadge\);/);
@@ -199,7 +199,7 @@ test('pastilles : deux sur le bouton du téléphone (rouge à gauche, verte à d
   assert.match(side, /const deadlinesLate = h\('span', \{ class: 'count count--danger', 'aria-hidden': 'true', hidden: true \}\);/);
   assert.match(side, /const deadlinesToday = h\('span', \{ class: 'count count--success', 'aria-hidden': 'true', hidden: true \}\);/);
   assert.match(side, /fixedLink\('deadlines', 'calendar', t\('navigation\.echeances'\), deadlinesLate, deadlinesToday\)/);
-  assert.match(side, /deadlinesLate\.hidden = counts\.late === 0;[\s\S]*?deadlinesToday\.hidden = counts\.today === 0;[\s\S]*?deadlinesLink\.setAttribute\('aria-label', deadlinesLabel\(counts\)\);/);
+  assert.match(side, /deadlinesLate\.hidden = counts\.late === 0;[\s\S]*?deadlinesToday\.hidden = counts\.today === 0;[\s\S]*?speakAs\(deadlinesLink, deadlinesLabel\(counts\)\);/);
   assert.match(side, /const stopDay = watchNewDay\(drawFixed\);[\s\S]*?const stopMinute = watchMinute\(drawFixed\);/);
   assert.match(side, /stopDay\(\);\s*stopMinute\(\);/);
   // Un seul calcul (deadlines.js) pour le téléphone et l'ordinateur

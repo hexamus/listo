@@ -67,7 +67,7 @@ export function renderGifts(onLeave) {
         'aria-label': t('offrir.achete.nom', { name: item.name }),
         onClick: () => actions.setGiftBought(item.id, !bought),
       }, h('span', { class: 'check__box' }, bought ? icon('check') : null)),
-      h('button', { class: 'item__body', type: 'button', 'aria-label': t('offrir.ouvrir', { name: item.name, details }), onClick: () => openGift(gift) },
+      h('button', { class: 'item__body', type: 'button', speak: t('offrir.ouvrir', { name: item.name, details }), onClick: () => openGift(gift) },
         h('span', { class: 'item__text' },
           h('span', { class: 'item__name' }, item.name),
           h('span', { class: 'item__note' }, giftLine(gift))),

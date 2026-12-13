@@ -20,6 +20,7 @@ import { translate } from '../public/js/i18n.js';
 import en from '../public/js/i18n/en.js';
 import fr from '../public/js/i18n/fr.js';
 import { uuid as mcpUuid, PASSWORD, household as mcpHousehold, connect, claude, data } from './mcp-helpers.js';
+import { FRENCH_HELP_FILES } from './help-source.js';
 
 const uuid = () => crypto.randomUUID();
 const DAY = 24 * 60 * 60 * 1000;
@@ -121,7 +122,7 @@ test('confirmation : nombre d\'éléments, partage, restauration possible 30 jou
   assert.match(read('public/css/listo.css'), /\.btn \{[^}]*min-height: var\(--tap\);/);
   assert.match(read('public/css/listo.css'), /\.btn--sm \{ min-height: var\(--tap-min\);/);
   // Le texte « ne pourra pas être récupérée » a disparu partout
-  for (const file of ['public/js/screens/list-actions.js', 'public/js/help-content.js', 'docs/cahier-des-charges.md', 'docs/developpement.md', 'README.md', 'design/README.md', 'design/components.html']) {
+  for (const file of ['public/js/screens/list-actions.js', ...FRENCH_HELP_FILES, 'docs/cahier-des-charges.md', 'docs/developpement.md', 'README.md', 'design/README.md', 'design/components.html']) {
     assert.doesNotMatch(read(file), /pourra pas être récupérée/, file);
   }
 });

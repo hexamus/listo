@@ -24,6 +24,7 @@ import { openDatabase, MIGRATIONS, schemaVersion } from '../server/db.js';
 import { passwordLoginAllowed } from '../server/auth.js';
 import fr from '../public/js/i18n/fr.js';
 import en from '../public/js/i18n/en.js';
+import { frenchHelpSource } from './help-source.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -471,7 +472,7 @@ test('textes : français et anglais, nom du fournisseur par {provider}, jamais �
     assert.equal(slots(en[key]), slots(fr[key]), key);
   }
   // L'aide le dit, dans les deux langues (Administration, fournisseur d'identité, Mon compte, secours)
-  const help = read('public/js/help-content.js');
+  const help = frenchHelpSource();
   const helpEn = read('public/js/help-en/comptes.js') + read('public/js/help-en/installation.js') + read('public/js/help-en/roles.js');
   assert.match(help, /« Connexion »/);
   assert.match(help, /« … seulement »/);

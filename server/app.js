@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { loadConfig, consoleLocale } from './config.js';
 import { translate } from '../public/js/i18n.js';
+import { runSafely } from './safe-task.js';
 import { deriveKeys, buildId } from './secrets.js';
 import { createLimiter } from './limiter.js';
 import { createAudit } from './audit.js';
@@ -474,34 +475,37 @@ export function createApp({
   // périmés, listes et articles supprimés depuis plus de 30 jours (avec leurs
   // photos), liens publics arrêtés ou expirés depuis plus de 30 jours.
   // « unref » : ce minuteur n'empêche pas Listo de s'arrêter.
+  // Chaque étape est protégée (audit OPS-02) : une erreur est écrite dans
+  // la console et les autres étapes, puis Listo, continuent
+  const step = (fn) => runSafely(config, 'cleanup', fn);
   const cleanup = () => {
-    purgeExpiredSessions(ctx);
-    ctx.lists.purgeDeleted();
-    ctx.notes.purgeDeleted();     // notes dans la corbeille depuis plus de 30 jours
-    ctx.projects.purgeDeleted();  // projets et cartes dans une corbeille depuis plus de 30 jours
-    ctx.appointments.purgeDeleted(); // rendez-vous dans la corbeille depuis plus de 30 jours
-    ctx.noteSaves.prune();
-    ctx.projectCreations.prune();
-    ctx.cardSaves.prune();
-    ctx.commentWrites.prune();
-    ctx.appointmentWrites.prune();
-    ctx.lists.news.purgeOld();   // nouveautés : journal de plus de 30 jours, 500 événements par liste
-    ctx.limiter.prune();
-    ctx.uploads.prune();
-    ctx.duplicates.prune();
-    ctx.referenceCreations.prune();
-    ctx.labelCreations.prune();
-    ctx.pending.prune();
-    ctx.shares.purgeOld();       // liens arrêtés ou expirés depuis plus de 30 jours
-    ctx.noteShares.purgeOld();   // (même chose pour les liens des notes)
-    ctx.publicAccess.prune();
-    ctx.products.prune();        // produits périmés du cache du mode scan
-    for (const limiter of ctx.publicLimiters) limiter.prune();
-    ctx.oauth.purge();           // autorisations des assistants IA : demandes, codes, jetons expirés
-    mcp?.prune();                // compteurs d'appels de /mcp
-    for (const counter of ctx.pushCounters) counter.prune(); // notifications : compteurs de demandes
-    ctx.notify?.prune();         // notifications : plafonds par heure
-    ctx.inbox.purgeOld();        // page Notifications : lignes de plus de 30 jours
+    step(() => purgeExpiredSessions(ctx));
+    step(() => ctx.lists.purgeDeleted());
+    step(() => ctx.notes.purgeDeleted());     // notes dans la corbeille depuis plus de 30 jours
+    step(() => ctx.projects.purgeDeleted());  // projets et cartes dans une corbeille depuis plus de 30 jours
+    step(() => ctx.appointments.purgeDeleted()); // rendez-vous dans la corbeille depuis plus de 30 jours
+    step(() => ctx.noteSaves.prune());
+    step(() => ctx.projectCreations.prune());
+    step(() => ctx.cardSaves.prune());
+    step(() => ctx.commentWrites.prune());
+    step(() => ctx.appointmentWrites.prune());
+    step(() => ctx.lists.news.purgeOld());   // nouveautés : journal de plus de 30 jours, 500 événements par liste
+    step(() => ctx.limiter.prune());
+    step(() => ctx.uploads.prune());
+    step(() => ctx.duplicates.prune());
+    step(() => ctx.referenceCreations.prune());
+    step(() => ctx.labelCreations.prune());
+    step(() => ctx.pending.prune());
+    step(() => ctx.shares.purgeOld());       // liens arrêtés ou expirés depuis plus de 30 jours
+    step(() => ctx.noteShares.purgeOld());   // (même chose pour les liens des notes)
+    step(() => ctx.publicAccess.prune());
+    step(() => ctx.products.prune());        // produits périmés du cache du mode scan
+    step(() => { for (const limiter of ctx.publicLimiters) limiter.prune(); });
+    step(() => ctx.oauth.purge());           // autorisations des assistants IA : demandes, codes, jetons expirés
+    step(() => mcp?.prune());                // compteurs d'appels de /mcp
+    step(() => { for (const counter of ctx.pushCounters) counter.prune(); }); // notifications : compteurs de demandes
+    step(() => ctx.notify?.prune());         // notifications : plafonds par heure
+    step(() => ctx.inbox.purgeOld());        // page Notifications : lignes de plus de 30 jours
   };
   cleanup();
   const cleanupTimer = setInterval(cleanup, 60 * 60 * 1000);

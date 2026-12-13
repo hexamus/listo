@@ -133,7 +133,7 @@ export function renderInbox(onLeave) {
     const button = h('button', {
       class: `inbox-row swipe__slide${unread ? ' is-unread' : ''}`,
       type: 'button',
-      'aria-label': t(unread ? 'inbox.ligne.nonLue' : 'inbox.ligne', { text: row.text, sub: row.sub, time }),
+      speak: t(unread ? 'inbox.ligne.nonLue' : 'inbox.ligne', { text: row.text, sub: row.sub, time }),
       onClick: () => openRow(row),
     },
     h('span', { class: 'row__icon' }, icon(INBOX_ICONS[row.kind] ?? 'bell')),

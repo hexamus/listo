@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import fr from '../public/js/i18n/fr.js';
 import en from '../public/js/i18n/en.js';
+import { frenchHelpSource } from './help-source.js';
 
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 // Code sans les commentaires de fin de ligne
@@ -92,7 +93,7 @@ test('kit 16.28 : note seule dans la colonne, texte sur 70 caractères au plus ;
 });
 
 test('aide (français et anglais) : la note s\'ouvre seule, « Retour aux notes », Échap', () => {
-  const frHelp = read('public/js/help-content.js');
+  const frHelp = frenchHelpSource();
   const enHelp = read('public/js/help-en/quotidien.js');
   assert.doesNotMatch(frHelp, /à droite des cartes/);
   assert.doesNotMatch(enHelp, /to the right of the cards/);

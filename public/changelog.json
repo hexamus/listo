@@ -1,6 +1,38 @@
 {
   "entries": [
     {
+      "version": 261,
+      "date": "2026-12-13",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Lecteur d'écran et commande vocale : les boutons et les liens sont lus avec le texte affiché en premier, et les menus « ⋮ » sont annoncés comme des menus.",
+          "en": "Screen readers and voice control: buttons and links are read with their visible text first, and the \u201c\u22ee\u201d menus are announced as menus."
+        },
+        {
+          "kind": "better",
+          "fr": "Petits téléphones : les onglets tiennent mieux sur un écran étroit.",
+          "en": "Small phones: tabs fit better on a narrow screen."
+        },
+        {
+          "kind": "better",
+          "fr": "Listo s'ouvre plus vite : l'Aide et l'Administration se chargent seulement quand vous les ouvrez.",
+          "en": "Listo opens faster: Help and Administration load only when you open them."
+        },
+        {
+          "kind": "fix",
+          "fr": "Après une mise à jour, le navigateur ne garde plus une ancienne version d'un fichier de Listo.",
+          "en": "After an update, the browser no longer keeps an old version of a Listo file."
+        },
+        {
+          "kind": "better",
+          "admin": true,
+          "fr": "Serveur plus solide : une erreur dans une tâche de fond est notée dans les journaux et Listo continue. Le guide rappelle de sauvegarder tout le dossier secrets/ et d'en garder une copie hors de la machine.",
+          "en": "Sturdier server: an error in a background task is written to the logs and Listo keeps running. The guide reminds you to back up the whole secrets/ folder and keep a copy off the machine."
+        }
+      ]
+    },
+    {
       "version": 260,
       "date": "2026-12-12",
       "items": [

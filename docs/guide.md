@@ -548,7 +548,7 @@ Avec les notifications activées (`LISTO_PUSH=on`), gardez de la même façon `s
 docker exec -u node listo node server/backup-now.js
 ```
 
-La copie de la nuit ne contient ni les photos (`data/photos/` pour les articles, `data/card-photos/` pour les cartes des projets), ni le journal (`data/journal.log`), ni la clé `secrets/secret.key` (volontairement : une copie de la base seule ne permet pas de lire les secrets de double authentification). Sauvegardez donc le dossier `/opt/listo/data` entier avec la sauvegarde habituelle du serveur, et gardez la clé à part ([3.7 Garder la clé secrète](#cle)). Restaurer une sauvegarde : [guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#restauration).
+La copie de la nuit ne contient ni les photos (`data/photos/` pour les articles, `data/card-photos/` pour les cartes des projets), ni le journal (`data/journal.log`), ni le dossier `secrets/` : la clé `secrets/secret.key` (volontairement : une copie de la base seule ne permet pas de lire les secrets de double authentification) et, selon vos réglages, `secrets/vapid.json` (notifications) et `secrets/oidc-client-secret` (connexion par un fournisseur d'identité). Sauvegardez donc le dossier `/opt/listo/data` entier avec la sauvegarde habituelle du serveur, et gardez tout le dossier `secrets/` à part ([3.7 Garder la clé secrète](#cle)). Les copies de la nuit sont sur le même disque que la base : une panne du disque les emporte aussi ; gardez-en régulièrement une copie hors de cette machine (autre disque, autre ordinateur, stockage en ligne). Restaurer une sauvegarde : [guide d'exploitation, dans le dépôt](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#restauration).
 
 <a id="verifications"></a>
 

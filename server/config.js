@@ -8,12 +8,15 @@ import path from 'node:path';
 import { isLocale, validCurrency, translate, DEFAULT_LOCALE } from '../public/js/i18n.js';
 
 export function loadConfig(env = process.env) {
+  const port = env.PORT !== undefined ? Number(env.PORT) : 3000;
   return {
     // Port d'écoute du serveur, à l'intérieur du conteneur
-    port: env.PORT !== undefined ? Number(env.PORT) : 3000,
+    port,
 
-    // Adresse publique de l'application (servira à vérifier l'en-tête Origin)
-    publicUrl: env.LISTO_PUBLIC_URL || 'http://localhost:3000',
+    // Adresse publique de l'application (servira à vérifier l'en-tête Origin).
+    // Sans LISTO_PUBLIC_URL : http://localhost avec le port réglé (audit
+    // OPS-05 : avec PORT=3911, le message de démarrage donnait :3000)
+    publicUrl: env.LISTO_PUBLIC_URL || `http://localhost:${port}`,
 
     // Fichier de la base SQLite (dans le dossier data/)
     dbPath: path.resolve(env.LISTO_DB_PATH || 'data/listo.db'),

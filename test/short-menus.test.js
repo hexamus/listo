@@ -89,7 +89,7 @@ test('écrans, feuilles, confirmations et messages gardent leur nom complet', ()
 test('chaque menu porte le nom de sa liste ou de sa note (lecteurs d\'écran)', () => {
   // Liste ouverte : le même nom que le menu de sa carte
   const list = read('public/js/screens/list.js');
-  assert.match(list, /if \(items\.length\) openMenu\(items, \{ label: t\('listes\.carte\.actions', \{ name: view\.list\.name \}\) \}\);/);
+  assert.match(list, /if \(items\.length\) openMenu\(items, \{ label: t\('listes\.carte\.actions', \{ name: view\.list\.name \}\), anchor: menuButton\.isConnected \? menuButton : null \}\);/);
   assert.match(read('public/js/screens/lists.js'), /openMenu\(actions, \{ label: t\('listes\.carte\.actions', \{ name: list\.name \}\),/);
   assert.equal(fr['listes.carte.actions'], 'Actions de la liste {name}');
   assert.equal(en['listes.carte.actions'], 'Actions for the list {name}');

@@ -22,7 +22,7 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 // Fichiers du guide lui-même (français et anglais) : jamais pris pour l'interface
-const guideFile = (rel) => /(^|\/)help-content(-en)?\.js$|(^|\/)help-en\//.test(rel);
+const guideFile = (rel) => /(^|\/)help-content(-en)?\.js$|(^|\/)help-(en|fr)\//.test(rel);
 
 // Le code de l'interface et du serveur, apostrophes échappées (\') remises
 function sources() {

@@ -253,7 +253,7 @@ test('page publique : fiche sans champ ni bouton qui écrit, aucune requête à 
   // Focus rendu à la ligne touchée (jamais à un champ de saisie)
   assert.match(sheet, /if \(opener\?\.isConnected && !opener\.matches\?\.\('input, textarea'\)\) opener\.focus\(\);/);
   // La ligne est un bouton (44 px : .item__body du kit), lu « Voir … »
-  assert.match(page, /h\('button', \{ class: 'item__body', type: 'button', 'aria-label': `\$\{t\('lienpublic\.voir', \{ name: item\.name \}\)\}\$\{spokenMeta\(item\)\}\$\{extraSpoken\}`, onClick: \(\) => showItem\(item, place, thumb\) \}/);
+  assert.match(page, /h\('button', \{ class: 'item__body', type: 'button', speak: `\$\{t\('lienpublic\.voir', \{ name: item\.name \}\)\}\$\{spokenMeta\(item\)\}\$\{extraSpoken\}`, onClick: \(\) => showItem\(item, place, thumb\) \}/);
   assert.equal(fr['lienpublic.voir'], 'Voir {name}');
   // Photo de la fiche : copie de la vignette déjà chargée (canvas), sans
   // nouvelle requête ; sinon, l'adresse du lien, comme avant

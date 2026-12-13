@@ -226,7 +226,6 @@ function projectCard(project) {
   const label = t('projets.carte.actions', { name: project.name });
   const menuButton = iconButton('more', label, () => openMenu(projectMenuItems(project), { label, anchor: menuButton }));
   asMenuButton(menuButton);
-  menuButton.setAttribute('aria-expanded', 'false');
   // Initiales des membres seules en bas (ni « Lecture seule », ni « cartes
   // pour vous ») : elles remontent au bout de la dernière ligne des colonnes
   // quand il y a la place (demande du propriétaire du 8 décembre 2026) ; la

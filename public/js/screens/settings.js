@@ -98,7 +98,7 @@ export function renderSettings() {
       h('button', {
         class: 'card account account--link',
         type: 'button',
-        'aria-label': t('reglages.compte.lien', { name: user.displayName }),
+        speak: t('reglages.compte.lien', { name: user.displayName }),
         onClick: () => navigate('account'),
       },
       avatar(user.displayName, { large: true }),
@@ -227,7 +227,7 @@ function renderSettingsPc() {
       h('p', { class: 'pc-head__sub' }, isAdmin ? t('reglages.pc.compteAdmin') : t('reglages.compte')))),
     h('div', { class: 'scroll' }, h('div', { class: 'pc-settings' },
       section(t('reglages.pc.compte'), h('div', { class: 'group' }, h('button', {
-        class: 'row', type: 'button', 'aria-label': t('reglages.compte.lien', { name: user.displayName }), onClick: () => navigate('account'),
+        class: 'row', type: 'button', speak: t('reglages.compte.lien', { name: user.displayName }), onClick: () => navigate('account'),
       },
       avatar(user.displayName),
       h('span', { class: 'row__body' }, h('span', { class: 'row__title' }, user.displayName), h('span', { class: 'row__sub' }, t('reglages.pc.compte.detail'))),

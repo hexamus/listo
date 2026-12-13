@@ -39,7 +39,7 @@ docker compose up -d                     # downloads and starts Listo
 # then open Listo's address right away and create the Admin account (no code)
 ```
 
-The full step-by-step (settings, what the proxy must do with an example for Nginx Proxy Manager, secret key, checks) is in the guide, [Installation chapter](docs/guide.en.md#installation). Backups: [guide](docs/guide.en.md#sauvegardes). Restore, updates and server troubleshooting: the operations guide, [docs/exploitation.md](docs/exploitation.md) (in French). The container logs are capped by `docker-compose.yml` at 3 files of 10 MB.
+The full step-by-step (settings, what the proxy must do with an example for Nginx Proxy Manager, secret key, checks) is in the guide, [Installation chapter](docs/guide.en.md#installation). Backups: [guide](docs/guide.en.md#sauvegardes) (keep the whole `secrets/` folder with the database, and a copy off the machine). Restore, updates and server troubleshooting: the operations guide, [docs/exploitation.md](docs/exploitation.md) (in French). The container logs are capped by `docker-compose.yml` at 3 files of 10 MB.
 
 ## Limits
 

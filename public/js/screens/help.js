@@ -50,7 +50,7 @@ import { goParent, backLabelNow } from '../router.js';
 import { openSheet, onPc, releaseFocus } from '../ui.js';
 import { keepFieldFocus } from '../tap.js';
 import { highlightParts, resultsLabel } from '../search.js';
-import { helpFor, outline, numbered, parseInline, refLabel, searchGuide } from '../help-content.js';
+import { helpFor, loadHelp, outline, numbered, parseInline, refLabel, searchGuide } from '../help-content.js';
 import { t, getLocale } from '../i18n.js';
 
 // Identifiant d'élément (unique dans la page) de l'ancre d'une section
@@ -64,6 +64,10 @@ function marked(text, query) {
   if (!query) return text;
   return highlightParts(text, query).map((part) => (part.hit ? h('mark', { class: 'hit' }, part.text) : part.text));
 }
+
+// Le guide de la langue de la personne, chargé avant le premier affichage
+// (l'anglais seulement s'il est lu : audit PERF-03 ; app.js l'attend)
+export const helpReady = () => loadHelp(getLocale());
 
 // sectionId : section à montrer tout de suite (adresse #/aide/<section>)
 export function renderHelp(sectionId = null) {

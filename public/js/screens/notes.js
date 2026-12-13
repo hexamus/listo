@@ -257,7 +257,6 @@ export function noteCard(note) {
   const label = t('notes.carte.actions', { name: title });
   const menuButton = iconButton('more', label, () => openMenu(noteMenuItems(note), { label, anchor: menuButton }), 'note-card__menu');
   asMenuButton(menuButton);
-  menuButton.setAttribute('aria-expanded', 'false');
   // Ordinateur : clic droit sur la carte, même menu
   card.addEventListener('contextmenu', (event) => {
     if (!onPc()) return;
