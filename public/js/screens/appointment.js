@@ -14,7 +14,7 @@
 //   aucun curseur mis tout seul : le clavier s'ouvre quand on touche un
 //   champ ;
 // - la fiche d'un rendez-vous : quand, répétition, lieu, rappel, note,
-//   personnes ; « Modifier » (propriétaire et « Peut modifier »),
+//   personnes ; « Ajouter à mon calendrier » (calendar-export.js) ; « Modifier » (propriétaire et « Peut modifier »),
 //   « Supprimer » (propriétaire), une phrase en « Lecture seule »,
 //   « Quitter le rendez-vous » (tous sauf le propriétaire), menu ⋮
 //   (Partager ou Personnes, sourdines des nouveautés et des notifications) ;
@@ -38,6 +38,7 @@ import {
 } from '../appointments.js';
 import { withoutTimeRules, remindersSummary, reminderLabel, readReminders } from '../reminders.js';
 import { remindersField, customReminderPanel } from './reminders-field.js';
+import { addToCalendarButton } from './calendar-export.js';
 import { myAppointmentRights, appointmentUnread } from '../appointment-store.js';
 import { inboxRowsFor } from '../store.js';
 import { markInboxRead } from '../actions.js';
@@ -316,6 +317,8 @@ export function openAppointment(appointmentId, original = null, { returnTo = nul
         reminderRow(appointment, occurrence),
         occurrence.note ? detailRow('note', t('agenda.rdv.champ.note'), occurrence.note) : null,
         peopleRow(appointment)),
+      // « Ajouter à mon calendrier » : pour tout le monde (fichier .ics)
+      addToCalendarButton(appointmentId),
       rights.edit
         ? h('div', { class: 'dialog__actions' },
           h('button', { class: 'btn btn--secondary', type: 'button', onClick: () => edit() }, icon('pencil', 'icon--sm'), t('agenda.rdv.modifier')),

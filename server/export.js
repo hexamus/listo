@@ -24,7 +24,7 @@ import fs from 'node:fs';
 import { createZipWriter } from './zip.js';
 import { translate, formatDate, formatTime, formatList, formatMoney } from '../public/js/i18n.js';
 import { repeatSentence, appointmentRepeatText } from '../public/js/repeat.js';
-import { remindersSummary } from '../public/js/reminders.js';
+import { remindersSummary, reminderOffset, withoutTimeRules } from '../public/js/reminders.js';
 import { lastDate, occurrenceCount, stepOf } from '../public/js/appointments.js';
 
 export const EXPORT_FORMAT = 'listo-export';
@@ -696,7 +696,24 @@ function repeatRule(a) {
   return `RRULE:${parts.join(';')}`;
 }
 
-export function appointmentsIcs(appointments, now = new Date()) {
+// Rappels de Listo -> alarmes de l'agenda du téléphone (VALARM), à tant
+// de minutes du début de la fois (négatif : avant). Une fois « Toute la
+// journée » commence à minuit : « la veille à 18:00 » = 6 heures avant.
+// Les règles « avant l'heure » n'ont pas de sens sans heure : ignorées.
+function alarms(lines, rules, fields) {
+  const timed = !fields.allDay && !!fields.start;
+  for (const rule of timed ? rules : withoutTimeRules(rules)) {
+    const offset = reminderOffset(rule, timed ? fields.start : null);
+    if (!Number.isInteger(offset)) continue;
+    lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(fields.title)}`,
+      `TRIGGER:${offset < 0 ? '-' : ''}PT${Math.abs(offset)}M`, 'END:VALARM');
+  }
+}
+
+// Agenda au format .ics. Options : withAlarms (les rappels deviennent des
+// alarmes : « Ajouter à mon calendrier » et « Exporter l'agenda ») ; sans,
+// la copie de « Exporter mes données ».
+export function appointmentsIcs(appointments, now = new Date(), { withAlarms = false } = {}) {
   const stamp = `${now.toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`;
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Listo//Export//FR', 'CALSCALE:GREGORIAN'];
   for (const a of appointments) {
@@ -708,6 +725,8 @@ export function appointmentsIcs(appointments, now = new Date()) {
       lines.push(`SUMMARY:${icsText(fields.title)}`);
       if (fields.place) lines.push(`LOCATION:${icsText(fields.place)}`);
       if (fields.note) lines.push(`DESCRIPTION:${icsText(fields.note)}`);
+      // Rappels de la série, aussi pour une fois changée (comme Listo)
+      if (withAlarms) alarms(lines, a.reminders ?? [], fields);
       lines.push('END:VEVENT');
     };
     const extra = [];

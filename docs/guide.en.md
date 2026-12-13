@@ -1027,6 +1027,17 @@ Tap an appointment: its sheet says when, the repeat, the place, the reminder, th
 - A guest account only sees its own appointments, when the Admin ticked “Agenda” for it ([4.3 Account roles: Admin, User, Guest](#roles-comptes)); nobody shares any with it. Those of a user who became a guest are then seen by them only, even if they had shared them before (nothing is erased).
 - An AI assistant can read your appointments and, if you allow it, create, edit or delete them, with your rights ([9.9 The Agenda](#claude-agenda)).
 
+**In your phone's calendar**
+
+Your appointments can go into the calendar of your phone or computer (Apple, Google, Outlook…), through an `.ics` file that Listo prepares. Two ways:
+
+- “Add to my calendar”, at the bottom of an appointment's sheet: that appointment only, with all its dates if it repeats. On an iPhone, the phone offers right away to add it to the calendar; on Android, open the downloaded file with your calendar.
+- “Export agenda”, at the very bottom of the “List” view of the “Agenda” (on a computer, the button to the right of “List” and “Calendar”): all your upcoming appointments, yours and those shared with you. The sheet says how many; “Download the file” prepares it. The row only appears if you have at least one upcoming appointment.
+- Your reminders become calendar alarms. Listo still alerts you on its side: you may therefore be alerted twice. To avoid it, remove the reminders in Listo or in the calendar.
+- It is a copy: a change made later in Listo does not reach the calendar. Export again: depending on the app, the calendar updates appointments already added, or adds them a second time (then delete the old copy).
+- The file contains neither the appointment's people nor your tasks or cards: only the title, time, place, note, repeat and reminders.
+- You need to be online. Unavailable when the “Agenda” is disabled ([5.12 Getting around: Home, Agenda](#echeances)).
+
 <a id="notes"></a>
 
 ### 5.14 Notes

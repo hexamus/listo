@@ -73,6 +73,7 @@ import { isSearching, highlightParts, resultsLabel } from '../search.js';
 import { computeDeadlines, deadlineEntries, appointmentEntries, compareEntries, entryDate, assigneesFor, scopeOffered, mineBar, loadDeadlineScope, saveDeadlineScope, deadlineProjects } from '../deadlines.js';
 import { appointmentsOn } from '../features.js';
 import { appointmentRow, openAppointment, openAppointmentForm } from './appointment.js';
+import { agendaExportRow, agendaExportButton, agendaFileCount } from './calendar-export.js';
 import {
   monthGrid, monthOf, shiftMonth, dayForMonth, dayAfterKey, markOfEntry, marksByDay, dayDots, dayLabel, dayTitle,
   monthTitle, monthShortTitle, weekdayInitials, legendItems, loadAgendaView, saveAgendaView, EMPTY_DAY,
@@ -113,6 +114,14 @@ export function renderDeadlines(onLeave) {
     : h('button', { class: 'icon-btn icon-btn--accent rdv-plus', type: 'button', 'aria-label': t('agenda.rdv.nouveau'), 'aria-haspopup': 'dialog', onClick: newAppointment }, icon('plus'));
   const paintPlus = () => {
     plusButton.hidden = !withAppointments();
+  };
+  // « Exporter l'agenda » (fichier .ics, calendar-export.js) : seulement
+  // avec des rendez-vous à venir. Ordinateur : un bouton à droite des choix
+  // de vue ; téléphone : une ligne en bas de la vue « Liste » (draw)
+  const exportButton = pc ? agendaExportButton() : null;
+  const exportShown = () => withAppointments() && agendaFileCount() > 0;
+  const paintExport = () => {
+    if (exportButton) exportButton.hidden = !exportShown();
   };
   // Ouvrir un rendez-vous : sa fiche, à la fois touchée
   const openRdv = (entry, event) => openAppointment(entry.appointment.id, entry.occurrence.original, { returnTo: event?.currentTarget ?? null });
@@ -392,6 +401,7 @@ export function renderDeadlines(onLeave) {
 
   const draw = () => {
     paintPlus();
+    paintExport();
     if (!app.data.loaded) {
       searchMeta.textContent = '';
       search.show(h('p', { class: 'empty muted', role: 'status' }, t('echeances.chargement')));
@@ -418,11 +428,13 @@ export function renderDeadlines(onLeave) {
           : t(cards ? 'echeances.vide.texte.cartes' : 'echeances.vide.texte'))));
       return;
     }
-    search.show(groups.map((group) => h('section', { 'data-group': group.key },
+    search.show([...groups.map((group) => h('section', { 'data-group': group.key },
       h('h2', { class: 'aisle' },
         h('span', { class: 'aisle__name' }, group.title),
         h('span', { class: 'aisle__count', 'aria-label': t(countKey(cards, group.entries), { count: group.entries.length }) }, String(group.entries.length))),
-      h('ul', {}, group.entries.map((entry) => entryRow(entry, today, { withDate: !['today', 'tomorrow'].includes(group.key) }))))));
+      h('ul', {}, group.entries.map((entry) => entryRow(entry, today, { withDate: !['today', 'tomorrow'].includes(group.key) }))))),
+    // Téléphone : « Exporter l'agenda » tout en bas (pas pendant une recherche)
+    !pc && !isSearching(query) && exportShown() ? agendaExportRow() : null].filter(Boolean));
     showSection();
   };
   // --- Vue « Calendrier » ---
@@ -577,7 +589,7 @@ export function renderDeadlines(onLeave) {
         syncPill(() => refreshData({ full: true })), topBell(onLeave),
         plusButton,
         search.field),
-      h('div', { class: 'pc-tools' }, viewSwitch, scope, searchMeta),
+      h('div', { class: 'pc-tools' }, viewSwitch, scope, searchMeta, exportButton),
       offlineBanner(),
       content);
   }
