@@ -54,6 +54,7 @@ import { hashPassword, verifyPassword, PASSWORD_MAX } from './passwords.js';
 import { accountRole } from '../public/js/access.js';
 import { cleanName } from './validate.js';
 import { ADMIN_ACTIONS_KEY } from './admin-confirm.js';
+import { EXPORT_CONFIRM_KEY } from './routes/export.js';
 
 const FLOW_MS = 10 * 60 * 1000;          // 10 minutes pour se connecter chez le fournisseur d'identité
 const MAX_FLOWS = 200;                   // connexions en cours au plus (mémoire bornée)
@@ -385,7 +386,9 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
   //   la connexion par fournisseur (Administration › Connexion), puis cet
   //   écran reprend ;
   // - gestion=<écran> : même reconfirmation, avant un geste sensible sur les
-  //   comptes (SEC-02), puis Administration › Comptes ou la page du compte.
+  //   comptes (SEC-02), puis Administration › Comptes ou la page du compte ;
+  // - export : même reconfirmation, avant « Exporter mes données », puis
+  //   cette page.
   router.get('/oidc/connexion', loadSession(ctx), async (req, res) => {
     const returnMatch = typeof req.query.retour === 'string' ? /^autoriser\/([A-Za-z0-9_-]+)$/.exec(req.query.retour) : null;
     const returnTo = returnMatch && REQUEST_ID.test(returnMatch[1]) ? `autoriser/${returnMatch[1]}` : null;
@@ -413,6 +416,11 @@ export function createOidc(ctx, { request = fetchOidc, clientSecret = '' } = {})
       const back = typeof req.query.gestion === 'string' && /^administration\/comptes(\/\d{1,15})?$/.test(req.query.gestion) ? req.query.gestion : 'administration/comptes';
       if (!req.user || accountRole(req.user) !== 'admin' || req.sessionMethod !== 'oidc' || !req.user.oidc_sub) return finish(res, 'erreur');
       confirm = { key: ADMIN_ACTIONS_KEY, userId: req.user.id, returnTo: back, step: 'admin action' };
+    } else if (req.query.export !== undefined) {
+      // « Exporter mes données » (Mon compte › Mes données) : tout compte,
+      // depuis une session ouverte avec le fournisseur ; retour sur la page
+      if (!req.user || req.sessionMethod !== 'oidc' || !req.user.oidc_sub) return finish(res, 'erreur');
+      confirm = { key: EXPORT_CONFIRM_KEY, userId: req.user.id, returnTo: 'reglages/compte/export', step: 'data export' };
     }
     if (ctx.limiter.isBlocked(failKeys(req))) {
       audit('oidc_login_blocked', { ip: req.ip });

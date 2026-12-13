@@ -21,6 +21,7 @@ import { publicAuthRoutes, logoutRoute } from './routes/auth.js';
 import { meRoutes } from './routes/me.js';
 import { adminRoutes } from './routes/admin.js';
 import { listRoutes } from './routes/lists.js';
+import { exportRoutes } from './routes/export.js';
 import { photoRoutes } from './routes/photos.js';
 import { reservationRoutes } from './routes/reservations.js';
 import { createPhotoStore, createUploadCounter } from './photos.js';
@@ -261,6 +262,10 @@ export function createApp({
   // téléphone le compare à celui de son code pour savoir s'il doit recharger
   // la page (voir public/js/freshness.js). Jamais le commit lui-même.
   const build = config.commit ? buildId(ctx.keys.build, config.commit) : null;
+  // Aussi donné avant la connexion (GET /api/setup), pour que l'écran de
+  // connexion se mette à jour : il n'apprend rien de plus, /sw.js et
+  // /js/version.js le portent déjà pour tout le monde
+  ctx.build = build;
 
   const app = express();
   app.locals.ctx = ctx;
@@ -378,6 +383,7 @@ export function createApp({
   api.use(labelRoutes(ctx));   // nouvelle étiquette de note (après listRoutes : utilise ctx.labels)
   api.use(projectRoutes(ctx)); // partage, départ, effacements définitifs des projets (après listRoutes : utilise ctx.projects)
   api.use(appointmentRoutes(ctx)); // partage d'un rendez-vous de l'Agenda (après listRoutes : utilise ctx.appointments)
+  api.use(exportRoutes(ctx));  // « Exporter mes données » (après listRoutes : utilise ctx.lists)
   // Page Notifications (GET /api/inbox…) et réglages des notifications
   // (catégories, sourdines par liste et par note) : toujours, car ils
   // valent pour la page comme pour le téléphone

@@ -286,9 +286,9 @@ test('À propos : liens vers GitHub ouverts à part (noopener noreferrer), libel
 
 // Page « À propos » : un espace entre le cadre « Quoi de neuf » et le bloc
 // de la version (10 décembre 2026 : les deux cartes se touchaient)
-test('page À propos : deux cartes séparées par un espace, même règle dans le kit et l\'application', () => {
+test('page À propos : cartes séparées par un espace (Quoi de neuf, version, Vider le cache), même règle dans le kit et l\'application', () => {
   const settings = fs.readFileSync(new URL('../public/js/screens/settings.js', import.meta.url), 'utf8');
-  assert.match(settings, /h\('div', \{ class: 'body about-page' \}, h\('div', \{ class: 'group' \}, changelogRow\(\)\), aboutGroup\(isAdmin\)\)/);
+  assert.match(settings, /h\('div', \{ class: 'body about-page' \}, h\('div', \{ class: 'group' \}, changelogRow\(\)\), aboutGroup\(isAdmin\),\s*h\('div', \{ class: 'group' \}, clearCacheRow\(\)\)\)/);
   for (const file of ['design/listo.css', 'public/css/listo.css']) {
     const css = fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     assert.match(css, /\n\.about-page \.group \+ \.group \{ margin-top: var\(--space-2\); \}\n/, file);

@@ -181,6 +181,13 @@ export default {
   'reglages.aPropos.developpeur': 'Developer: {owner} on GitHub',
   'reglages.aPropos.projet.lien': 'GitHub project of Listo',
   'reglages.aPropos.projet': 'GitHub project',
+  'reglages.aPropos.cache.titre': 'Clear cache',
+  'reglages.aPropos.cache.detail': 'If Listo seems stuck on an old version',
+  'reglages.aPropos.cache.confirmer.titre': 'Clear the cache?',
+  'reglages.aPropos.cache.confirmer.texte': 'Listo reloads and fetches all its files again from the server. Your lists, your notes and your changes not sent yet are kept.',
+  'reglages.aPropos.cache.confirmer.bouton': 'Clear and reload',
+  'reglages.aPropos.cache.horsLigne': 'Not available offline: Listo could no longer open.',
+  'reglages.aPropos.cache.echec': 'The cache could not be cleared.',
 
   // Mot de passe
   'reglages.motDePasse.confirmation.exemple': 'Repeat the new password',

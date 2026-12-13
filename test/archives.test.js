@@ -258,5 +258,6 @@ test('écrans : menu (Archiver, Désarchiver), bandeau, Réglages › Archives, 
   assert.equal(fr['menu.archiver.question'], 'Archiver la liste « {name} » ?');
   assert.equal(fr['liste.archivee'], 'Archivée · lecture seule');
   assert.match(read('public/sw.js'), /'\/js\/screens\/archives\.js',/);
-  assert.equal(read('design/listo.css').match(/\/\* 16\.80[\s\S]*?(?=\/\* -{5,})/)[0], read('public/css/listo.css').match(/\/\* 16\.80[\s\S]*?(?=\n\/\* |$)/)[0].trimEnd() + '\n');
+  const block = (file) => read(file).match(/\/\* 16\.80[\s\S]*?(?=\n\/\* |$)/)[0].trimEnd();
+  assert.equal(block('design/listo.css'), block('public/css/listo.css'));
 });

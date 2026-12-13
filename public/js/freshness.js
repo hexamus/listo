@@ -7,8 +7,9 @@
 //
 // Comment :
 // 1. Le code chargé connaît son identifiant de version (js/version.js, gardé
-//    avec les autres fichiers). Le serveur donne le sien (GET /api/about,
-//    comptes connectés). Ce sont des identifiants opaques : ni l'un ni
+//    avec les autres fichiers). Le serveur donne le sien (GET /api/about
+//    une fois connecté, GET /api/setup avant : l'écran de connexion se met
+//    à jour lui aussi). Ce sont des identifiants opaques : ni l'un ni
 //    l'autre ne révèle le commit installé. S'ils diffèrent, le code est
 //    périmé. En développement (pas d'identifiant), rien ne se passe.
 // 2. Vérification au démarrage, au retour au premier plan, à la reconnexion

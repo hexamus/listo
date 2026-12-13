@@ -3058,6 +3058,14 @@ span.nf-task__box::after { display: none; }
 .archive-row__open::after { content: ""; position: absolute; inset: 0; }
 .archive-row .trash-row__actions { position: relative; z-index: 1; min-height: var(--tap-min); color: var(--color-text-2); }
 .readonly-banner .cart__action { margin-left: var(--space-1); }
+
+/* 16.81 « Exporter mes données » (13 décembre 2026, maquettes design/export/) :
+   bouton « Exporter » et ses messages sous les photos (.export__action),
+   petite ligne d'aide sous le bouton (.export__hint). Variables du kit
+   seulement. */
+.export__action { display: flex; flex-direction: column; gap: 12px; margin: var(--space-3) var(--space-2) 0; }
+.export__action > .note, .export__action > p { margin: 0; }
+.export__hint { margin-top: -4px; }
 /* ---------- 17. Présentation des maquettes (inutile en production) ---------- */
 .stage-light, .stage__row[data-theme="light"] { --stage: #E6ECF5; }
 .stage__row[data-theme="dark"] { --stage: #060A12; }

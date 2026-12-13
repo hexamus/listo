@@ -46,7 +46,7 @@ async function withUser(t) {
 test('/api/setup : le premier Admin se crée sans code (décision du 10 décembre 2026), connecté d\'office', async (t) => {
   const app = await startTestApp(t);
   const client = app.client();
-  assert.deepEqual((await client.get('/api/setup')).body, { needed: true, oidc: null, localLogin: true, lang: 'fr', currency: 'EUR' });
+  assert.deepEqual((await client.get('/api/setup')).body, { needed: true, oidc: null, localLogin: true, lang: 'fr', currency: 'EUR', build: null });
   const ok = await client.post('/api/setup', { username: 'gabriel', password: 'MotDePasseAdmin!' });
   assert.equal(ok.status, 201);
   assert.equal(ok.body.user.role, 'admin');
@@ -59,7 +59,7 @@ test('/api/setup est refusé dès qu\'un compte existe (un seul premier Admin)',
   const app = await startTestApp(t);
   await setupAdmin(app);
   const client = app.client();
-  assert.deepEqual((await client.get('/api/setup')).body, { needed: false, oidc: null, localLogin: true, lang: 'fr', currency: 'EUR' });
+  assert.deepEqual((await client.get('/api/setup')).body, { needed: false, oidc: null, localLogin: true, lang: 'fr', currency: 'EUR', build: null });
   const res = await client.post('/api/setup', { username: 'pirate', password: 'MotDePassePirate' });
   assert.equal(res.status, 403);
   assert.equal(res.body.code, 'comptes.dejaConfigure');

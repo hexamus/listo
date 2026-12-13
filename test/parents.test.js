@@ -41,6 +41,7 @@ const TABLE = [
   [route('twoFactor'), route('account')],
   [route('claudeConnections'), route('account')],
   [route('claudeConnection', { id: '3' }), route('claudeConnections')],
+  [route('exportData'), route('account')],
   [route('archives'), route('settings')],
   [route('trash'), route('settings')],
   [route('trashTab', { tab: 'notes' }), route('settings')],

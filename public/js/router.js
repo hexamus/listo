@@ -53,6 +53,8 @@ export const ROUTES = [
   { name: 'project', path: '/projets/:id' },
   { name: 'settings', path: '/reglages' },
   { name: 'account', path: '/reglages/compte' },
+  // « Exporter mes données » (Mon compte › Mes données, 13 décembre 2026)
+  { name: 'exportData', path: '/reglages/compte/export' },
   { name: 'about', path: '/reglages/a-propos' },
   // « Quoi de neuf » (10 décembre 2026) : le journal des mises à jour
   { name: 'changelog', path: '/reglages/a-propos/quoi-de-neuf' },

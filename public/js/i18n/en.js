@@ -23,6 +23,7 @@ import demarrage from './en/demarrage.js';
 import dictee from './en/dictee.js';
 import donnees from './en/donnees.js';
 import echeances from './en/echeances.js';
+import exportData from './en/export.js';
 import fenetres from './en/fenetres.js';
 import format from './en/format.js';
 import formulaire from './en/formulaire.js';
@@ -56,6 +57,6 @@ import reseau from './en/reseau.js';
 import scan from './en/scan.js';
 import version from './en/version.js';
 
-export const PARTS = { accueil, agenda, administration, aide, ajout, alertes, annulation, archives, application, autorisation, claude, compte, comptes, connexion, corbeille, demarrage, dictee, donnees, echeances, fenetres, format, formulaire, icones, inbox, lienpublic, liens, liste, listes, menu, mots, navigation, notes, notifications, offrir, ops, partage, photo, photos, projets, push, raccourcis, rappels, recherche, reference, references, reglages, regles, repetition, reseau, scan, version };
+export const PARTS = { accueil, agenda, administration, aide, ajout, alertes, annulation, archives, application, autorisation, claude, compte, comptes, connexion, corbeille, demarrage, dictee, donnees, echeances, export: exportData, fenetres, format, formulaire, icones, inbox, lienpublic, liens, liste, listes, menu, mots, navigation, notes, notifications, offrir, ops, partage, photo, photos, projets, push, raccourcis, rappels, recherche, reference, references, reglages, regles, repetition, reseau, scan, version };
 
 export default Object.assign({}, ...Object.values(PARTS));

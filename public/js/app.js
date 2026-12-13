@@ -20,6 +20,7 @@ import { renderLogin, renderForcedChange } from './screens/login.js';
 import { renderClaudeConsent } from './screens/claude-consent.js';
 import { renderClaudeConnections } from './screens/claude-connections.js';
 import { renderClaudeConnection } from './screens/claude-connection.js';
+import { renderExport } from './screens/export.js';
 import { renderTrash } from './screens/trash-page.js';
 import { renderArchives } from './screens/archives.js';
 import { renderLists } from './screens/lists.js';
@@ -583,7 +584,10 @@ function sessionStore() {
 
 const freshness = createFreshness({
   localBuild: BUILD,
-  serverBuild: async () => (await get('/api/about', { auth: false })).build,
+  // Compte connecté : /api/about ; avant la connexion (écran de connexion,
+  // première configuration, mot de passe ou double authentification à
+  // régler) : /api/setup, public, qui donne le même identifiant opaque
+  serverBuild: async () => (await get(fullyLoggedIn() ? '/api/about' : '/api/setup', { auth: false })).build,
   blocker: () => reloadBlocker(document, { busy: Boolean(queue?.busy()) }),
   updateWorker,
   reload: () => location.reload(),
@@ -597,12 +601,20 @@ const freshness = createFreshness({
   log: (text) => console.info(text),
 });
 
-// Retour au premier plan, et toutes les heures au premier plan : vérification
+// Compte connecté, sans mot de passe ni double authentification à régler
+function fullyLoggedIn() {
+  return Boolean(app.user && !app.user.mustChangePassword && !app.user.mustSetupTwoFactor);
+}
+
+// Retour au premier plan, et toutes les heures au premier plan :
+// vérification, aussi sur l'écran de connexion (depuis le 13 décembre 2026,
+// comme Popote & Cellier : un écran de connexion laissé ouvert des jours se
+// met à jour lui aussi)
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && app.user) freshness.check();
+  if (document.visibilityState === 'visible') freshness.check();
 });
 setInterval(() => {
-  if (document.visibilityState === 'visible' && app.user) freshness.check();
+  if (document.visibilityState === 'visible') freshness.check();
 }, CHECK_EVERY_MS);
 
 // --- Session ---
@@ -1050,6 +1062,8 @@ function show(route) {
       break;
     case 'settings': mount(() => renderSettings()); break;
     case 'account': mount((onLeave) => renderAccount(onLeave)); break;
+    // « Exporter mes données » (Mon compte › Mes données)
+    case 'exportData': mount(() => renderExport()); break;
     case 'about': mount(() => renderAbout()); break;
     case 'changelog': mount(() => renderChangelog()); break;
     // Session ouverte avec le fournisseur d'identité : mot de passe et double authentification
@@ -1158,6 +1172,9 @@ async function start() {
     refreshData({ quiet: true, full: true });
     goLive();
     resyncPush(app.user); // notifications : abonnement rendu au serveur si besoin
+  } else {
+    // Écran de connexion (ou de première configuration) : sa version aussi
+    freshness.check();
   }
   startRouter(show);
 }

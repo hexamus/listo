@@ -65,8 +65,8 @@ test('« Mon compte » : identité, puis Sécurité, Apparence, Ce téléphone, 
   // Téléphone : les blocs les uns sous les autres, dans l'ordre d'avant.
   // Ordinateur (6 décembre 2026, variante A) : l'identité, puis deux
   // colonnes, à gauche ce qui ouvre une page, à droite les choix sur place
-  assert.ok(screen.includes(': [identity, security, appearance, languageBlock(), assistants, thisDevice, logout];'), 'téléphone');
-  assert.match(screen, /const content = onPc\(\)\s*\? \[identity, h\('div', \{ class: 'account__cols' \},\s*h\('div', \{ class: 'account__col' \}, security, assistants, thisDevice\),\s*h\('div', \{ class: 'account__col' \}, appearance, languageBlock\(\), logout\)\)\]/);
+  assert.ok(screen.includes(': [identity, security, appearance, languageBlock(), assistants, myData, thisDevice, logout];'), 'téléphone');
+  assert.match(screen, /const content = onPc\(\)\s*\? \[identity, h\('div', \{ class: 'account__cols' \},\s*h\('div', \{ class: 'account__col' \}, security, assistants, myData, thisDevice\),\s*h\('div', \{ class: 'account__col' \}, appearance, languageBlock\(\), logout\)\)\]/);
   assert.ok(screen.includes("topbar(t('compte.titre'), goParent),\n    h('div', { class: 'body' }, content));"), 'écran');
   // Deux colonnes à partir de 1 200 px seulement, et jamais sur le téléphone
   const css = fs.readFileSync(new URL('../public/css/app.css', import.meta.url), 'utf8');
@@ -146,7 +146,7 @@ test('« À propos » : une ligne des Réglages (version à droite) qui ouvre sa
   assert.match(read('app.js'), /case 'about': mount\(\(\) => renderAbout\(\)\); break;/);
   const about = body(settings, 'renderAbout');
   // (« Quoi de neuf » en tête depuis le 10 décembre 2026, test/quoi-de-neuf.test.js)
-  assert.match(about, /h\('div', \{ class: 'body about-page' \}, h\('div', \{ class: 'group' \}, changelogRow\(\)\), aboutGroup\(isAdmin\)\)/);
+  assert.match(about, /h\('div', \{ class: 'body about-page' \}, h\('div', \{ class: 'group' \}, changelogRow\(\)\), aboutGroup\(isAdmin\),\s*h\('div', \{ class: 'group' \}, clearCacheRow\(\)\)\)/);
   const inner = (name) => settings.slice(settings.indexOf(`function ${name}(`), settings.indexOf('\n}\n', settings.indexOf(`function ${name}(`)) + 2);
   const line = inner('aboutRow');
   assert.match(line, /return row\(\{ iconName: 'help', title: t\('reglages\.aPropos\.titre'\), end: h\('span', \{ class: 'row__end' \}, value, icon\('chev-r'\)\), onClick: \(\) => navigate\('about'\) \}\);/);

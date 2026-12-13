@@ -80,6 +80,13 @@ export function renderAccount(onLeave = () => {}) {
     h('div', { class: 'group' },
       row({ iconName: 'link', title: t('compte.claude.connexions'), sub: t('compte.claude.connexions.detail'), onClick: () => navigate('claudeConnections') })),
   ] : null;
+  // Mes données : « Exporter mes données » (13 décembre 2026, maquettes
+  // design/export/), ouvert à tous les comptes
+  const myData = [
+    h('h2', { class: 'section-title' }, t('export.section')),
+    h('div', { class: 'group' },
+      row({ iconName: 'download', title: t('export.titre'), sub: t('export.ligne.sous'), onClick: () => navigate('exportData') })),
+  ];
   // Données gardées sur ce téléphone : remise à zéro si elles semblent
   // abîmées (tout est rechargé depuis le serveur). Sur ordinateur, « Cet
   // appareil » (décision du propriétaire du 10 novembre 2026) ; le
@@ -101,9 +108,9 @@ export function renderAccount(onLeave = () => {}) {
   // quand on passe du téléphone à l'ordinateur (app.js).
   const content = onPc()
     ? [identity, h('div', { class: 'account__cols' },
-      h('div', { class: 'account__col' }, security, assistants, thisDevice),
+      h('div', { class: 'account__col' }, security, assistants, myData, thisDevice),
       h('div', { class: 'account__col' }, appearance, languageBlock(), logout))]
-    : [identity, security, appearance, languageBlock(), assistants, thisDevice, logout];
+    : [identity, security, appearance, languageBlock(), assistants, myData, thisDevice, logout];
 
   return h('div', { class: 'screen' },
     topbar(t('compte.titre'), goParent),

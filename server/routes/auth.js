@@ -43,6 +43,9 @@ export function publicAuthRoutes(ctx) {
   // lang : langue par défaut de l'installation (LISTO_LANG), utilisée quand
   // ni le compte ni le navigateur n'en donnent une ; currency : monnaie du
   // prix des envies (LISTO_CURRENCY)
+  // build : identifiant opaque de la version installée (déjà dans /sw.js et
+  // /js/version.js, publics), pour la mise à jour de l'écran de connexion
+  // (public/js/freshness.js) ; jamais le commit
   router.get('/setup', (req, res) => {
     res.json({
       needed: countUsers(db) === 0,
@@ -50,6 +53,7 @@ export function publicAuthRoutes(ctx) {
       localLogin: ctx.config.localLogin !== false,
       lang: ctx.config.lang ?? 'fr',
       currency: ctx.config.currency ?? 'EUR',
+      build: ctx.build ?? null,
     });
   });
 
