@@ -50,9 +50,10 @@ function memoryStream() {
 }
 
 // Téléchargement comme le ferait le navigateur (formulaire envoyé)
-async function download(app, client, ticket, { origin = ORIGIN } = {}) {
+async function download(app, client, ticket, { origin = ORIGIN, site = null } = {}) {
   const headers = { 'content-type': 'application/x-www-form-urlencoded' };
   if (origin) headers.origin = origin;
+  if (site) headers['sec-fetch-site'] = site;
   if (client.jar.size) headers.cookie = [...client.jar].map(([k, v]) => `${k}=${v}`).join('; ');
   const res = await fetch(`${app.base}/api/me/export/download`, { method: 'POST', headers, body: new URLSearchParams({ ticket }).toString(), redirect: 'manual' });
   const body = Buffer.from(await res.arrayBuffer());
@@ -352,9 +353,25 @@ test('mot de passe exigé ; ticket à usage unique, lié au compte et à la sess
   // Sans session, ou depuis un autre site : refusé
   assert.equal((await download(h.app, h.app.client(), 'x')).status, 401);
   assert.equal((await download(h.app, h.lea, 'x', { origin: 'https://ailleurs.test' })).status, 403);
+  // Formulaire de Listo avec Referrer-Policy: no-referrer : le navigateur
+  // écrit « null » à la place de l'origine, mais Sec-Fetch-Site: same-origin
+  const fifth = await h.lea.post('/api/me/export/ticket', { password: 'MotDePasse-lea' });
+  assert.equal((await download(h.app, h.lea, fifth.body.ticket, { origin: 'null', site: 'same-origin' })).status, 200);
+  // « null » venu d'un autre site, ou sans Sec-Fetch-Site : refusé
+  assert.equal((await download(h.app, h.lea, 'x', { origin: 'null', site: 'cross-site' })).status, 403);
+  assert.equal((await download(h.app, h.lea, 'x', { origin: 'null' })).status, 403);
+  assert.equal((await download(h.app, h.lea, 'x', { origin: null, site: 'same-origin' })).status, 403);
+  // L'exception ne vaut que pour ce téléchargement : ailleurs, « null » est refusé
+  const cookie = [...h.lea.jar].map(([k, v]) => `${k}=${v}`).join('; ');
+  const elsewhere = await fetch(`${h.app.base}/api/me/export/ticket`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: 'null', 'sec-fetch-site': 'same-origin', cookie },
+    body: JSON.stringify({ password: 'MotDePasse-lea' }),
+  });
+  assert.equal(elsewhere.status, 403);
   // Journal : une ligne par export réussi, sans contenu ni ticket
   const lines = h.app.logs.filter((l) => l.includes('data_exported'));
-  assert.equal(lines.length, 1);
+  assert.equal(lines.length, 2);
   assert.match(lines[0], /lea\.k42/);
   assert.ok(!lines.join('\n').includes(second.body.ticket));
   assert.ok(!h.app.logs.join('\n').includes('Recette'));
