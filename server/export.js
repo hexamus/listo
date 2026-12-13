@@ -177,6 +177,8 @@ export function exportSummary(ctx, user) {
     cards: data.cards.length,
     appointments: data.appointments.length,
     photos: photos.items.size + photos.cards.size,
+    itemPhotos: photos.items.size,
+    cardPhotos: photos.cards.size,
     photoBytes: bytes,
     // Fonctions utilisées : la page ne montre que celles-ci
     features: {

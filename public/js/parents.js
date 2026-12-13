@@ -30,6 +30,7 @@ const PARENTS = {
   password: 'account',
   twoFactor: 'account',
   claudeConnections: 'account',
+  exportData: 'account',
   claudeConnection: 'claudeConnections',
   archives: 'settings',
   trash: 'settings',

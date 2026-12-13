@@ -88,7 +88,7 @@ export function exportRoutes(ctx) {
     if (viaProvider(req)) {
       // Session du fournisseur : sa reconfirmation (une fois)
       if (!ctx.oidc.confirmed(EXPORT_CONFIRM_KEY, user.id, { consume: true })) {
-        return res.status(403).json({ error: req.t('export.fournisseur.requis', { provider: ctx.config.oidcName }), reconfirm: true, confirmWith: 'provider' });
+        return res.status(403).json({ error: req.t('export.fournisseur.requis', { provider: ctx.config.oidcName }), confirmWith: 'provider' });
       }
     } else if (!(await passwordConfirmed(req, res, 'data export'))) {
       return;

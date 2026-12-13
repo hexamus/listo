@@ -20,6 +20,7 @@ import { renderLogin, renderForcedChange } from './screens/login.js';
 import { renderClaudeConsent } from './screens/claude-consent.js';
 import { renderClaudeConnections } from './screens/claude-connections.js';
 import { renderClaudeConnection } from './screens/claude-connection.js';
+import { renderExport } from './screens/export.js';
 import { renderTrash } from './screens/trash-page.js';
 import { renderArchives } from './screens/archives.js';
 import { renderLists } from './screens/lists.js';
@@ -1050,6 +1051,8 @@ function show(route) {
       break;
     case 'settings': mount(() => renderSettings()); break;
     case 'account': mount((onLeave) => renderAccount(onLeave)); break;
+    // « Exporter mes données » (Mon compte › Mes données)
+    case 'exportData': mount(() => renderExport()); break;
     case 'about': mount(() => renderAbout()); break;
     case 'changelog': mount(() => renderChangelog()); break;
     // Session ouverte avec le fournisseur d'identité : mot de passe et double authentification
