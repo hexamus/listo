@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import { startTestApp, setupAdmin, addUser, login, createClient } from './helpers.js';
 import { publicItemDetails } from '../public/js/format.js';
 import fr from '../public/js/i18n/fr.js';
+import { BOOT_FILES } from '../server/app.js';
 
 const HOUR = 60 * 60 * 1000;
 const uuid = () => crypto.randomUUID();
@@ -252,7 +253,7 @@ test('page publique : fiche sans champ ni bouton qui écrit, aucune requête à 
   // Focus rendu à la ligne touchée (jamais à un champ de saisie)
   assert.match(sheet, /if \(opener\?\.isConnected && !opener\.matches\?\.\('input, textarea'\)\) opener\.focus\(\);/);
   // La ligne est un bouton (44 px : .item__body du kit), lu « Voir … »
-  assert.match(page, /h\('button', \{ class: 'item__body', type: 'button', 'aria-label': `\$\{t\('lienpublic\.voir', \{ name: item\.name \}\)\}\$\{spokenMeta\(item\)\}\$\{extraSpoken\}`, onClick: \(\) => showItem\(item, place, thumb\) \}/);
+  assert.match(page, /h\('button', \{ class: 'item__body', type: 'button', speak: `\$\{t\('lienpublic\.voir', \{ name: item\.name \}\)\}\$\{spokenMeta\(item\)\}\$\{extraSpoken\}`, onClick: \(\) => showItem\(item, place, thumb\) \}/);
   assert.equal(fr['lienpublic.voir'], 'Voir {name}');
   // Photo de la fiche : copie de la vignette déjà chargée (canvas), sans
   // nouvelle requête ; sinon, l'adresse du lien, comme avant
@@ -281,8 +282,8 @@ test('page publique : au-dessus de la barre de navigation d\'Android, hauteur vi
   assert.doesNotMatch(html.replace(/<script (type="module" )?src="\/js\/[\w-]+\.js"><\/script>/g, ''), /<script/);
   assert.match(read('server/app.js'), /"script-src 'self'",/);
   // Mêmes scripts que la page de l'application
-  const index = read('public/index.html');
-  for (const script of ['/js/viewport.js', '/js/app-height.js']) assert.ok(index.includes(`<script src="${script}"></script>`), script);
+  // (l'application les charge réunis dans /js/boot.js, audit PERF-04)
+  for (const script of ['viewport.js', 'app-height.js']) assert.ok(BOOT_FILES.includes(script), script);
   // Hauteur : mesurée par app-height.js, sinon 100dvh (suit la barre d'adresse), jamais 100vh
   const css = read('public/css/app.css');
   assert.match(css, /\.app \{[^}]*height: var\(--app-h, 100dvh\);/);

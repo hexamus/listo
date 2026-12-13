@@ -67,7 +67,7 @@ async function raw(app, method, url, { form, json, headers = {} } = {}) {
   }
   const res = await fetch(app.base + url, init);
   const text = await res.text();
-  let body = null;
+  let body;
   try { body = JSON.parse(text); } catch { body = null; }
   return { status: res.status, body, text, headers: res.headers };
 }

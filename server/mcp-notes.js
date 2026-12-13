@@ -203,7 +203,6 @@ const ACCESS_WORDS = { owner: 'owner', edit: 'editor', read: 'reader' };
 export function createMcpNoteTools(ctx, { ParamsError, clip, READ_ONLY_GRANT }) {
   const features = ctx.features ?? createFeatures(ctx.db);
   const pinnedOf = ctx.db.prepare('SELECT pinned FROM note_user_state WHERE note_id = ? AND user_id = ?').pluck();
-  const userName = ctx.db.prepare('SELECT display_name FROM users WHERE id = ?').pluck();
   const NOT_FOUND = inFrench('ops.noteIntrouvable');
 
   // Écritures de notes de l'heure écoulée, par connexion (en mémoire)

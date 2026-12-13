@@ -155,7 +155,7 @@ test('en-tête de groupe : vrai bouton, aria-expanded, aria-controls, replié li
   // Ouvert comme replié : compteur « X/Y » à droite, en texte ; lecteurs
   // d'écran et infobulle : « 2 articles restants sur 5 »
   assert.match(list, /const counter = h\('span', \{ class: 'aisle__count', 'aria-hidden': 'true' \}, progressText\(remaining, total\)\);/);
-  assert.match(list, /'aria-label': `\$\{name\}, \$\{progressLabel\(remaining, total, list\)\}`,/);
+  assert.match(list, /speak: `\$\{name\}, \$\{progressLabel\(remaining, total, list\)\}`,/);
   assert.equal(progressText(2, 5), '2/5');
   assert.equal(progressLabel(2, 5, { type: 'shopping' }), '2 articles restants sur 5');
   assert.equal(progressLabel(3, 3, { type: 'tasks' }), '3 éléments restants sur 3');

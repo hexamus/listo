@@ -91,8 +91,8 @@ test('règle : « Dictée vocale » désactivée au départ, groupe « Saisie »
 
 test('migration 53 : colonne dictation_enabled, 0 pour tous (désactivée au départ), 0 ou 1 seulement ; rien d\'autre ne change', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 65);
-  assert.equal(schemaVersion(db), 65);
+  assert.equal(MIGRATIONS.length, 66);
+  assert.equal(schemaVersion(db), 66);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   assert.equal(db.prepare('SELECT dictation_enabled FROM users WHERE id = ?').pluck().get(id), 0);
   for (const bad of [2, -1, null]) assert.throws(() => db.prepare('UPDATE users SET dictation_enabled = ? WHERE id = ?').run(bad, id), /CHECK|NOT NULL/);
@@ -107,7 +107,7 @@ test('migration 53 : colonne dictation_enabled, 0 pour tous (désactivée au dé
   old.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 65);
+  assert.equal(schemaVersion(migrated), 66);
   const after = migrated.prepare('SELECT * FROM users ORDER BY id').all();
   assert.deepEqual(after.map(({ dictation_enabled, agenda_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, ...rest }) => rest), before);
   assert.deepEqual(after.map((row) => row.dictation_enabled), [0, 0, 0]);
@@ -486,7 +486,6 @@ test('note rapide : « Enregistrer la note » grisé pendant l\'écoute et tant 
   // La règle (réécrite ici : le module des écrans demande un navigateur)
   const rule = ui.match(/export const saveAllowed = (\(\{ listening, text \}\) => .*);/)[1];
   assert.equal(rule, "({ listening, text }) => !listening && String(text ?? '').trim() !== ''");
-  // eslint-disable-next-line no-new-func
   const saveAllowed = new Function(`return ${rule}`)();
   assert.equal(saveAllowed({ listening: true, text: 'lait' }), false);
   assert.equal(saveAllowed({ listening: false, text: '   ' }), false);

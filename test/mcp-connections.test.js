@@ -12,6 +12,7 @@ import { PASSWORD, MARIE_PASSWORD, household, connect, claude } from './mcp-help
 import { GUIDE } from '../public/js/help-content.js';
 import { matchRoute, pathFor } from '../public/js/router.js';
 import fr from '../public/js/i18n/fr.js';
+import { frenchHelpSource } from './help-source.js';
 
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const ping = async (h, token) => (await claude(h, token).rpc('ping')).status;
@@ -165,7 +166,7 @@ test('écran et aide : entrée de Mon compte et rubrique d\'aide seulement si l\
   assert.match(connect, /« Mon compte », section « Assistants IA », « Assistants IA »/);
   assert.match(connect, /« Copier l'adresse »/);
   assert.match(connect, /claude mcp add --transport http listo https:\/\/listo\.exemple\.fr\/mcp/);
-  const addresses = [...read('public/js/help-content.js').matchAll(/https:\/\/([a-z.-]+)\/mcp/g)].map((m) => m[1]);
+  const addresses = [...frenchHelpSource().matchAll(/https:\/\/([a-z.-]+)\/mcp/g)].map((m) => m[1]);
   assert.ok(addresses.length && addresses.every((host) => host === 'listo.exemple.fr'), 'seulement l\'adresse d\'exemple');
-  assert.doesNotMatch(read('public/js/help-content.js'), /\{adresse\}|claudeUrl/);
+  assert.doesNotMatch(frenchHelpSource(), /\{adresse\}|claudeUrl/);
 });

@@ -196,7 +196,7 @@ test('Accueil : ni barre de menu ni loupe au départ ; nombres lus avec leur lib
   // Texte simple, aucun curseur, aucune mise en page en dur
   assert.doesNotMatch(home, /innerHTML|\.focus\(|\.style\b|style:/);
   // Chaque ligne est un bouton ; le nombre est dans le nom lu (pluriel par Intl.PluralRules)
-  assert.match(home, /h\('button', \{ class: 'tile__row', type: 'button', 'aria-label': spoken, onClick \},\s*lead \? icon\(lead, 'icon--sm tile__lead'\) : null,/);
+  assert.match(home, /speakAs\(h\('button', \{ class: 'tile__row', type: 'button', onClick \},\s*lead \? icon\(lead, 'icon--sm tile__lead'\) : null,/);
   assert.match(home, /h\('span', \{ class: `count\$\{tone \? ` count--\$\{tone\}` : ''\}`, 'aria-hidden': 'true' \}, String\(count\)\)/);
   assert.equal(translate('fr', 'accueil.echeances.retard.lu', { count: 1 }), 'En retard, 1 tâche');
   assert.equal(translate('fr', 'accueil.echeances.retard.lu', { count: 2 }), 'En retard, 2 tâches');

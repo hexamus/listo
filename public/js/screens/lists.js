@@ -4,7 +4,7 @@
 // une carte par liste, la plus récemment active en premier, et « Nouvelle
 // liste ».
 
-import { h, icon, iconButton, avatar, replace } from '../dom.js';
+import { h, icon, iconButton, asMenuButton, avatar, replace } from '../dom.js';
 import { LIST_TYPES, TYPE_LABELS, typeOf } from '../list-types.js';
 import { keycap } from '../shortcuts.js';
 import { navigate, pathFor } from '../router.js';
@@ -46,8 +46,7 @@ export function listCard(list, { selected = false, query = '' } = {}) {
     menuButton.setAttribute('aria-expanded', 'true');
     openMenu(actions, { label: t('listes.carte.actions', { name: list.name }), anchor: menuButton, onClose: () => menuButton.setAttribute('aria-expanded', 'false') });
   }, 'list-card__menu');
-  menuButton.setAttribute('aria-haspopup', 'menu');
-  menuButton.setAttribute('aria-expanded', 'false');
+  asMenuButton(menuButton);
   return h('div', { class: 'list-card-wrap' }, card, menuButton);
 }
 

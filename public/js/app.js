@@ -46,8 +46,6 @@ import { renderSettings, renderAbout, renderPassword, renderTwoFactor, renderFor
 import { askAdminConfirmation } from './screens/admin-reconfirm.js';
 import { renderChangelog } from './screens/changelog.js';
 import { renderAccount } from './screens/account.js';
-import { renderAdmin, renderAdminAccount } from './screens/admin.js';
-import { renderHelp } from './screens/help.js';
 import { renderNotifications } from './screens/notifications.js';
 import { renderHomeSettings } from './screens/home-settings.js';
 import { renderFeatures } from './screens/features.js';
@@ -242,7 +240,7 @@ async function openAccount(user) {
   writeLastUser(user);
   local.close();
   local = await openLocal(user.id);
-  let snapshot = null;
+  let snapshot;
   try {
     snapshot = await local.loadSnapshot();
   } catch {
@@ -809,6 +807,27 @@ onDataChange(() => {
     if (app.user && app.route?.name === 'home' && mountedOnPhone && mountedBar !== hasTabs('home')) show(app.route);
   });
 });
+// Écrans chargés à leur première ouverture (audit PERF-03, 13 décembre
+// 2026) : l'Aide (avec son texte, dans la langue de la personne seulement)
+// et l'Administration ne sont plus téléchargées au démarrage de Listo. Le
+// service worker les garde quand même pour l'ouverture sans réseau
+// (APP_FILES). Le temps du chargement, l'écran d'avant reste affiché ; le
+// nouvel écran n'est posé que si la personne n'est pas allée ailleurs
+// entre-temps. Chargement impossible : un message, l'écran reste le même.
+const loadHelpScreen = async () => {
+  const screen = await import('./screens/help.js');
+  await screen.helpReady();
+  return screen;
+};
+const loadAdminScreen = () => import('./screens/admin.js');
+function mountWhenLoaded(load, screen, options) {
+  const route = app.route;
+  load().then(
+    (module) => { if (app.route === route) mount(screen(module), options); },
+    () => { if (app.route === route) toast(t('reseau.injoignable')); },
+  );
+}
+
 // tabsOf : écran dont la barre de menu est montrée, quand il n'est pas
 // celui de l'adresse (« Listes » sous « Nouvelle liste » ouverte
 // directement)
@@ -1040,16 +1059,16 @@ function show(route) {
       if (app.user.loginMethod === 'oidc') navigate('account', {}, { replace: true });
       else mount((onLeave) => renderTwoFactor(onLeave));
       break;
-    case 'admin': mount((onLeave) => renderAdmin(params.tab, onLeave)); break;
+    case 'admin': mountWhenLoaded(loadAdminScreen, ({ renderAdmin }) => (onLeave) => renderAdmin(params.tab, onLeave)); break;
     // Page d'un compte : un écran sur le téléphone ; sur ordinateur, à
     // droite de la liste des comptes (onglet « Comptes »)
     case 'adminAccount':
-      if (isDesktop()) mount((onLeave) => renderAdmin('comptes', onLeave, { accountId: params.id }));
-      else mount((onLeave) => renderAdminAccount(params.id, onLeave));
+      if (isDesktop()) mountWhenLoaded(loadAdminScreen, ({ renderAdmin }) => (onLeave) => renderAdmin('comptes', onLeave, { accountId: params.id }));
+      else mountWhenLoaded(loadAdminScreen, ({ renderAdminAccount }) => (onLeave) => renderAdminAccount(params.id, onLeave));
       break;
-    case 'help': mount(() => renderHelp()); break;
+    case 'help': mountWhenLoaded(loadHelpScreen, ({ renderHelp }) => () => renderHelp()); break;
     // Aide ouverte sur une section précise (renvoi depuis un autre écran)
-    case 'helpSection': mount(() => renderHelp(params.section)); break;
+    case 'helpSection': mountWhenLoaded(loadHelpScreen, ({ renderHelp }) => () => renderHelp(params.section)); break;
     // Corbeille (24 novembre 2026) : une page, onglets « Listes »,
     // « Notes » et « Projets » (trash-page.js). Onglet inconnu, ou d'une
     // fonction coupée : la Corbeille sans onglet dans l'adresse

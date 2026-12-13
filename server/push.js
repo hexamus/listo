@@ -66,6 +66,7 @@ const HOUR = 60 * 60 * 1000;
 // Adresse d'abonnement acceptable ? Renvoie l'adresse normalisée, ou null.
 export function checkEndpoint(value) {
   if (typeof value !== 'string' || value.length === 0 || value.length > MAX_ENDPOINT) return null;
+  // eslint-disable-next-line no-control-regex -- caractères de contrôle refusés exprès
   if (/[\s\u0000-\u001f\u007f\\]/.test(value)) return null;
   let url;
   try {

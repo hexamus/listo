@@ -14,6 +14,7 @@ import { progressShare, progressText, progressLabel } from '../public/js/words.j
 import { translate } from '../public/js/i18n.js';
 import fr from '../public/js/i18n/fr.js';
 import en from '../public/js/i18n/en.js';
+import { frenchHelpSource } from './help-source.js';
 
 const uuid = () => crypto.randomUUID();
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -143,6 +144,6 @@ test('textes : « restant / restants » en français, “left” en anglais, plu
 });
 
 test('aide : le compteur de la liste ouverte est décrit, en français et en anglais', () => {
-  assert.match(read('public/js/help-content.js'), /Dans une liste ouverte, sous le titre, une petite barre/);
+  assert.match(frenchHelpSource(), /Dans une liste ouverte, sous le titre, une petite barre/);
   assert.match(read('public/js/help-en/quotidien.js'), /In an open list, under the title, a small bar/);
 });

@@ -322,9 +322,10 @@ function form(list, users) {
   const stores = activeOnly(app.data.stores);
   if (currentStore && !stores.some((s) => s.id === currentStore.id)) stores.push(currentStore);
   let storeId = currentStore?.id ?? null;
-  const storeLabel = h('span', { class: 'input__value' });
+  const storeLabel = h('span', { class: 'input__value', id: 'store-value' });
   const storeHint = h('span', { class: 'field__hint' });
-  const storeButton = h('button', { class: 'input input--select', type: 'button', 'aria-labelledby': 'store-label', onClick: () => chooseStore() }, storeLabel, icon('chev-d'));
+  // Nom lu : « Magasin », puis le magasin affiché (audit A11Y-01)
+  const storeButton = h('button', { class: 'input input--select', type: 'button', 'aria-labelledby': 'store-label store-value', onClick: () => chooseStore() }, storeLabel, icon('chev-d'));
   const storeField = h('div', { class: 'field' },
     h('span', { class: 'field__label', id: 'store-label' }, t('formulaire.magasin')),
     storeButton,

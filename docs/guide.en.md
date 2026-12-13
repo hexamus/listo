@@ -548,7 +548,7 @@ With notifications turned on (`LISTO_PUSH=on`), keep `secrets/vapid.json` (notif
 docker exec -u node listo node server/backup-now.js
 ```
 
-The nightly copy contains neither the photos (`data/photos/` for items, `data/card-photos/` for project cards), nor the log (`data/journal.log`), nor the `secrets/secret.key` key (on purpose: a copy of the database alone doesn't let anyone read the two-factor authentication secrets). So back up the whole `/opt/listo/data` folder with the server's usual backup, and keep the key separately ([3.7 Keep the secret key safe](#cle)). Restoring a backup: [operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#restauration).
+The nightly copy contains neither the photos (`data/photos/` for items, `data/card-photos/` for project cards), nor the log (`data/journal.log`), nor the `secrets/` folder: the `secrets/secret.key` key (on purpose: a copy of the database alone doesn't let anyone read the two-factor authentication secrets) and, depending on your settings, `secrets/vapid.json` (notifications) and `secrets/oidc-client-secret` (sign-in with an identity provider). So back up the whole `/opt/listo/data` folder with the server's usual backup, and keep the whole `secrets/` folder separately ([3.7 Keep the secret key safe](#cle)). The nightly copies are on the same disk as the database: a disk failure takes them too; regularly keep a copy off this machine (another disk, another computer, online storage). Restoring a backup: [operations guide (in French), in the repository](https://github.com/magicgg91/listo/blob/main/docs/exploitation.md#restauration).
 
 <a id="verifications"></a>
 

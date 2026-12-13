@@ -120,7 +120,7 @@ export function createClient(base, { origin = ORIGIN, ip } = {}) {
     }
     const text = await res.text();
     // Réponse JSON lue ; autre chose (page HTML, photo) : body vaut null
-    let json = null;
+    let json;
     try {
       json = text ? JSON.parse(text) : null;
     } catch {

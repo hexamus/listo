@@ -87,7 +87,7 @@ async function put(app, upload, body, { headers } = {}) {
     method: 'PUT', body, headers: headers ?? upload.headers,
   });
   const text = await res.text();
-  let json = null;
+  let json;
   try { json = JSON.parse(text); } catch { json = null; }
   return { status: res.status, body: json, text };
 }

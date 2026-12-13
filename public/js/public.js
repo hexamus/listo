@@ -409,7 +409,7 @@ function itemRow(item, place, extraSpoken = '') {
   return h('li', { class: `item${item.checked ? ' is-done' : ''}${canReserve && !item.checked ? ' item--reserve' : ''}` },
     h('span', { class: `check check--static${item.checked ? ' is-on' : ''}`, role: 'img', 'aria-label': listType === 'wishes' ? (item.checked ? t('lienpublic.recu') : t('lienpublic.pasEncoreRecu')) : item.checked ? t('lienpublic.coche') : t('lienpublic.nonCoche') },
       h('span', { class: 'check__box' }, item.checked ? icon('check') : null)),
-    h('button', { class: 'item__body', type: 'button', 'aria-label': `${t('lienpublic.voir', { name: item.name })}${spokenMeta(item)}${extraSpoken}`, onClick: () => showItem(item, place, thumb) },
+    h('button', { class: 'item__body', type: 'button', speak: `${t('lienpublic.voir', { name: item.name })}${spokenMeta(item)}${extraSpoken}`, onClick: () => showItem(item, place, thumb) },
       h('span', { class: 'item__text' },
         h('span', { class: 'item__name' }, item.name),
         item.note ? h('span', { class: 'item__note' }, item.note) : null,

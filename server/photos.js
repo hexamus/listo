@@ -186,7 +186,9 @@ export function createPhotoStore(dir) {
 
     // Ménage : efface les fichiers dont l'article n'existe plus (isKnown(id)
     // faux), et les fichiers temporaires oubliés depuis plus d'une heure
-    // (coupure pendant un envoi).
+    // (coupure pendant un envoi). Un fichier qui disparaît pendant le ménage
+    // (envoi qui se termine juste à ce moment) est simplement passé (audit
+    // OPS-02 : avant, l'erreur arrêtait le serveur).
     sweep(isKnown, now = Date.now()) {
       let removed = 0;
       for (const name of fs.readdirSync(dir)) {
@@ -195,7 +197,7 @@ export function createPhotoStore(dir) {
         if (photo && !isKnown(photo[1])) {
           fs.rmSync(file, { force: true });
           removed += 1;
-        } else if (TEMP_FILE.test(name) && now - fs.statSync(file).mtimeMs > 60 * 60 * 1000) {
+        } else if (TEMP_FILE.test(name) && now - modifiedAt(file, now) > 60 * 60 * 1000) {
           fs.rmSync(file, { force: true });
           removed += 1;
         }
@@ -203,6 +205,17 @@ export function createPhotoStore(dir) {
       return removed;
     },
   };
+}
+
+// Date de modification d'un fichier ; disparu : maintenant (il n'est pas
+// « oublié depuis plus d'une heure »)
+function modifiedAt(file, now) {
+  try {
+    return fs.statSync(file).mtimeMs;
+  } catch (err) {
+    if (err.code === 'ENOENT') return now;
+    throw err;
+  }
 }
 
 // Envoie une photo en réponse HTTP. Réutilisable par toute route qui a déjà

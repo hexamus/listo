@@ -54,7 +54,7 @@
 //   sans étiquette n'a pas cette rangée : la première se pose par le menu ⋮,
 //   « Étiquettes ».
 
-import { h, icon, iconButton, replace, avatar } from '../dom.js';
+import { h, icon, iconButton, asMenuButton, replace, avatar } from '../dom.js';
 import { navigate, goParent, backLabelNow } from '../router.js';
 import { dateTimeLabel, relativeTime, namesList } from '../format.js';
 import { app, onDataChange, isDesktop } from '../app.js';
@@ -446,8 +446,7 @@ function noteEditor(initialId, onLeave, { pc }) {
     // sa carte : les libellés courts gardent leur contexte
     openMenu(noteMenuItems(n, { onDeleted: afterDelete, withPin: !pc, withPeople: false }), { label: t('notes.carte.actions', { name: titleOf(n) }), anchor: menuButton });
   });
-  menuButton.setAttribute('aria-haspopup', 'menu');
-  menuButton.setAttribute('aria-expanded', 'false');
+  asMenuButton(menuButton);
   const pinButton = pc ? h('button', { class: 'icon-btn', type: 'button', onClick: () => {
     const n = note();
     if (n) actions.pinNote(n.id, !app.data.pinnedNotes.has(n.id));

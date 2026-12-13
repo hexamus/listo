@@ -344,8 +344,9 @@ export function renderHomeSettings(onLeave = () => {}) {
     const off = !gap && notOnHome(home, name);
     const pick = h('button', {
       class: 'home-preview__pick', type: 'button', 'data-pick': name, 'aria-pressed': String(selected === name),
-      // (« Compte », un emplacement vide : sans sorte)
-      'aria-label': sub
+      // (« Compte », un emplacement vide : sans sorte) ; nom lu par speak
+      // (audit A11Y-01 : il commence par le nom affiché)
+      speak: sub
         ? t('reglages.accueil.apercu.tuile', { name: tileName(home, name, { full: true }), kind: sub, width: widthText(home, name), position: index + 1, total: names.length })
         : t('reglages.accueil.apercu.tuile.seule', { name: gap ? t('reglages.accueil.vide') : tileName(home, name, { full: true }), width: widthText(home, name), position: index + 1, total: names.length }),
       onClick: () => {

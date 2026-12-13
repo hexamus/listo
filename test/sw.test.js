@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
@@ -24,13 +25,17 @@ function filesIn(dir, base = '') {
 // Fichiers de la page publique (lien /p/…) : jamais gardés par le service
 // worker, qui ne s'occupe pas de cette page
 const PUBLIC_PAGE_FILES = ['/js/public.js'];
+// Fichiers assemblés par le serveur (server/app.js), absents de public/ :
+// /js/boot.js réunit les trois scripts de démarrage (audit PERF-04)
+const SERVER_BUILT_FILES = ['/js/boot.js'];
 // Lecteur de codes-barres (public/vendor/) : jamais copié à l'installation,
 // téléchargé au premier scan (cache à part)
 const isVendor = (file) => file.startsWith('/vendor/');
 
 test("service worker : chaque fichier de l'application est gardé pour l'ouverture sans réseau", () => {
   const expected = filesIn(PUBLIC).filter((file) => file !== '/sw.js' && !PUBLIC_PAGE_FILES.includes(file) && !isVendor(file)).sort();
-  const files = listed.filter((url) => url !== '/').sort();
+  const files = listed.filter((url) => url !== '/' && !SERVER_BUILT_FILES.includes(url)).sort();
+  for (const url of SERVER_BUILT_FILES) assert.ok(listed.includes(url), url);
   assert.deepEqual(files, expected, 'APP_FILES (sw.js) doit lister exactement les fichiers de public/');
   assert.ok(listed.includes('/'));
 });
@@ -161,4 +166,37 @@ test('service worker (développement) : réseau d\'abord, pour voir chaque fichi
   const { respond, calls } = workerWithCache(null);
   assert.equal(await respond('/js/app.js'), 'réseau');
   assert.deepEqual(calls, ['/js/app.js']);
+});
+
+// Audit PERF-02 et PERF-04 (13 décembre 2026)
+test('fichiers de l\'interface : « no-cache » (revalidés, jamais « no-store ») ; /js/boot.js = les trois scripts de démarrage, dans l\'ordre', async (t) => {
+  const app = await startTestApp(t);
+  for (const url of ['/', '/index.html', '/js/app.js', '/css/listo.css', '/icons/icon.svg', '/js/boot.js']) {
+    const res = await fetch(`${app.base}${url}`);
+    assert.equal(res.status, 200, url);
+    assert.equal(res.headers.get('cache-control'), 'no-cache', url);
+    assert.ok(res.headers.get('etag'), `${url} : ETag (réponse 304 quand rien n'a changé)`);
+  }
+  // Revalidation : « pas changé » (304). Par http.get, car fetch ajoute
+  // « Cache-Control: no-cache » à une requête conditionnelle et le serveur
+  // renvoie alors tout le fichier.
+  const res = await fetch(`${app.base}/js/app.js`);
+  const status = await new Promise((resolve, reject) => {
+    http.get(`${app.base}/js/app.js`, { headers: { 'if-none-match': res.headers.get('etag') } }, (answer) => {
+      answer.resume();
+      resolve(answer.statusCode);
+    }).on('error', reject);
+  });
+  assert.equal(status, 304);
+  const boot = await (await fetch(`${app.base}/js/boot.js`)).text();
+  const parts = ['theme-boot.js', 'viewport.js', 'app-height.js'].map((file) => fs.readFileSync(path.join(PUBLIC, 'js', file), 'utf8'));
+  let from = 0;
+  for (const part of parts) {
+    const at = boot.indexOf(part, from);
+    assert.ok(at >= from, 'chaque script en entier, dans l\'ordre');
+    from = at + part.length;
+  }
+  const index = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
+  assert.equal((index.match(/<script /g) ?? []).length, 2, 'boot.js et app.js seulement');
+  assert.ok(index.indexOf('<script src="/js/boot.js"></script>') < index.indexOf('<link rel="stylesheet"'));
 });

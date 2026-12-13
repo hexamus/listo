@@ -58,6 +58,8 @@ export default {
   'demarrage.erreur': 'Erreur inattendue :',
   'demarrage.erreur.mcp': 'Erreur MCP inattendue :',
   'demarrage.erreur.lienPublic': 'Erreur inattendue (lien public) :',
+  // Tâche régulière (ménage, notifications, rappels) : Listo continue
+  'demarrage.erreur.tache': 'Erreur inattendue (tâche « {task} », Listo continue) :',
 
   // Services extérieurs (server/update-check.js, server/products.js, server/push.js)
   'demarrage.majImpossible': 'Vérification de mise à jour impossible : {reason}',

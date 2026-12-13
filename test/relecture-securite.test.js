@@ -25,7 +25,7 @@ test('réglages des notifications : noms hérités du prototype refusés', async
 
 import crypto from 'node:crypto';
 import http from 'node:http';
-import { addUser, createClient, login, ORIGIN } from './helpers.js';
+import { createClient, login, ORIGIN } from './helpers.js';
 import { fakeAuthelia, oidcApp, PEOPLE } from './oidc-helpers.js';
 import { MAX_REQUESTS } from '../server/oauth.js';
 

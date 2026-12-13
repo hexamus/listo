@@ -54,7 +54,7 @@
 // - Enregistrement automatique (file d'attente, hors ligne compris) ; le
 //   serveur revérifie tout. Textes posés par textContent (h()).
 
-import { h, icon, iconButton, replace, avatar, field, errorNote, openPickerOnClick } from '../dom.js';
+import { h, icon, iconButton, asMenuButton, replace, avatar, field, errorNote, openPickerOnClick } from '../dom.js';
 import { navigate, goBack, goParent, backLabelNow } from '../router.js';
 import { app, onDataChange, refreshData } from '../app.js';
 import { syncPill, openMenu, openSheet, openPanel, toast, drawWhenIdle, confirmDialog, onPc } from '../ui.js';
@@ -598,8 +598,7 @@ export function renderProjectCard(projectId, cardId, onLeave) {
     const items = cardMenuItems(f.card, f.project, { onGone: back });
     if (items.length) openMenu(items, { label: menuLabel, anchor: menuButton });
   });
-  menuButton.setAttribute('aria-haspopup', 'menu');
-  menuButton.setAttribute('aria-expanded', 'false');
+  asMenuButton(menuButton);
 
   const draw = () => {
     if (!app.data.loaded) return;

@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { loadConfig, consoleLocale } from './config.js';
 import { translate } from '../public/js/i18n.js';
+import { runSafely } from './safe-task.js';
 import { deriveKeys, buildId } from './secrets.js';
 import { createLimiter } from './limiter.js';
 import { createAudit } from './audit.js';
@@ -60,6 +61,8 @@ import { generateVapidKeys } from './webpush.js';
 
 // Dossier des fichiers de l'interface (HTML, CSS, JavaScript, icônes)
 const PUBLIC_DIR = fileURLToPath(new URL('../public', import.meta.url));
+// Scripts de démarrage réunis dans /js/boot.js (voir plus bas), dans l'ordre
+export const BOOT_FILES = ['theme-boot.js', 'viewport.js', 'app-height.js'];
 
 // Politique de sécurité du contenu (CSP), envoyée avec chaque réponse : le
 // navigateur n'accepte que les fichiers venant de Listo lui-même. Aucun script
@@ -418,6 +421,17 @@ export function createApp({
     '/sw.js': withBuild('sw.js', 'const BUILD = null;'),
     '/js/version.js': withBuild('js/version.js', 'export const BUILD = null;'),
   };
+  // Démarrage de l'application (audit PERF-04) : les trois petits scripts
+  // classiques qui doivent passer AVANT le premier affichage (thème choisi,
+  // viewport d'Android, hauteur visible de l'écran) sont réunis en un seul
+  // fichier, /js/boot.js, dans cet ordre : une seule requête au lieu de trois
+  // à l'ouverture. Les fichiers restent séparés dans public/js (plus lisibles,
+  // et la page du lien public charge encore viewport.js et app-height.js).
+  // Chacun est une fonction appelée tout de suite : les mettre bout à bout ne
+  // change rien à leur fonctionnement.
+  builtFiles['/js/boot.js'] = BOOT_FILES
+    .map((file) => `// --- js/${file} ---\n${fs.readFileSync(path.join(PUBLIC_DIR, 'js', file), 'utf8')}`)
+    .join('\n');
   for (const [url, source] of Object.entries(builtFiles)) {
     app.get(url, (req, res) => res.type('js').set('Cache-Control', 'no-cache').send(source));
   }
@@ -433,9 +447,15 @@ export function createApp({
   });
 
   // Fichiers de l'interface. Ils sont revalidés à chaque chargement (le
-  // navigateur demande « ai-je la dernière version ? »), pour qu'une mise à
-  // jour de Listo soit vue tout de suite.
-  app.use(express.static(PUBLIC_DIR, { cacheControl: true, maxAge: 0 }));
+  // navigateur demande « ai-je la dernière version ? » et reçoit « 304, pas
+  // changé » grâce à l'ETag), pour qu'une mise à jour de Listo soit vue tout
+  // de suite. « no-cache » dit exactement cela (audit PERF-02) : en
+  // production, « public, max-age=0 » arrivait réécrit en « no-store » (rien
+  // gardé, tout retéléchargé), alors que « no-cache » de sw.js passait tel quel.
+  app.use(express.static(PUBLIC_DIR, {
+    cacheControl: false,
+    setHeaders: (res) => res.set('Cache-Control', 'no-cache'),
+  }));
 
   // Adresse inconnue (hors API) : réponse courte en français
   app.use((req, res) => res.status(404).type('text').send(req.t('reseau.pageIntrouvable')));
@@ -455,34 +475,37 @@ export function createApp({
   // périmés, listes et articles supprimés depuis plus de 30 jours (avec leurs
   // photos), liens publics arrêtés ou expirés depuis plus de 30 jours.
   // « unref » : ce minuteur n'empêche pas Listo de s'arrêter.
+  // Chaque étape est protégée (audit OPS-02) : une erreur est écrite dans
+  // la console et les autres étapes, puis Listo, continuent
+  const step = (fn) => runSafely(config, 'cleanup', fn);
   const cleanup = () => {
-    purgeExpiredSessions(ctx);
-    ctx.lists.purgeDeleted();
-    ctx.notes.purgeDeleted();     // notes dans la corbeille depuis plus de 30 jours
-    ctx.projects.purgeDeleted();  // projets et cartes dans une corbeille depuis plus de 30 jours
-    ctx.appointments.purgeDeleted(); // rendez-vous dans la corbeille depuis plus de 30 jours
-    ctx.noteSaves.prune();
-    ctx.projectCreations.prune();
-    ctx.cardSaves.prune();
-    ctx.commentWrites.prune();
-    ctx.appointmentWrites.prune();
-    ctx.lists.news.purgeOld();   // nouveautés : journal de plus de 30 jours, 500 événements par liste
-    ctx.limiter.prune();
-    ctx.uploads.prune();
-    ctx.duplicates.prune();
-    ctx.referenceCreations.prune();
-    ctx.labelCreations.prune();
-    ctx.pending.prune();
-    ctx.shares.purgeOld();       // liens arrêtés ou expirés depuis plus de 30 jours
-    ctx.noteShares.purgeOld();   // (même chose pour les liens des notes)
-    ctx.publicAccess.prune();
-    ctx.products.prune();        // produits périmés du cache du mode scan
-    for (const limiter of ctx.publicLimiters) limiter.prune();
-    ctx.oauth.purge();           // autorisations des assistants IA : demandes, codes, jetons expirés
-    mcp?.prune();                // compteurs d'appels de /mcp
-    for (const counter of ctx.pushCounters) counter.prune(); // notifications : compteurs de demandes
-    ctx.notify?.prune();         // notifications : plafonds par heure
-    ctx.inbox.purgeOld();        // page Notifications : lignes de plus de 30 jours
+    step(() => purgeExpiredSessions(ctx));
+    step(() => ctx.lists.purgeDeleted());
+    step(() => ctx.notes.purgeDeleted());     // notes dans la corbeille depuis plus de 30 jours
+    step(() => ctx.projects.purgeDeleted());  // projets et cartes dans une corbeille depuis plus de 30 jours
+    step(() => ctx.appointments.purgeDeleted()); // rendez-vous dans la corbeille depuis plus de 30 jours
+    step(() => ctx.noteSaves.prune());
+    step(() => ctx.projectCreations.prune());
+    step(() => ctx.cardSaves.prune());
+    step(() => ctx.commentWrites.prune());
+    step(() => ctx.appointmentWrites.prune());
+    step(() => ctx.lists.news.purgeOld());   // nouveautés : journal de plus de 30 jours, 500 événements par liste
+    step(() => ctx.limiter.prune());
+    step(() => ctx.uploads.prune());
+    step(() => ctx.duplicates.prune());
+    step(() => ctx.referenceCreations.prune());
+    step(() => ctx.labelCreations.prune());
+    step(() => ctx.pending.prune());
+    step(() => ctx.shares.purgeOld());       // liens arrêtés ou expirés depuis plus de 30 jours
+    step(() => ctx.noteShares.purgeOld());   // (même chose pour les liens des notes)
+    step(() => ctx.publicAccess.prune());
+    step(() => ctx.products.prune());        // produits périmés du cache du mode scan
+    step(() => { for (const limiter of ctx.publicLimiters) limiter.prune(); });
+    step(() => ctx.oauth.purge());           // autorisations des assistants IA : demandes, codes, jetons expirés
+    step(() => mcp?.prune());                // compteurs d'appels de /mcp
+    step(() => { for (const counter of ctx.pushCounters) counter.prune(); }); // notifications : compteurs de demandes
+    step(() => ctx.notify?.prune());         // notifications : plafonds par heure
+    step(() => ctx.inbox.purgeOld());        // page Notifications : lignes de plus de 30 jours
   };
   cleanup();
   const cleanupTimer = setInterval(cleanup, 60 * 60 * 1000);

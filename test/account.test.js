@@ -29,7 +29,7 @@ test('« Mon compte » a sa propre adresse : un rechargement le rouvre', () => {
 
 test('Réglages : la carte du compte est un bouton qui ouvre « Mon compte »', () => {
   const screen = body(settings, 'renderSettings');
-  assert.match(screen, /h\('button', \{\s*class: 'card account account--link',\s*type: 'button',\s*'aria-label': t\('reglages\.compte\.lien', \{ name: user\.displayName \}\),\s*onClick: \(\) => navigate\('account'\),/);
+  assert.match(screen, /h\('button', \{\s*class: 'card account account--link',\s*type: 'button',\s*speak: t\('reglages\.compte\.lien', \{ name: user\.displayName \}\),\s*onClick: \(\) => navigate\('account'\),/);
   assert.equal(fr['reglages.compte.lien'], 'Mon compte : {name}');
   assert.ok(screen.includes("icon('chev-r')"), 'chevron');
   assert.ok(screen.includes('roleChip(user)'), 'badge Admin / Utilisateur');

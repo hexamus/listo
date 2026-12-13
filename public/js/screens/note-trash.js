@@ -12,7 +12,7 @@
 // 2 personnes » si elle l'est et « Supprimée le 21 nov. · encore 28 jours ».
 // Tout passe par la copie locale et la file d'attente : hors ligne compris.
 
-import { h, replace } from '../dom.js';
+import { replace } from '../dom.js';
 import { app, onDataChange } from '../app.js';
 import { toast, confirmDialog, drawWhenIdle } from '../ui.js';
 import { trashDaysLeft } from '../notes.js';

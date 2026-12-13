@@ -50,6 +50,7 @@ export default {
   'demarrage.erreur': 'Unexpected error:',
   'demarrage.erreur.mcp': 'Unexpected MCP error:',
   'demarrage.erreur.lienPublic': 'Unexpected error (public link):',
+  'demarrage.erreur.tache': 'Unexpected error (task "{task}", Listo keeps running):',
 
   // Services extérieurs
   'demarrage.majImpossible': 'Update check failed: {reason}',

@@ -423,6 +423,7 @@ test('Claude : update_items pose, change ou arrête la répétition ; échéance
   assert.equal((await update({ repeat: { every: 'week', weekdays: ['thursday'] } })).unchanged, 1);
   // Le lundi : l'échéance (un jeudi) passe au prochain lundi
   res = await update({ repeat: { every: 'week', weekdays: ['monday'] } });
+  assert.equal(res.results[0].due_date, '2026-10-19');
   assert.deepEqual(row(), { due_date: '2026-10-19', repeat: 'week:1' });
   // Échéance donnée : gardée telle quelle
   await update({ due_date: '2026-11-07', repeat: { every: '2weeks', weekdays: ['saturday'] } });

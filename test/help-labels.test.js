@@ -14,7 +14,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { GUIDE, PERMISSIONS, PERMISSIONS_NOTE, SERVER_NOTE, DOC, blockTexts, helpFor } from '../public/js/help-content.js';
+import { SERVER_NOTE, DOC, blockTexts, helpFor } from '../public/js/help-content.js';
 import en from '../public/js/i18n/en.js';
 import { LOCALE_NAMES } from '../public/js/i18n.js';
 
@@ -22,7 +22,7 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 // Fichiers du guide lui-même (français et anglais) : jamais pris pour l'interface
-const guideFile = (rel) => /(^|\/)help-content(-en)?\.js$|(^|\/)help-en\//.test(rel);
+const guideFile = (rel) => /(^|\/)help-content(-en)?\.js$|(^|\/)help-(en|fr)\//.test(rel);
 
 // Le code de l'interface et du serveur, apostrophes échappées (\') remises
 function sources() {

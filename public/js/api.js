@@ -59,7 +59,7 @@ export async function request(method, url, body, { auth = true, raw = null, retr
     throw new NetworkError();
   }
 
-  let data = null;
+  let data;
   try {
     data = response.status === 204 ? null : await response.json();
   } catch {

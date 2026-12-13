@@ -181,7 +181,7 @@ export default {
   'reglages.aPropos.version.lien': 'Version {version} sur GitHub',
   'reglages.aPropos.aJour': 'À jour',
   'reglages.aPropos.developpeur': 'Développeur : {owner} sur GitHub',
-  'reglages.aPropos.projet.lien': 'Projet Listo sur GitHub',
+  'reglages.aPropos.projet.lien': 'Projet GitHub de Listo',
   'reglages.aPropos.projet': 'Projet GitHub',
 
   // Mot de passe

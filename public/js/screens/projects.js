@@ -22,7 +22,7 @@
 // par la file d'attente (project-actions.js) et le serveur revérifie les
 // droits. Textes posés par textContent (h()), jamais de HTML.
 
-import { h, icon, iconButton, avatar, replace, field, errorNote } from '../dom.js';
+import { h, icon, iconButton, asMenuButton, avatar, field, errorNote } from '../dom.js';
 import { navigate, pathFor } from '../router.js';
 import { relativeTime, namesList, todayKey } from '../format.js';
 import { nowTime } from '../due-time.js';
@@ -225,8 +225,7 @@ function projectCard(project) {
     : project.role === 'contributor' ? h('span', { class: 'chip' }, t('projets.carte.contributeur')) : null;
   const label = t('projets.carte.actions', { name: project.name });
   const menuButton = iconButton('more', label, () => openMenu(projectMenuItems(project), { label, anchor: menuButton }));
-  menuButton.setAttribute('aria-haspopup', 'menu');
-  menuButton.setAttribute('aria-expanded', 'false');
+  asMenuButton(menuButton);
   // Initiales des membres seules en bas (ni « Lecture seule », ni « cartes
   // pour vous ») : elles remontent au bout de la dernière ligne des colonnes
   // quand il y a la place (demande du propriétaire du 8 décembre 2026) ; la

@@ -69,7 +69,7 @@
 //   téléphone, beaucoup de tuiles), elle défile normalement.
 // Rien ici ne donne un droit : chaque écran ouvert revérifie les siens.
 
-import { h, icon, replace } from '../dom.js';
+import { h, icon, replace, speakAs } from '../dom.js';
 import { navigate } from '../router.js';
 import { longToday, todayKey } from '../format.js';
 import { TYPE_LABELS } from '../list-types.js';
@@ -127,7 +127,7 @@ const homeNow = () => deviceHome(app.data.home, isDesktop() ? 'pc' : 'phone');
 // du titre devient une rangée .tile__top, le titre puis le « + », à côté
 // et jamais dedans (le titre ouvre toujours l'écran)
 function tile(name, iconName, onOpen, rows, { spoken = null, count = null, dot = false, aside = null, quick = null } = {}) {
-  const head = h('button', { class: 'tile__head', type: 'button', 'aria-label': spoken, onClick: onOpen }, icon(iconName), h('span', { class: 'tile__name' }, name),
+  const head = h('button', { class: 'tile__head', type: 'button', speak: spoken, onClick: onOpen }, icon(iconName), h('span', { class: 'tile__name' }, name),
     dot ? h('span', { class: 'tile__dot', 'aria-hidden': 'true' }) : null,
     aside ? h('span', { class: 'tile__aside' }, aside) : null,
     count ? h('span', { class: 'count', 'aria-hidden': 'true' }, String(count)) : null);
@@ -165,15 +165,15 @@ function rowsOf(rows, columns = 1) {
 
 // Ligne : libellé, puis (à droite) le point des nouveautés et un nombre, ou
 // un chevron. Le nombre et le point sont cachés aux lecteurs d'écran : ils
-// sont dans le nom lu (label), jamais la couleur seule.
+// sont dans le nom lu (spoken, speakAs), jamais la couleur seule.
 function row({ label, spoken = null, count = null, tone = '', dot = false, lead = null, onClick }) {
-  return h('button', { class: 'tile__row', type: 'button', 'aria-label': spoken, onClick },
+  return speakAs(h('button', { class: 'tile__row', type: 'button', onClick },
     lead ? icon(lead, 'icon--sm tile__lead') : null,
     h('span', { class: 'tile__label' }, label),
     dot ? h('span', { class: 'tile__dot', 'aria-hidden': 'true' }) : null,
     count === null
       ? icon('chev-r', 'icon--sm')
-      : h('span', { class: `count${tone ? ` count--${tone}` : ''}`, 'aria-hidden': 'true' }, String(count)));
+      : h('span', { class: `count${tone ? ` count--${tone}` : ''}`, 'aria-hidden': 'true' }, String(count))), spoken);
 }
 
 // Ligne d'ajout (« Nouveau projet ») : fond bleu clair, « + »
@@ -231,9 +231,9 @@ function deadlinesTile(wide, withQuick = false, columns = 1) {
   const stats = !counts.length ? null : wide
     // Les trois nombres côte à côte (le nombre, puis le mot)
     ? h('ul', { class: 'rdv-tile__stats' }, counts.map((line) => h('li', {},
-      h('button', { class: 'tile__row rdv-tile__stat', type: 'button', 'aria-label': line.spoken(line.count), onClick: line.onClick },
+      speakAs(h('button', { class: 'tile__row rdv-tile__stat', type: 'button', onClick: line.onClick },
         h('span', { class: `count${line.count && line.tone ? ` count--${line.tone}` : ''}`, 'aria-hidden': 'true' }, String(line.count)),
-        h('span', { class: 'tile__label' }, line.label)))))
+        h('span', { class: 'tile__label' }, line.label)), line.spoken(line.count)))))
     // En « Moitié » : l'un sous l'autre (le mot, puis le nombre)
     : rowsOf(counts.map((line) => row({ label: line.label, spoken: line.spoken(line.count), count: line.count, tone: line.count ? line.tone : '', onClick: line.onClick })));
   return tile(t('accueil.echeances'), 'calendar', open, [stats, below], { aside, quick });

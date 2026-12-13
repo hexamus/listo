@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { CONTENT_SECURITY_POLICY } from '../server/app.js';
+import { CONTENT_SECURITY_POLICY, BOOT_FILES } from '../server/app.js';
 
 const read = (file) => fs.readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8');
 const script = read('js/viewport.js');
@@ -34,8 +34,10 @@ const UA = {
 
 test('index.html : viewport-fit=cover par défaut (iPhone), script viewport.js chargé tout en haut', () => {
   assert.equal(ORIGINAL, 'width=device-width, initial-scale=1, viewport-fit=cover');
-  const tag = '<script src="/js/viewport.js"></script>';
+  // Chargé par /js/boot.js (audit PERF-04), juste après theme-boot.js
+  const tag = '<script src="/js/boot.js"></script>';
   assert.ok(html.includes(tag), 'script classique (ni module, ni defer, ni async) : il agit avant le premier affichage');
+  assert.deepEqual(BOOT_FILES.slice(0, 2), ['theme-boot.js', 'viewport.js']);
   const at = html.indexOf(tag);
   assert.ok(at > html.indexOf('<meta name="viewport"'), 'après la balise viewport');
   assert.ok(at < html.indexOf('<link rel="stylesheet"'), 'avant les styles');

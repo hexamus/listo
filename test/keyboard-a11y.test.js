@@ -15,7 +15,7 @@ test('menus : flèches en boucle, Début et Fin, Tab ferme, premier choix au cla
   assert.match(ui, /const firstChoice = lastInputWasKeyboard \? panel\.querySelector\('\.menu__item'\) : null;/);
   assert.match(ui, /trigger\?\.setAttribute\('aria-expanded', 'true'\);/);
   assert.match(ui, /onClose: \(\) => \{ trigger\?\.setAttribute\('aria-expanded', 'false'\); onClose\?\.\(\); \}/);
-  assert.match(read('public/js/screens/list.js'), /sortButton\.setAttribute\('aria-expanded', 'false'\);/);
+  assert.match(read('public/js/screens/list.js'), /asMenuButton\(sortButton\);/);
 });
 
 test('choix à options : une règle pour tous les role="radiogroup" (flèches, Début, Fin)', () => {

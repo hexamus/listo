@@ -268,7 +268,7 @@ test('À propos : liens vers GitHub ouverts à part (noopener noreferrer), libel
   assert.ok(source.includes("'aria-label': t('reglages.aPropos.developpeur', { owner: GITHUB.owner })"));
   assert.equal(fr['reglages.aPropos.developpeur'], 'Développeur : {owner} sur GitHub');
   assert.ok(source.includes("'aria-label': t('reglages.aPropos.projet.lien')"));
-  assert.equal(fr['reglages.aPropos.projet.lien'], 'Projet Listo sur GitHub');
+  assert.equal(fr['reglages.aPropos.projet.lien'], 'Projet GitHub de Listo');
   assert.ok(source.includes("'aria-label': t('reglages.aPropos.verifier')"));
   assert.equal(fr['reglages.aPropos.verifier'], 'Vérifier maintenant');
   assert.ok(source.includes("class: 'icon-btn about__check'"));

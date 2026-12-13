@@ -39,7 +39,7 @@ docker compose up -d                     # télécharge et démarre Listo
 # puis ouvrez aussitôt l'adresse de Listo et créez le compte Admin (sans code)
 ```
 
-Le pas à pas complet (réglages, ce que doit faire le proxy avec un exemple pour Nginx Proxy Manager, clé secrète, vérifications) est dans le guide, [chapitre Installation](docs/guide.md#installation). Sauvegardes : [guide](docs/guide.md#sauvegardes). Restauration, mises à jour et dépannage du serveur : le guide d'exploitation, [docs/exploitation.md](docs/exploitation.md). Les journaux du conteneur sont plafonnés par `docker-compose.yml` à 3 fichiers de 10 Mo.
+Le pas à pas complet (réglages, ce que doit faire le proxy avec un exemple pour Nginx Proxy Manager, clé secrète, vérifications) est dans le guide, [chapitre Installation](docs/guide.md#installation). Sauvegardes : [guide](docs/guide.md#sauvegardes) (gardez tout le dossier `secrets/` avec la base, et une copie hors de la machine). Restauration, mises à jour et dépannage du serveur : le guide d'exploitation, [docs/exploitation.md](docs/exploitation.md). Les journaux du conteneur sont plafonnés par `docker-compose.yml` à 3 fichiers de 10 Mo.
 
 ## Limites
 

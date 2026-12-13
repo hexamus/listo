@@ -13,7 +13,7 @@
 // d'attente : hors ligne compris. Une seule fois supprimée (« Ce
 // rendez-vous seulement ») n'est pas ici : c'est une exception de sa série.
 
-import { h, replace } from '../dom.js';
+import { replace } from '../dom.js';
 import { app, onDataChange } from '../app.js';
 import { toast, confirmDialog, drawWhenIdle } from '../ui.js';
 import { trashDaysLeft } from '../notes.js';

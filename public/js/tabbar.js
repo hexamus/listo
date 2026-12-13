@@ -47,7 +47,7 @@
 // bandeau suit ces réglages dès qu'ils changent (sur cet appareil ou sur
 // un autre), sans être refait.
 
-import { h, icon, replace } from './dom.js';
+import { h, icon, replace, speakAs } from './dom.js';
 import { navigate, goBackTo } from './router.js';
 import { app, onDataChange, shownFeatures } from './app.js';
 import { deadlineBadges, deadlinesLabel, badgeText } from './deadlines.js';
@@ -139,7 +139,7 @@ function createTabBar() {
   const pill = h('span', { class: 'tabbar__pill', 'aria-hidden': 'true' });
   // Pastilles d'« Échéances » : rouge à gauche (en retard), verte à droite
   // (aujourd'hui) ; cachées aux lecteurs d'écran (les nombres sont dans le
-  // nom du bouton)
+  // nom lu du bouton, speakAs)
   const lateBadge = h('span', { class: 'tabbar__badge tabbar__badge--late', 'aria-hidden': 'true', hidden: true });
   const todayBadge = h('span', { class: 'tabbar__badge tabbar__badge--today', 'aria-hidden': 'true', hidden: true });
   const buttons = new Map();
@@ -180,7 +180,7 @@ function createTabBar() {
     lateBadge.textContent = badgeText(counts.late);
     todayBadge.hidden = counts.today === 0;
     todayBadge.textContent = badgeText(counts.today);
-    buttons.get('deadlines').setAttribute('aria-label', deadlinesLabel(counts));
+    speakAs(buttons.get('deadlines'), deadlinesLabel(counts));
   };
   onDataChange(() => {
     drawBadge();

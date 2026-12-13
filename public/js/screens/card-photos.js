@@ -24,7 +24,7 @@
 // Rien n'est montré à quelqu'un qui ne peut pas modifier la carte et qui
 // n'a ni photo ni lien à voir : la section disparaît.
 
-import { h, icon, iconButton, replace } from '../dom.js';
+import { h, icon, iconButton, asMenuButton, replace } from '../dom.js';
 import { t } from '../i18n.js';
 import { app } from '../app.js';
 import { openGallery, confirmDialog, openMenu } from '../ui.js';
@@ -93,7 +93,7 @@ export function cardAttachmentsPart({ getFound, links: linkActions }) {
       { icon: 'copy', label: t('projets.lien.copier'), onSelect: () => linkActions.copy(link.url) },
       can ? { icon: 'trash', label: t('projets.lien.retirer'), danger: true, separated: true, onSelect: () => linkActions.remove(found.card.id, link.id) } : null,
     ].filter(Boolean), { label: menuLabel, anchor: menu }), 'kchip__more');
-    menu.setAttribute('aria-haspopup', 'menu');
+    asMenuButton(menu);
     const text = h('span', { class: 'kchip__text' }, shown);
     return h('span', { class: 'kchip' },
       url

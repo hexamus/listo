@@ -250,9 +250,9 @@ async function loadUsers(panel, footer, alive, { selectedId = null, sub = null }
   replace(panel, loadingText());
   const reload = () => loadUsers(panel, footer, alive, { selectedId, sub });
   let users;
-  let accountRequests = [];
-  let localLogin = true;
-  let oidc = false;
+  let accountRequests;
+  let localLogin;
+  let oidc;
   try {
     ({ users, accountRequests = [], localLogin = true, oidc = false } = await get('/api/admin/users'));
   } catch (err) {
@@ -333,8 +333,8 @@ export function renderAdminAccount(id, onLeave) {
   const load = async () => {
     replace(body, loadingText());
     let users;
-    let localLogin = true;
-    let oidc = false;
+    let localLogin;
+    let oidc;
     try {
       ({ users, localLogin = true, oidc = false } = await get('/api/admin/users'));
     } catch (err) {

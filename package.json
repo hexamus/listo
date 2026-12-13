@@ -21,7 +21,8 @@
   "scripts": {
     "start": "node server/index.js",
     "guide": "node scripts/guide.js",
-    "test": "node --test \"test/**/*.test.js\""
+    "test": "node --test \"test/**/*.test.js\"",
+    "lint": "npx --yes eslint@10.16.0 ."
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",

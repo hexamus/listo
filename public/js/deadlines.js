@@ -62,7 +62,7 @@ import { cardDone, deadlinesOn } from './projects.js';
 import { addDays, todayKey } from './format.js';
 import { compareNames } from './sorting.js';
 import { matches } from './search.js';
-import { compareDue, isLate, nowTime } from './due-time.js';
+import { isLate, nowTime } from './due-time.js';
 import { t } from './i18n.js';
 
 // Groupes, dans l'ordre : [clé, titre] (fonction : les titres sont lus dans

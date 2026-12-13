@@ -396,7 +396,7 @@ export function createInbox(ctx) {
     const id = db.transaction(() => {
       const previous = groupKey ? q.recent.get(userId, groupKey, new Date(ctx.now() - INBOX_GROUP_MS).toISOString()) : null;
       if (previous) {
-        let old = {};
+        let old;
         try {
           old = JSON.parse(previous.params);
         } catch {
@@ -487,7 +487,7 @@ export function createInbox(ctx) {
         const card = id ? q.card.get(id) : null;
         const project = card && !card.deleted_at ? visibleProject(user, card.project_id) : null;
         if (!project) return { target: null };
-        let params = {};
+        let params;
         try {
           params = JSON.parse(row.params);
         } catch {
@@ -528,7 +528,7 @@ export function createInbox(ctx) {
     const locale = userLocale({ locale: q.locale.get(user.id) }, ctx.config);
     const out = [];
     for (const stored of q.rows.all(user.id, oldest())) {
-      let params = {};
+      let params;
       try {
         params = JSON.parse(stored.params);
       } catch {

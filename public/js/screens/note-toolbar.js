@@ -51,12 +51,16 @@ const SHORT = {
 function face(kind) {
   if (kind === 'task') return h('span', { class: 'note-tool__box' }, icon('check', 'icon--xs'));
   if (kind === 'link') return icon('link', 'icon--sm');
-  const text = t(SHORT[kind]);
-  if (kind === 'bold') return h('b', {}, text);
-  if (kind === 'italic') return h('i', { class: 'note-tool__italic' }, text);
-  if (kind === 'underline') return h('u', {}, text);
-  if (kind === 'highlight') return h('span', { class: 'note-tool__mark' }, text);
-  return text;
+  // Les lettres affichées (« H1 », « 1. », « ab »…) sont dessinées comme
+  // les icônes, par la feuille de style (data-glyph, app.css) : le bouton
+  // garde son nom lu (« Titre »), que les commandes vocales ne comparent
+  // plus à ces lettres (audit A11Y-01)
+  const glyph = { 'data-glyph': t(SHORT[kind]) };
+  if (kind === 'bold') return h('b', glyph);
+  if (kind === 'italic') return h('i', { class: 'note-tool__italic', ...glyph });
+  if (kind === 'underline') return h('u', glyph);
+  if (kind === 'highlight') return h('span', { class: 'note-tool__mark', ...glyph });
+  return h('span', glyph);
 }
 
 // La barre. onPick(kind) : un bouton touché (ou Entrée, Espace au clavier).

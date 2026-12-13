@@ -136,6 +136,7 @@ export function cimdUrl(clientId, sites = null) {
 // Nom d'application : texte simple, 80 caractères au plus (affiché avec textContent)
 function cleanClientName(value) {
   if (typeof value !== 'string') return '';
+  // eslint-disable-next-line no-control-regex -- caractères de contrôle retirés exprès
   return value.normalize('NFC').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, MAX_NAME);
 }
 

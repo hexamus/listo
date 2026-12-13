@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { syncThemeMeta, THEME_BG } from '../public/js/theme.js';
+import { BOOT_FILES } from '../server/app.js';
 
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const script = read('public/js/theme-boot.js');
@@ -85,13 +86,14 @@ test('mêmes couleurs que --color-bg de listo.css, dans les deux scripts, index.
 });
 
 test('index.html : script externe, tout en haut de <head>, après les balises de couleur, avant les autres scripts et les styles', () => {
+  // Chargé par /js/boot.js (audit PERF-04), le premier des scripts de démarrage
   const html = read('public/index.html');
-  const tag = '<script src="/js/theme-boot.js"></script>';
+  const tag = '<script src="/js/boot.js"></script>';
   assert.ok(html.indexOf('<meta name="theme-color"') < html.indexOf(tag));
-  assert.ok(html.indexOf(tag) < html.indexOf('<script src="/js/viewport.js"></script>'));
   assert.ok(html.indexOf(tag) < html.indexOf('<link rel="stylesheet"'));
+  assert.equal(BOOT_FILES[0], 'theme-boot.js', 'avant les autres scripts de démarrage');
   assert.equal([...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>/g)].length, 0, 'aucun script écrit dans la page');
-  assert.match(read('public/sw.js'), /'\/js\/theme-boot\.js',/);
+  assert.match(read('public/sw.js'), /'\/js\/boot\.js',/);
 });
 
 test('fonds : <html> et <body> ont la couleur du thème ; marge du haut inchangée (une seule)', () => {

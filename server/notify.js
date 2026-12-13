@@ -120,6 +120,7 @@ import { timeLabel } from '../public/js/due-time.js';
 import { reminderMoments, momentKey, readReminders } from '../public/js/reminders.js';
 import { assigneesOf, parsePeople } from '../public/js/assign.js';
 import { translate, formatDate, formatList } from '../public/js/i18n.js';
+import { reportTaskError } from './safe-task.js';
 import { userLocale } from './locale.js';
 import { noteAccess } from './notes.js';
 import { noteTitle, noteExcerpt } from '../public/js/notes.js';
@@ -1297,7 +1298,11 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
   // Vérifications régulières (arrêtées avec Listo) : groupes toutes les 5 s,
   // résumé des échéances chaque minute, et une première fois peu après le
   // démarrage (serveur redémarré après 8 h)
-  const timer = setInterval(() => { flushDue().catch(() => {}); }, FLUSH_EVERY_MS);
+  // Une erreur inattendue est écrite dans la console, sans contenu (audit
+  // OPS-04 : avant, elle passait sans laisser de trace) ; les vérifications
+  // suivantes continuent
+  const failed = (task) => reportTaskError(ctx.config, task);
+  const timer = setInterval(() => { flushDue().catch(failed('notifications')); }, FLUSH_EVERY_MS);
   // À l'arrêt de Listo (server/index.js) : les groupes en attente partent
   // tout de suite, sans attendre leur minute ; au plus `limitMs` (Docker
   // laisse 10 s avant de forcer l'arrêt), puis l'arrêt continue quoi qu'il
@@ -1307,20 +1312,20 @@ export function createNotifier(ctx, { push = ctx.push, inbox = ctx.inbox } = {})
     let timeout;
     const late = new Promise((resolve) => { timeout = setTimeout(resolve, limitMs); timeout.unref?.(); });
     try {
-      await Promise.race([flushDue(0).catch(() => {}), late]);
+      await Promise.race([flushDue(0).catch(failed('notifications')), late]);
     } finally {
       clearTimeout(timeout);
     }
   }
   timer.unref?.();
   const digestTimer = setInterval(() => {
-    runDigest().catch(() => {});
-    runReminders().catch(() => {});
+    runDigest().catch(failed('digest'));
+    runReminders().catch(failed('reminders'));
   }, DIGEST_EVERY_MS);
   digestTimer.unref?.();
   const firstDigest = setTimeout(() => {
-    runDigest().catch(() => {});
-    runReminders().catch(() => {});
+    runDigest().catch(failed('digest'));
+    runReminders().catch(failed('reminders'));
   }, 5000);
   firstDigest.unref?.();
 

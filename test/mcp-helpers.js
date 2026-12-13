@@ -53,7 +53,7 @@ export async function raw(app, method, url, { body, headers = {}, text } = {}) {
   }
   const res = await fetch(app.base + url, init);
   const out = await res.text();
-  let json = null;
+  let json;
   try { json = JSON.parse(out); } catch { json = null; }
   return { status: res.status, body: json, text: out, headers: res.headers };
 }

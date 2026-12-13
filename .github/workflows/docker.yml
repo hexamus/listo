@@ -10,6 +10,11 @@
 # Chaque action est épinglée sur l'empreinte de son commit (SHA complet), avec
 # sa version en commentaire : une étiquette déplacée chez l'éditeur ne peut
 # pas changer ce qui s'exécute ici. Dependabot propose les nouvelles versions.
+#
+# Durcissement (audit CI-02, 13 décembre 2026) : le code récupéré ne garde
+# pas le jeton GitHub (persist-credentials: false) ; l'image publiée porte
+# son attestation d'origine (provenance : quel dépôt, quel commit, quel
+# workflow l'a construite) et la liste de ses composants (SBOM).
 
 name: Image Docker
 
@@ -32,6 +37,8 @@ jobs:
     steps:
       - name: Récupérer le code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Vérifier la présence du Dockerfile
         id: dockerfile
@@ -79,3 +86,6 @@ jobs:
             GIT_COMMIT=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # Attestation d'origine et liste des composants, publiées avec l'image
+          provenance: true
+          sbom: true

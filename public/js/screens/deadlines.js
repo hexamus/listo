@@ -320,7 +320,7 @@ export function renderDeadlines(onLeave) {
       canCheck
         ? h('button', { class: 'check', type: 'button', 'aria-pressed': 'false', 'aria-label': item.name, onClick: () => check(item) }, h('span', { class: 'check__box' }))
         : h('span', { class: 'check check--static', role: 'img', 'aria-label': t('echeances.lectureSeule') }, h('span', { class: 'check__box' })),
-      h('button', { class: 'item__body', type: 'button', 'aria-label': t('echeances.ouvrir', { name: item.name, details: spoken.join(', ') }), onClick: () => open(item) },
+      h('button', { class: 'item__body', type: 'button', speak: t('echeances.ouvrir', { name: item.name, details: spoken.join(', ') }), onClick: () => open(item) },
         h('span', { class: 'item__text' },
           h('span', { class: 'item__name' }, nameOf(item.name)),
           h('span', { class: 'item__meta' }, chips))));
@@ -373,7 +373,7 @@ export function renderDeadlines(onLeave) {
       canDone
         ? h('button', { class: 'check', type: 'button', 'aria-pressed': 'false', 'aria-label': t('echeances.carte.case', { name: card.title }), onClick: () => markDone(card) }, h('span', { class: 'check__box' }))
         : h('span', { class: 'check check--static', 'aria-hidden': 'true' }),
-      h('button', { class: 'item__body', type: 'button', 'aria-label': t('echeances.carte.ouvrir', { name: card.title, details: spoken.join(', ') }), onClick: () => openCard(card) },
+      h('button', { class: 'item__body', type: 'button', speak: t('echeances.carte.ouvrir', { name: card.title, details: spoken.join(', ') }), onClick: () => openCard(card) },
         h('span', { class: 'item__text' },
           h('span', { class: 'item__name' }, nameOf(card.title)),
           h('span', { class: 'item__meta' }, chips))));

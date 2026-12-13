@@ -38,7 +38,6 @@ const run = runAsUser;
 async function start(t, dbPath, masterKey) {
   const db = openDatabase(dbPath);
   const logs = [];
-  const hasUsers = db.prepare('SELECT COUNT(*) FROM users').pluck().get() > 0;
   const app = createApp({ db, config: { ...loadConfig({}), publicUrl: ORIGIN, dbPath }, masterKey, log: (l) => logs.push(l) });
   const server = app.listen(0);
   await once(server, 'listening');

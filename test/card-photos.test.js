@@ -77,7 +77,7 @@ async function household(t) {
   const upload = async (who, cardId, photoId = uuid(), body = jpeg()) => {
     const res = await fetch(`${app.base}/api/cards/${cardId}/photos/${photoId}`, { method: 'PUT', headers: headers(who, { 'content-type': 'image/jpeg' }), body });
     const text = await res.text();
-    let json = null;
+    let json;
     try { json = JSON.parse(text); } catch { json = null; }
     return { status: res.status, body: json, photoId };
   };
@@ -230,7 +230,7 @@ test('migration 60 : card_photos, historique gardé, types photo et unphoto acce
   db.close();
   const migrated = openDatabase(file);
   t.after(() => migrated.close());
-  assert.equal(schemaVersion(migrated), 65);
+  assert.equal(schemaVersion(migrated), 66);
   assert.deepEqual(migrated.prepare('SELECT id, type FROM card_events').all(), [{ id: 41, type: 'link' }]);
   for (const type of ['photo', 'unphoto']) migrated.prepare("INSERT INTO card_events (project_id, card_id, type, created_at) VALUES ('p', 'k', ?, 'x')").run(type);
   assert.ok(migrated.prepare('SELECT MAX(id) FROM card_events').pluck().get() > 41, 'numéros suivants après les anciens');

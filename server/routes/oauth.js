@@ -190,7 +190,7 @@ const consentError = (req, error) => (error.key ? req.t(error.key, error.params)
 // --- Écran « Autoriser un assistant IA » (session exigée, montée dans /api) ---
 export function oauthConsentRoutes(ctx) {
   const router = express.Router();
-  const { oauth, audit } = ctx;
+  const { oauth } = ctx;
 
   const findRequest = (req, res) => {
     const request = REQUEST_ID.test(req.params.id) ? oauth.findRequest(req.params.id) : null;

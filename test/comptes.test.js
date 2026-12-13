@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import Database from 'better-sqlite3';
-import { startTestApp, setupAdmin, addUser, login, databaseAt, tempDir, ORIGIN } from './helpers.js';
+import { startTestApp, setupAdmin, addUser, login, databaseAt, tempDir } from './helpers.js';
 import { connect, claude, data } from './mcp-helpers.js';
 import { MIGRATIONS, migrate, schemaVersion } from '../server/db.js';
 import { accountRole, roleColumns, directorySees, mayShareOwn, roleChangeProblem, isDiscreet, ROLES } from '../public/js/access.js';
@@ -130,7 +130,7 @@ test('migration 47 : colonne guest à 0 pour tous, rien d\'autre ne change ; la 
   migrate(db);
   t.after(() => db.close());
   assert.equal(schemaVersion(db), MIGRATIONS.length);
-  assert.equal(MIGRATIONS.length, 65);
+  assert.equal(MIGRATIONS.length, 66);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
   // (migrations 47 et 48 : guest, puis les fonctions autorisées, tout à 1)
   assert.deepEqual(after.map(({ guest, notes_allowed, projects_allowed, projects_create, mcp_allowed, lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, ...rest }) => rest), before);
@@ -145,7 +145,7 @@ test('migration 47 : colonne guest à 0 pour tous, rien d\'autre ne change ; la 
   assert.throws(() => db.prepare('UPDATE users SET guest = 2 WHERE id = 2').run(), /CHECK/);
   // Relancer les migrations ne refait rien
   migrate(db);
-  assert.equal(schemaVersion(db), 65);
+  assert.equal(schemaVersion(db), 66);
 });
 
 // --- Une seule lecture du rôle ---

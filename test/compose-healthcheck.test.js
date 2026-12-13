@@ -53,7 +53,7 @@ test('docker-compose.yml : comment couper le contrôle', () => {
 });
 
 test('guide fr et en : le contrôle de santé est expliqué', () => {
-  for (const file of ['public/js/help-content.js', 'public/js/help-en/installation.js']) {
+  for (const file of ['public/js/help-fr/installation.js', 'public/js/help-en/installation.js']) {
     const text = read(file);
     assert.ok(text.includes('`healthcheck:`') && text.includes('disable: true'), file);
   }

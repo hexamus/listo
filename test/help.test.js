@@ -16,6 +16,7 @@ import { matchRoute, ROUTES, setParentRule } from '../public/js/router.js';
 import { GUIDE, PERMISSIONS, PERMISSIONS_NOTE, ROLES, SERVER_NOTE, outline, numbered, parseInline, refLabel, blockTexts, searchGuide, plainText, helpFor } from '../public/js/help-content.js';
 import { resultsLabel } from '../public/js/search.js';
 import fr from '../public/js/i18n/fr.js';
+import { FRENCH_HELP_FILES } from './help-source.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -85,8 +86,9 @@ test('Réglages : une ligne « Aide » ; adresses #/aide et #/aide/<section> ; �
   assert.deepEqual(matchRoute('#/aide'), { name: 'help', params: {} });
   assert.deepEqual(matchRoute('#/aide/sauvegardes'), { name: 'helpSection', params: { section: 'sauvegardes' } });
   assert.ok(ROUTES.some((r) => r.name === 'help' && r.path === '/aide'));
-  assert.match(code('public/js/app.js'), /case 'help': mount\(\(\) => renderHelp\(\)\); break;/);
-  assert.match(code('public/js/app.js'), /case 'helpSection': mount\(\(\) => renderHelp\(params\.section\)\); break;/);
+  // Écran chargé à sa première ouverture (audit PERF-03)
+  assert.match(code('public/js/app.js'), /case 'help': mountWhenLoaded\(loadHelpScreen, \(\{ renderHelp \}\) => \(\) => renderHelp\(\)\); break;/);
+  assert.match(code('public/js/app.js'), /case 'helpSection': mountWhenLoaded\(loadHelpScreen, \(\{ renderHelp \}\) => \(\) => renderHelp\(params\.section\)\); break;/);
   assert.match(code('public/js/screens/claude-connections.js'), /navigate\('helpSection', \{ section: 'claude' \}\)/);
   assert.match(read('public/index.html'), /<symbol id="i-book"/);
   assert.match(read('public/index.html'), /<symbol id="i-layers"/);
@@ -181,7 +183,7 @@ test('aucun secret ni adresse réelle : seulement des exemples inventés ; vouvo
   // Pas de code de démarrage réel, ni de clé
   assert.doesNotMatch(text, /K7RM|BEGIN|sk-/);
   assert.doesNotMatch(text, /(?<!\p{L})(tu|ton|tes|ta)(?!\p{L})/iu, 'vouvoiement');
-  for (const file of ['public/js/help-content.js', 'public/js/screens/help.js']) assert.doesNotMatch(code(file), /innerHTML|insertAdjacentHTML|outerHTML/, file);
+  for (const file of [...FRENCH_HELP_FILES, 'public/js/screens/help.js']) assert.doesNotMatch(code(file), /innerHTML|insertAdjacentHTML|outerHTML/, file);
   // Les guillemets « » ne servent qu'aux libellés : un exemple prend “ ”
   assert.match(text, /“Ajoute du lait chez Leclerc dans la liste Samedi\.”/);
 });
@@ -535,7 +537,7 @@ test('chapitre « Notifications » : son sommaire (la page Notifications en prem
   // Dans la recherche du guide
   assert.ok(searchGuide('notification').chapters.some((c) => c.id === 'notifications'));
   // L'ancienne affirmation a disparu partout (guide, aide, site, documents)
-  const sources = ['public/js/help-content.js', 'docs/guide.md', 'site/index.html', 'README.md', 'SECURITY.md', 'docs/exploitation.md'];
+  const sources = [...FRENCH_HELP_FILES, 'docs/guide.md', 'site/index.html', 'README.md', 'SECURITY.md', 'docs/exploitation.md'];
   for (const file of sources) {
     assert.doesNotMatch(read(file), /pas de notification|aucune notification|sans notification|ne vous dérange/i, file);
   }
@@ -550,7 +552,7 @@ test('chapitre « Notifications » : son sommaire (la page Notifications en prem
 
 test('écran : le guide de la langue affichée (helpFor(getLocale()), lu à chaque affichage), renvois et « Qui peut quoi » compris', async (t) => {
   const screen = code('public/js/screens/help.js');
-  assert.match(screen, /import \{ helpFor, outline, numbered, parseInline, refLabel, searchGuide \} from '\.\.\/help-content\.js';/);
+  assert.match(screen, /import \{ helpFor, loadHelp, outline, numbered, parseInline, refLabel, searchGuide \} from '\.\.\/help-content\.js';/);
   assert.match(screen, /export function renderHelp\(sectionId = null\) \{\s*const help = helpFor\(getLocale\(\)\);\s*const \{ GUIDE, SERVER_NOTE \} = help;\s*const entries = outline\(GUIDE\);/);
   assert.match(screen, /refLabel\(part\.ref, GUIDE\)/);
   assert.match(screen, /searchGuide\(query, help\)/);
