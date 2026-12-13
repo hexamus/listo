@@ -1425,6 +1425,8 @@ Taille : 1 Mo en tout (dont 953 ko pour le programme WebAssembly, environ 420 ko
 
 **Service worker** : le lecteur n'est pas dans `APP_FILES` (rien n'est téléchargé à l'installation). Au premier scan, ses fichiers sont gardés dans un cache à part, `listo-vendor-zxing-wasm-3.1.4` (« copie gardée d'abord » : l'adresse contient la version), qui survit aux mises à jour de Listo ; il n'est effacé qu'au passage à une autre version du lecteur.
 
+**Chargement plus rapide** (13 décembre 2026) : `prepareReader()` (`barcode.js`) crée le worker et lui demande de préparer le lecteur dès l'appui sur un bouton « Scanner » (écran de scan et fiche d'un article), sans attendre : le téléchargement (la première fois) et la mise en route se font pendant la prise de photo, et `readBarcode` retrouve le même worker déjà prêt. Jamais au chargement d'un écran (qui ne scanne pas ne télécharge rien). Côté serveur, `public/vendor/` est servi avec `Cache-Control: public, max-age=31536000, immutable` (l'adresse contient la version, son contenu ne change jamais) ; tout le reste de `public/` garde `no-cache`. La compression (953 → 412 ko pour le `.wasm`) se règle dans le proxy (`application/wasm` dans `gzip_types`, voir le guide). Test : `test/scan-rapide.test.js`.
+
 **Mettre à jour le lecteur** (rare, et seulement avec l'accord du propriétaire) : refaire les étapes 1 à 3 avec la nouvelle version dans un nouveau dossier `public/vendor/zxing-wasm-<version>/`, supprimer l'ancien, mettre à jour le chemin dans `barcode-worker.js`, `VENDOR_PREFIX` et `VENDOR_CACHE` dans `sw.js`, les empreintes de ce document et de `test/scan-reader.test.js`, `NOTICE`, et changer le début de `VERSION` dans `sw.js`.
 
 ### À tester sur les téléphones

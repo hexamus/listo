@@ -452,9 +452,17 @@ export function createApp({
   // de suite. « no-cache » dit exactement cela (audit PERF-02) : en
   // production, « public, max-age=0 » arrivait réécrit en « no-store » (rien
   // gardé, tout retéléchargé), alors que « no-cache » de sw.js passait tel quel.
+  // Seule exception : le lecteur de codes-barres (public/vendor/), dont
+  // l'adresse contient la version (zxing-wasm-3.1.4) et dont le contenu ne
+  // change donc jamais à la même adresse : gardé un an par le navigateur
+  // (« immutable » : jamais redemandé), utile quand Listo n'est pas installé
+  // et que le service worker ne le garde pas déjà (13 décembre 2026).
+  const VENDOR_DIR = path.join(PUBLIC_DIR, 'vendor') + path.sep;
   app.use(express.static(PUBLIC_DIR, {
     cacheControl: false,
-    setHeaders: (res) => res.set('Cache-Control', 'no-cache'),
+    setHeaders: (res, filePath) => res.set('Cache-Control', filePath.startsWith(VENDOR_DIR)
+      ? 'public, max-age=31536000, immutable'
+      : 'no-cache'),
   }));
 
   // Adresse inconnue (hors API) : réponse courte en français

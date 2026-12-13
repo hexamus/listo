@@ -79,7 +79,9 @@ test('PERF-05 : rappels et historique lus par leurs index (migration 66) ; synch
 
 test('PERF-02 et PERF-04 : fichiers revalidés (no-cache) ; un seul script de démarrage dans la page', () => {
   const app = read('server/app.js');
-  assert.match(app, /express\.static\(PUBLIC_DIR, \{\s*cacheControl: false,\s*setHeaders: \(res\) => res\.set\('Cache-Control', 'no-cache'\),\s*\}\)/);
+  // no-cache pour tout, sauf le lecteur de codes-barres (public/vendor/,
+  // adresse versionnée, voir test/scan-rapide.test.js)
+  assert.match(app, /express\.static\(PUBLIC_DIR, \{\s*cacheControl: false,\s*setHeaders: \(res, filePath\) => res\.set\('Cache-Control', filePath\.startsWith\(VENDOR_DIR\)\s*\? 'public, max-age=31536000, immutable'\s*: 'no-cache'\),\s*\}\)/);
   const index = read('public/index.html');
   assert.equal(index.match(/<script /g).length, 2);
   assert.match(index, /<script src="\/js\/boot\.js"><\/script>/);

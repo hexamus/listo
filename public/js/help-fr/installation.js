@@ -108,6 +108,9 @@ export default {
           'Accès des assistants IA : ses adresses passent par le même hôte, sans réglage de plus. Elles doivent rester joignables depuis Internet ([[mcp-serveur]]).',
           'Pare-feu : n\'autoriser que l\'adresse de Nginx Proxy Manager à joindre le port 13300 ([[proxy]]).',
         ] },
+        { sub: 'Facultatif : compresser les fichiers' },
+        'Nginx Proxy Manager ne compresse au départ que les pages HTML. Pour que Listo s\'ouvre plus vite sur les téléphones (environ deux fois moins de données à télécharger, et le lecteur de codes-barres du mode scan passe de 950 à 410 ko), ajoutez cette ligne aux quatre ci-dessus. Une seule ligne `gzip_types` : nginx refuse la configuration si elle est écrite deux fois, et `text/html` n\'y va pas (il est déjà compressé).',
+        { code: 'gzip_types text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml application/wasm;' },
       ],
     },
     {
