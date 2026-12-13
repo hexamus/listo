@@ -331,7 +331,7 @@ test('Claude : read_list donne la répétition en clair ; set_checked fait reven
 // --- Écran (téléphone et ordinateur) ---
 
 test('écran : « Se répète » seulement avec l\'échéance, règle avec la date, coche et « Passer cette fois » avec « Annuler », texte sûr', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   // Champ affiché et caché avec l'échéance ; envoyé seulement si l'échéance est activée
   assert.match(list, /\[\[priorityField, withPriority\], \[dueField, withDue\], \[repeatField, withDue\], \[assignField, options\(\)\.assign\]\]/);
   assert.match(list, /if \(enabled\.due && repeat !== savedRepeat\) changes\.repeat = repeat;/);
@@ -355,7 +355,7 @@ test('écran : « Se répète » seulement avec l\'échéance, règle avec la da
   // Le calcul de la date est le même partout (repeat.js), avec la date du téléphone
   const actions = read('public/js/actions.js');
   assert.match(actions, /export const nextDueOf = \(item\) => \(repeatsNow\(item\) \? nextDue\(item\.repeat, item\.dueDate, todayKey\(\)\) : null\);/);
-  for (const file of ['public/js/repeat.js', 'public/js/screens/list.js', 'public/js/screens/deadlines.js', 'public/js/public.js']) {
+  for (const file of ['public/js/repeat.js', 'public/js/screens/list.js', 'public/js/screens/item-sheet.js', 'public/js/screens/deadlines.js', 'public/js/public.js']) {
     assert.doesNotMatch(read(file).replace(/\/\/.*$/gm, ''), /innerHTML|outerHTML|insertAdjacentHTML/, file);
   }
   // Icône identique dans le kit et dans l'application ; nouveau fichier dans le service worker

@@ -650,7 +650,7 @@ test('un seul contrôle des listes : listsRefusal (server/features.js), repris p
   assert.match(code('server/features.js'), /function listsRefusal\(userId\) \{/);
   assert.match(code('server/app.js'), /api\.use\(LIST_ROUTE_PATHS, requireLists\(ctx\)\);\s*api\.use\(listRoutes\(ctx\)\);/);
   assert.deepEqual(LIST_ROUTE_PATHS, ['/lists', '/items', '/suggestions', '/stores', '/aisles', '/push/mutes']);
-  const lists = code('server/lists.js');
+  const lists = (code('server/lists.js') + code('server/list-fields.js') + code('server/list-handlers.js'));
   assert.match(lists, /const refusal = features\.listsRefusal\(user\.id\);\s*if \(refusal\) throw new OpError\(403, refusal\);/);
   assert.match(lists, /if \(!features\.listsUsed\(user\.id\)\) \{\s*return syncBody\(/);
   assert.match(code('server/notify.js'), /const refusal = features\.listsRefusal\(userId\);/);

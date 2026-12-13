@@ -416,7 +416,7 @@ test('TEST FORT : ce que reçoit la destinataire (lecture, synchronisation, temp
 });
 
 test('écrans : visiteurs marqués « (lien public) » et retirés par le gestionnaire ; page publique : boutons, prénom gardé pour ce lien, annonces ; avertissement sur le destinataire', () => {
-  const list = code('public/js/screens/list.js');
+  const list = (code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js'));
   assert.match(list, /const participantLabel = \(p\) => \(p\.viaLink \? t\('liste\.envies\.visiteur', \{ name: p\.displayName \}\) : p\.displayName\);/);
   assert.equal(fr['liste.envies.visiteur'], '{name} (lien public)');
   assert.match(list, /p\.viaLink \? actions\.removeWishVisitor\(item\.id, p\.visitorId\) : actions\.removeWishParticipant\(item\.id, p\.userId\)/);

@@ -122,7 +122,7 @@ test('annulation : les actions inverses sont les opérations habituelles (file d
   assert.match(actions, /export function restoreItem\(itemId\) \{\s*const old = app\.data\.trash\.get\(itemId\);\s*return perform\(\{ type: 'item\.restore', itemId, \.\.\.\(old\?\.checked \? parentNextDueOf\(old\) : \{\}\) \}\);\s*\}/);
   assert.match(actions, /export function checkItem\(item, checked\) \{\s*const next = checked \? nextDueOf\(item\) : null;\s*return perform\(\{ type: 'item\.check', itemId: item\.id, checked, \.\.\.\(next \? \{ nextDue: next \} : \{\}\), \.\.\.\(checked \? parentNextDueOf\(item\) : \{\}\) \}\);\s*\}/);
   // Ce qui est noté : suppression, cochage, modification (jamais un ajout, une photo, une réservation)
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   // (5 : suppression, cochage, modification, et pour une tâche qui se
   // répète, son cochage et « Passer cette fois », notés comme une
   // modification de l'échéance)
@@ -184,7 +184,7 @@ test('raccourcis : ils n\'appuient que sur des boutons présents ; rien pour un 
   assert.match(keys, /if \(!visible\(field\)\) return false; \/\/ lecture seule : pas de champ d'ajout/);
   assert.doesNotMatch(keys, /reserv/i);
   // Ces boutons n'existent que pour qui a le droit (étape 1)
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /const slide = h\('div', \{ class: 'swipe__slide' \}, \.\.\.itemContent\(item, meta\), extra, pc \? rowActions\(item\) : null\);/);
   assert.match(list, /canEdit && mayCheck\(view\?\.list\) \? h\('button', \{\s*class: 'check',/);
   // Menu de la ligne : les mêmes boutons, sinon « Voir la fiche »

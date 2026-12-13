@@ -57,12 +57,12 @@ test('règles partagées : bénéficiaire, gestionnaire, « reçu »', () => {
 });
 
 test('écran : réservation montrée seulement si la copie en contient ; lien sûr ; boutons de 44 px ; aucun innerHTML', () => {
-  const list = code('public/js/screens/list.js');
+  const list = (code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js'));
   assert.match(list, /const reservation = item\.checked \? null : view\?\.reservations\?\.get\(item\.id\);/, 'souhait reçu : plus de réservation affichée');
   assert.match(list, /const reservationText = \(reservation\) => t\('liste\.envies\.reservePar', \{ names: namesList\(participantNames\(reservation\)\) \}\);/);
   assert.equal(fr['liste.envies.reservePar'], 'Réservé par {names}');
   assert.match(list, /el\.hidden = !reservations \|\| latest\.checked;/);
-  assert.match(list, /function reservationBlock\(item\) \{\s*if \(!view\?\.reservations\) return null;/);
+  assert.match(list, /function reservationBlock\(item\) \{\s*if \(!screen\.view\?\.reservations\) return null;/);
   assert.match(list, /h\('a', \{ class: 'btn btn--secondary btn--sm', href: safe, target: '_blank', rel: 'noopener noreferrer' \}/);
   assert.match(list, /const safe = cleanLink\(link \?\? ''\);/);
   // Réservation : en ligne seulement (jamais par la file d'attente)
@@ -72,7 +72,7 @@ test('écran : réservation montrée seulement si la copie en contient ; lien s�
   // Boutons pleine largeur (.btn, 44 px du kit)
   assert.match(read('public/css/listo.css'), /\.btn \{[^}]*min-height: var\(--tap\);/);
   assert.match(read('public/css/listo.css'), /\.btn--sm \{ min-height: var\(--tap-min\);/);
-  for (const file of ['public/js/screens/list.js', 'public/js/screens/list-form.js', 'public/js/screens/share-picker.js', 'public/js/screens/share-panel.js', 'public/js/wishes.js']) {
+  for (const file of ['public/js/screens/list.js', 'public/js/screens/item-sheet.js', 'public/js/screens/list-form.js', 'public/js/screens/share-picker.js', 'public/js/screens/share-panel.js', 'public/js/wishes.js']) {
     assert.doesNotMatch(code(file), /innerHTML|insertAdjacentHTML|outerHTML/, file);
   }
   // Formulaire : « Pour qui ? » seulement pour les envies, fixé ensuite
@@ -117,7 +117,7 @@ test('formulaire : une liste de courses ou de tâches peut devenir une liste d\'
   assert.match(form, /if \(listType !== savedType && !convert\) switches\.listType = listType;/);
   assert.match(read('public/js/actions.js'), /export async function convertToWishes\(listId, body\) \{\s*await post\(`\/api\/lists\/\$\{encodeURIComponent\(listId\)\}\/wishes`, body\);\s*await refreshData\(\{ quiet: true \}\);/);
   // Liste d'envies : pas de quantité affichée (gardée en base)
-  const list = code('public/js/screens/list.js');
+  const list = (code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js'));
   assert.match(list, /item\.quantity && !isWishList\(view\?\.list\) \? h\('span', \{ class: 'item__qty' \}, item\.quantity\) : null\)/);
   assert.match(list, /it\.quantity && !wishes \? value\(t\('liste\.fiche\.quantite'\), it\.quantity\) : null,/);
   assert.equal(fr['liste.fiche.quantite'], 'Quantité');

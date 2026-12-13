@@ -164,11 +164,11 @@ test('assistants IA : un seul vocabulaire (mots, { minutes_before }, { days_befo
 });
 
 test('garde-fou : une seule liste de rappels (reminders.js) ; tâches, cartes, rendez-vous et assistants IA la lisent', () => {
-  for (const file of ['public/js/due-time.js', 'public/js/appointments.js', 'public/js/projects.js', 'public/js/screens/list.js', 'public/js/screens/project-card.js', 'public/js/screens/appointment.js']) {
+  for (const file of ['public/js/due-time.js', 'public/js/appointments.js', 'public/js/projects.js', 'public/js/screens/list.js', 'public/js/screens/item-sheet.js', 'public/js/screens/project-card.js', 'public/js/screens/appointment.js']) {
     const code = read(file);
     assert.doesNotMatch(code, /\bREMINDERS\b|APPOINTMENT_REMINDERS|\b1440\b/, `${file} : une liste de rappels à lui`);
   }
-  for (const file of ['public/js/screens/list.js', 'public/js/screens/project-card.js', 'public/js/screens/appointment.js']) {
+  for (const file of ['public/js/screens/item-sheet.js', 'public/js/screens/project-card.js', 'public/js/screens/appointment.js']) {
     assert.match(read(file), /from '\.\/reminders-field\.js'/, `${file} : le même champ « Rappel »`);
   }
   for (const file of ['server/mcp-tools.js', 'server/mcp-projects.js', 'server/mcp-agenda.js']) {

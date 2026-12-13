@@ -178,7 +178,7 @@ test('écran : même feuille pour magasin et rayon, dernière ligne des choix, h
   assert.match(module, /t\('reference\.choisirExistant', \{ name: existing\.name \}\)/);
   assert.equal(fr['reference.choisirExistant'], 'Choisir « {name} »');
   assert.doesNotMatch(module, /innerHTML|\.focus\(|autofocus/);
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /create: \{ kind: 'aisle', text: t\('liste\.choix\.nouveauRayon'\) \}/);
   assert.match(list, /create: \{ kind: 'store', text: t\('liste\.choix\.nouveauMagasin'\) \}/);
   assert.equal(fr['liste.choix.nouveauRayon'], 'Nouveau rayon…');

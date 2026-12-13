@@ -103,7 +103,7 @@ test('choix gardé par liste (listo-tri-liste-<id>) ; rien ou valeur invalide �
 });
 
 test('écran d\'une liste : bouton « Trier la liste » dès qu\'il y a un choix (toujours pour les courses), choix exclusif coché', () => {
-  const source = fs.readFileSync(new URL('../public/js/screens/list.js', import.meta.url), 'utf8');
+  const source = (fs.readFileSync(new URL('../public/js/screens/list.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../public/js/screens/item-sheet.js', import.meta.url), 'utf8'));
   assert.match(source, /iconButton\('az', t\('liste\.tri\.bouton'\), \(\) => openSortMenu\(\)\)/);
   assert.equal(fr['liste.tri.bouton'], 'Trier la liste');
   // Courses : toujours (par rayon / alphabétique) ; ailleurs : seulement s'il y a un choix

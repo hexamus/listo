@@ -84,11 +84,11 @@ test('surlignage au bon endroit, accents compris (le texte affiché garde ses ac
 });
 
 test('écran : le texte trouvé est posé comme texte dans <mark class="hit">, jamais comme du HTML', () => {
-  for (const file of ['public/js/search.js', 'public/js/search-row.js', 'public/js/screens/list.js', 'public/js/screens/lists.js']) {
+  for (const file of ['public/js/search.js', 'public/js/search-row.js', 'public/js/screens/list.js', 'public/js/screens/item-sheet.js', 'public/js/screens/lists.js']) {
     assert.doesNotMatch(read(file), /innerHTML|outerHTML|insertAdjacentHTML|document\.write/, file);
   }
   const mark = /highlightParts\((name|name), (search\.value|query)\)\.map\(\(part\) => \(part\.hit \? h\('mark', \{ class: 'hit' \}, part\.text\) : part\.text\)\)/;
-  assert.match(read('public/js/screens/list.js'), mark);
+  assert.match((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), mark);
   assert.match(read('public/js/screens/lists.js'), mark);
   // Mise en évidence : gras ET souligné, jamais la couleur seule
   const css = read('public/css/listo.css');
@@ -156,7 +156,7 @@ test('repli mémorisé intact : la recherche ouvre les groupes sans rien enregis
   // À l'écran : pendant la recherche, l'en-tête d'un groupe n'a pas de bouton
   // de repli (et ne lit ni n'écrit l'état mémorisé) ; la zone des cochés est
   // ouverte sans être mémorisée, ses actions masquées, hors de « Tout replier »
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /function foldableGroup\(list, group, name, lead = null\) \{\s*if \(searching\(\)\) return resultGroup\(group, name, lead\);\s*const key/);
   const resultGroup = list.slice(list.indexOf('function resultGroup('), list.indexOf('function noResults('));
   assert.doesNotMatch(resultGroup, /folded|saveFoldedGroups|aisle__toggle|aria-expanded/);
@@ -181,7 +181,7 @@ test('nombre de résultats : singulier et pluriel', () => {
   assert.equal(listsLabel(1), '1 liste');
   assert.equal(listsLabel(3), '3 listes');
   // Annoncé aux lecteurs d'écran
-  assert.match(read('public/js/screens/list.js'), /const searchMeta = h\('p', \{ class: 'search-meta', role: 'status' \}\);/);
+  assert.match((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), /const searchMeta = h\('p', \{ class: 'search-meta', role: 'status' \}\);/);
   assert.match(read('public/js/screens/lists.js'), /const searchMeta = h\('p', \{ class: 'search-meta', role: 'status' \}\);/);
 });
 
@@ -206,7 +206,7 @@ test('droits inchangés : un invité en lecture seule peut chercher ; rien n\'es
   assert.equal(canEditList(list), false);
   assert.equal(filterListView(computeListView(state, 'c'), 'lait').count, 4, 'même résultat en lecture seule');
   // Le champ ne dépend pas du droit (seul « rien à chercher » le masque)
-  const screen = read('public/js/screens/list.js');
+  const screen = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(screen, /const search = createSearchRow\(content, \{\s*label: t\('liste\.recherche\.label'\),/);
   assert.equal(fr['liste.recherche.label'], 'Rechercher dans la liste');
   assert.doesNotMatch(screen.slice(screen.indexOf('const search = createSearchRow('), screen.indexOf('const menuButton')), /canEdit|editable/);
@@ -227,7 +227,7 @@ test('recherche vidée au changement de liste ou en quittant l\'écran (état pr
   const row = read('public/js/search-row.js');
   const topLevel = row.split('\n').filter((line) => /^(let|var|const) /.test(line));
   assert.deepEqual(topLevel, [], 'aucune variable de module');
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   const body = list.slice(list.indexOf('export function renderList(listId, onLeave) {'));
   assert.ok(body.indexOf('const search = createSearchRow(') > 0, 'champ créé à chaque ouverture d\'une liste');
   const home = read('public/js/screens/lists.js');
@@ -257,15 +257,15 @@ test('champ : curseur seulement après la loupe ; touche « rechercher », croix
   assert.match(read('public/js/screens/deadlines.js'), /onPointerdown: search\.keepFocus\.pointerdown,\s*onMousedown: search\.keepFocus\.mousedown,\s*onClick: \(\) => search\.clear\(\),\s*\}, t\('echeances\.recherche\.effacer'\)\)/);
   assert.equal(fr['echeances.recherche.effacer'], 'Effacer la recherche');
   // Liste : texte du dictionnaire
-  assert.match(read('public/js/screens/list.js'), /onPointerdown: search\.keepFocus\.pointerdown,\s*onMousedown: search\.keepFocus\.mousedown,\s*onClick: \(\) => search\.clear\(\),\s*\}, t\('liste\.recherche\.effacer'\)\)/);
+  assert.match((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), /onPointerdown: search\.keepFocus\.pointerdown,\s*onMousedown: search\.keepFocus\.mousedown,\s*onClick: \(\) => search\.clear\(\),\s*\}, t\('liste\.recherche\.effacer'\)\)/);
   assert.equal(fr['liste.recherche.effacer'], 'Effacer la recherche');
   // « Mes listes » : téléphone et ordinateur, texte du dictionnaire
   const lists = read('public/js/screens/lists.js');
   assert.equal(lists.match(/onPointerdown: search\.keepFocus\.pointerdown,\s*onMousedown: search\.keepFocus\.mousedown,\s*onClick: \(\) => search\.clear\(\),\s*\}, t\('listes\.recherche\.effacer'\)\)/g).length, 2);
   assert.equal(fr['listes.recherche.effacer'], 'Effacer la recherche');
   // Aucune loupe dans les barres du haut : la loupe est en bas à droite
-  for (const file of ['public/js/screens/list.js', 'public/js/screens/lists.js', 'public/js/screens/deadlines.js']) assert.doesNotMatch(read(file), /iconButton\('search'/, file);
-  assert.match(read('public/js/screens/list.js'), /const loupe = pc \? null : loupeButton\(\);/);
+  for (const file of ['public/js/screens/list.js', 'public/js/screens/item-sheet.js', 'public/js/screens/lists.js', 'public/js/screens/deadlines.js']) assert.doesNotMatch(read(file), /iconButton\('search'/, file);
+  assert.match((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), /const loupe = pc \? null : loupeButton\(\);/);
   assert.match(read('public/js/screens/lists.js'), /tabBar\(\)\.loupe\.set\(search\.loupe\);/);
   // Agenda : la loupe sert la vue « Liste » seulement (pas le calendrier)
   assert.match(read('public/js/screens/deadlines.js'), /if \(!pc\) tabBar\(\)\.loupe\.set\(view === 'list' \? search\.loupe : null\);/);

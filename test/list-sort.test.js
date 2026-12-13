@@ -100,6 +100,6 @@ test('à l\'intérieur d\'une liste : ordre alphabétique inchangé, aucun bouto
     { id: 'i3', listId: 'a', name: 'Œufs', updatedAt: at(5) },
   ]);
   assert.deepEqual(computeListView(s, 'a').groups.flatMap((g) => g.items.map((i) => i.name)), ['ananas', 'Œufs', 'Pommes']);
-  const listScreen = fs.readFileSync(new URL('../public/js/screens/list.js', import.meta.url), 'utf8');
+  const listScreen = (fs.readFileSync(new URL('../public/js/screens/list.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../public/js/screens/item-sheet.js', import.meta.url), 'utf8'));
   assert.equal(/listSort|LIST_SORT|sortControl/.test(listScreen), false);
 });

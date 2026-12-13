@@ -465,7 +465,7 @@ test('listes : rien n\'est ajouté sans « + » ou Entrée ; « + » pendant l\'
   // Le bouton ne prend pas le focus à l'appui
   assert.match(ui, /onMousedown: \(event\) => event\.preventDefault\(\),/);
   // L'écran de la liste : « + » et Entrée finissent l'écoute, puis ajoutent ce qui est dans le champ
-  const screen = code('public/js/screens/list.js');
+  const screen = (code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js'));
   assert.match(screen, /const plus = taps\.button\(\(\) => \{\s*dictation\.commit\(\);\s*return input\.value\.trim\(\) \? addTyped\(input\.value\) : openHabitual\(\);\s*\}, \{ persistent: true \}\);/);
   assert.match(screen, /addForm\.addEventListener\('submit', \(event\) => \{\s*event\.preventDefault\(\);\s*dictation\.commit\(\);\s*addTyped\(input\.value\);/);
   // Le micro est dans le champ, avant « Scanner » et « + » ; écran quitté : écoute abandonnée

@@ -73,7 +73,7 @@ test('un seul composant : champ caché accept="image/*" sans capture, ouvert dan
 });
 
 test('tous les points d\'entrée utilisent le même composant', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   const scan = read('public/js/screens/scan.js');
   // Feuille de l'article : photo (« Ajouter une photo » / « Changer la photo ») et code-barres
   assert.match(list, /const photoPicker = createImagePicker\(\(file\) => sendPhoto\(file\), \{ title: byKind\(kind, \{ shopping: t\('liste\.photo\.titre\.courses'\), tasks: t\('liste\.photo\.titre\.taches'\), wishes: t\('liste\.photo\.titre\.envies'\) \}\) \}\);/);

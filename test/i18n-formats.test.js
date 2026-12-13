@@ -99,7 +99,7 @@ test('formats : prix en français et en dollars américains ; saisie d\'un prix'
   assert.equal(parsePrice('1 234,90 €'), 123490);
   // Tous les prix affichés passent par formatMoney (wishes.js) : aucun
   // prix écrit à la main dans les écrans
-  for (const file of ['public/js/screens/list.js', 'public/js/public.js', 'public/js/format.js']) {
+  for (const file of ['public/js/screens/list.js', 'public/js/screens/item-sheet.js', 'public/js/public.js', 'public/js/format.js']) {
     assert.ok(!/toFixed\(2\)/.test(read(file)), `${file} : prix écrit à la main`);
   }
 });

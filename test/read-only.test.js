@@ -259,7 +259,7 @@ test('migration 12 : les membres existants gardent la modification ; ensuite, le
 });
 
 test('une seule fonction décide : canEdit, utilisée par les opérations, les photos et le mode scan', () => {
-  const lists = fs.readFileSync(new URL('../server/lists.js', import.meta.url), 'utf8');
+  const lists = (fs.readFileSync(new URL('../server/lists.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../server/list-fields.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../server/list-handlers.js', import.meta.url), 'utf8'));
   assert.equal((lists.match(/export function canEdit\(/g) ?? []).length, 1);
   assert.match(lists, /function requireEdit\(user, row\) \{\s*if \(isArchived\(row\)\) throw new OpError\(403, ARCHIVED\);\s*if \(!canEdit\(user, row\)\) throw new OpError\(403, READ_ONLY\);/);
   for (const op of ['list.removeChecked', 'list.uncheckAll', 'item.create']) assert.match(lists, new RegExp(`'${op.replace('.', '\\.')}'\\(user, op\\) \\{\\s*const list = listForEditor\\(`), op);

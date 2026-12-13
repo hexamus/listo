@@ -84,7 +84,7 @@ test('mêmes nombres que la carte de « Listes » : sous-tâches comprises, supp
 });
 
 test('écran d\'une liste : compteur construit avec listProgress, phrase de la carte, jamais innerHTML', () => {
-  const list = code('public/js/screens/list.js');
+  const list = (code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js'));
   assert.match(list, /const \{ remaining, total \} = list \? listProgress\(app\.data, listId\) : \{ remaining: 0, total: 0 \};/);
   // Liste vide (ou introuvable, ou pas encore chargée) : pas de compteur
   assert.match(list, /progress\.hidden = total === 0;\s*if \(total === 0\) return;/);
@@ -108,7 +108,7 @@ test('écran d\'une liste : compteur construit avec listProgress, phrase de la c
 });
 
 test('ordinateur : « À jour » sur la ligne du titre, avant « Partager » ; le compteur ouvre la ligne du dessous', () => {
-  const list = code('public/js/screens/list.js');
+  const list = (code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js'));
   assert.match(list, /h\('header', \{ class: 'pc-head' \},\s*h\('div', \{ class: 'pc-head__main' \}, title, sub\),\s*syncPill\(\(\) => refreshData\(\{ full: true \}\)\),\s*shareSlot,\s*search\.field,\s*menuButton\),/);
   assert.match(list, /h\('div', \{ class: 'pc-tools' \}, progress, searchMeta,\s*h\('div', \{ class: 'pc-tools__end' \}, sortButton, foldAll\)\),/);
   // Une seule pastille par écran (ordinateur : dans l'en-tête ; téléphone : sous le titre)
@@ -116,7 +116,7 @@ test('ordinateur : « À jour » sur la ligne du titre, avant « Partager » ; l
 });
 
 test('téléphone : la pastille reste sous le titre, le compteur juste après, « Tout replier » à droite sur la même ligne', () => {
-  const list = code('public/js/screens/list.js');
+  const list = (code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js'));
   // Pastille qui se réduit à son icône quand la place manque (fitPill, ui.js)
   assert.match(list, /statusbar\.classList\.add\('statusbar--progress'\);\s*replace\(statusbar, syncPill\(\(\) => refreshData\(\{ full: true \}\), \{ inBar: true \}\), progress, foldAll\);/);
   const css = read('public/css/app.css');

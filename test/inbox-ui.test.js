@@ -152,7 +152,7 @@ test('réglages communs à la page et au téléphone : catégories toujours là,
   const push = code('public/js/push.js');
   assert.match(push, /return remember\(await get\(user\.push \? '\/api\/push' : '\/api\/push\/settings'\)\);/);
   assert.doesNotMatch(code('public/js/screens/notes.js'), /app\.user\?\.push/);
-  assert.doesNotMatch(code('public/js/screens/list.js'), /app\.user\?\.push/, 'rappel proposé même sans LISTO_PUSH');
+  assert.doesNotMatch((code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js')), /app\.user\?\.push/, 'rappel proposé même sans LISTO_PUSH');
   assert.equal(fr['notifications.compte.note'], 'Ces réglages valent pour la page Notifications et pour tous vos appareils.');
   assert.match(fr['notifications.etat.serveurCoupe'], /La page Notifications \(cloche de l'Accueil\) fonctionne quand même\./);
 });

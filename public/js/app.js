@@ -8,7 +8,7 @@ import { get, post, putPhoto, deletePhoto, putCardPhoto, onSessionProblem, ApiEr
 import { startRouter, navigate, closeOverlays, setParentRule } from './router.js';
 import { parentTarget } from './parents.js';
 import { applyTheme, savedTheme } from './theme.js';
-import { setLocale, setCurrency, resolveLocale, t } from './i18n.js';
+import { setLocale, loadLocale, setCurrency, resolveLocale, t } from './i18n.js';
 import { setTranslator } from './search.js';
 import { emptyState, loadSync, mergeSync, toSnapshot, fromSnapshot, isTooOld, applyOp, newsTotal, canEditList, loadInbox, inboxRowsFor } from './store.js';
 import { createQueue } from './queue.js';
@@ -213,10 +213,13 @@ function writeInstallation({ lang, currency }) {
 // Langue des écrans : celle choisie par le compte, sinon celle du
 // navigateur, sinon celle de l'installation (une langue complète, sinon le
 // français) ; posée aussi sur <html lang> pour les lecteurs d'écran.
-// À appeler avant d'afficher un écran.
-export function applyLanguage() {
+// À appeler (et attendre) avant d'afficher un écran : les textes d'une
+// autre langue que le français sont chargés à ce moment (loadLocale).
+export async function applyLanguage() {
   const browser = navigator.languages?.length ? navigator.languages : [navigator.language];
-  const locale = setLocale(resolveLocale([app.user?.locale, ...browser, app.lang]));
+  const wanted = resolveLocale([app.user?.locale, ...browser, app.lang]);
+  await loadLocale(wanted);
+  const locale = setLocale(wanted);
   document.documentElement.lang = locale;
   setCurrency(app.currency);
   return locale;
@@ -605,10 +608,10 @@ setInterval(() => {
 // --- Session ---
 
 // Appelée après une connexion réussie (ou un changement de mot de passe imposé)
-export function loggedIn(user) {
+export async function loggedIn(user) {
   app.user = user;
   app.setupNeeded = false;
-  applyLanguage(); // la langue du compte remplace celle du navigateur
+  await applyLanguage(); // la langue du compte remplace celle du navigateur
   if (user.mustChangePassword || user.mustSetupTwoFactor) {
     show(app.route);
     return;
@@ -1149,7 +1152,7 @@ async function start() {
       return;
     }
   }
-  applyLanguage();
+  await applyLanguage();
   if (app.user && !app.user.mustChangePassword && !app.user.mustSetupTwoFactor) {
     await openAccount(app.user);
     refreshData({ quiet: true, full: true });

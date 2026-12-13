@@ -77,7 +77,7 @@ test('choix gardé sur l\'appareil, pour chaque liste ; affichés au départ ; o
 });
 
 test('écran : entrée du menu ⋮ pour une liste de tâches, bandeau, vue sans les terminés', () => {
-  const list = code('public/js/screens/list.js');
+  const list = (code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js'));
   assert.match(list, /hidesDone\(view\.list\) \? \{\s*icon: hideDone \? 'eye' : 'eye-off',\s*label: t\(hideDone \? 'liste\.termines\.afficher' : 'liste\.termines\.masquer'\)/);
   assert.match(list, /const hiding = hideDone && hidesDone\(list\);/);
   assert.match(list, /const base = hiding \? withoutDone\(view\) : view;/);
@@ -90,7 +90,7 @@ test('écran : entrée du menu ⋮ pour une liste de tâches, bandeau, vue sans 
 });
 
 test('note d\'un élément : deux lignes au plus dans la liste seulement (la fiche et la page publique la montrent entière)', () => {
-  assert.match(code('public/js/screens/list.js'), /h\('span', \{ class: 'item__note item__note--clamp' \}, item\.note\)/);
+  assert.match((code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js')), /h\('span', \{ class: 'item__note item__note--clamp' \}, item\.note\)/);
   assert.doesNotMatch(code('public/js/public.js'), /item__note--clamp/);
   for (const file of ['public/css/listo.css', 'design/listo.css']) {
     const css = code(file);

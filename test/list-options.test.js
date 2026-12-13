@@ -288,13 +288,13 @@ test('téléphone : options d\'une liste, tri proposé, tri mémorisé indisponi
   const on = computeListView(state, 'l', { sort: 'priority' });
   assert.deepEqual(on.groups.map((g) => g.label), ['Priorité élevée', 'Priorité basse']);
   // Mémoire du tri : lue, jamais effacée par le repli sur l'alphabétique
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /const activeSort = \(\) => effectiveSort\(currentList\(\), itemSort\);/);
   assert.doesNotMatch(list, /saveItemSort\(listId, 'alpha'\)|removeItem/);
 });
 
 test('écran : champ, pastilles, fiche à consulter et option de tri masqués quand le réglage est désactivé', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   // Pastilles de la ligne (dont « En retard ») : seulement ce qui est activé
   assert.match(list, /const options = listOptions\(view\?\.list\);\s*if \(!options\.priority && !options\.due && !options\.assign\) return \{ chips: \[\], spoken: '' \};/);
   assert.match(list, /const priority = options\.priority \? priorityChip\(item\.priority\) : null;/);

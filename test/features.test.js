@@ -254,11 +254,11 @@ test('ni les assistants IA, ni le lien public ne voient ce réglage ; seul serve
   // novembre 2026, docs/cadrage-comptes.md 6.1) et change ses cases par
   // server/features.js (setAllowed, initAllowed)
   assert.doesNotMatch(read('server/routes/admin-users.js'), /notes_enabled|projects_enabled|account\.features|featuresFor/);
-  for (const file of ['server/lists.js', 'server/auth.js', 'server/routes/me.js']) assert.doesNotMatch(read(file), /notes_enabled/, file);
+  for (const file of ['server/lists.js', 'server/list-fields.js', 'server/list-handlers.js', 'server/auth.js', 'server/routes/me.js']) assert.doesNotMatch(read(file), /notes_enabled/, file);
   const service = read('server/features.js');
   assert.match(service, /const COLUMNS = \{ deadlines: 'deadlines_enabled', lists: 'lists_enabled', notes: 'notes_enabled', projects: 'projects_enabled', dictation: 'dictation_enabled' \};/);
   // Le compte vient toujours de la session (user.id), jamais de l'opération
-  assert.match(read('server/lists.js'), /'account\.features'\(user, op\) \{\s*const \{ id, type, \.\.\.change \} = op;\s*const \{ problem, status, changed \} = features\.setFeatures\(user\.id, change\);\s*if \(problem\) throw new OpError\(status \?\? 400, problem\);\s*if \(changed\) changedForMe\(null\);/);
+  assert.match((read('server/lists.js') + read('server/list-fields.js') + read('server/list-handlers.js')), /'account\.features'\(user, op\) \{\s*const \{ id, type, \.\.\.change \} = op;\s*const \{ problem, status, changed \} = features\.setFeatures\(user\.id, change\);\s*if \(problem\) throw new OpError\(status \?\? 400, problem\);\s*if \(changed\) changedForMe\(null\);/);
   // Dans le cahier des charges : les futurs outils MCP des notes refuseront
   assert.match(read('docs/cahier-des-charges.md'), /outils MCP des notes devront refuser quand la personne a désactivé les notes/);
 });

@@ -141,5 +141,5 @@ test('phrases entières : une par sorte de liste, aucun article glissé dans une
   assert.equal(wishForLabel({ forName: 'Léa' }, { inline: true }), 'pour Léa');
   assert.equal(wishForLabel({ isBeneficiary: true }, { inline: true }), 'pour vous');
   assert.equal(wishForLabel({}, { inline: true }), 'Envies');
-  assert.doesNotMatch(read('public/js/screens/list.js'), /\.replace\(\/\^Pour \//);
+  assert.doesNotMatch((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), /\.replace\(\/\^Pour \//);
 });

@@ -325,7 +325,7 @@ test('copie locale : nouveautés gardées (hors ligne), « vu » et sourdine app
 });
 
 test('écran : halo gardé pendant la visite (jusqu\'au toucher de la ligne), absent à la visite suivante ; repère monté seulement à l\'écran', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   const body = list.slice(list.indexOf('export function renderList('));
   // La mémoire du halo appartient à l'écran ouvert : une nouvelle visite repart de zéro
   assert.match(body, /const visitNews = new Map\(\); \/\/ id de l'élément -> \{ kind, by \}/);

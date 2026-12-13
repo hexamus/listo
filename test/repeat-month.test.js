@@ -77,7 +77,7 @@ test('Claude : month_week (first … last) avec un jour ; refus des formes inval
 });
 
 test('écran : « Un jour du mois » ou « Un jour de la semaine », rang et jour proposés depuis l\'échéance', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /h\('option', \{ value: 'day' \}, t\('liste\.fiche\.repete\.mode\.jourMois\.choix'\)\),\s*h\('option', \{ value: 'week' \}, t\('liste\.fiche\.repete\.mode\.jourSemaine\.choix'\)\)\);/);
   assert.equal(fr['liste.fiche.repete.mode.jourMois.choix'], 'Un jour du mois (le 5)');
   assert.equal(fr['liste.fiche.repete.mode.jourSemaine.choix'], 'Un jour de la semaine (le 1er lundi)');

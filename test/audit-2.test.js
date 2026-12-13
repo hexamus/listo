@@ -38,7 +38,7 @@ test('A11Y-03 : chaque bouton « ⋮ » qui ouvre un menu passe par asMenuButton
   }
   assert.ok(checked >= 12, `trop peu de boutons « ⋮ » trouvés (${checked})`);
   // Le tri d'une liste ouvre aussi un menu
-  assert.match(read('public/js/screens/list.js'), /asMenuButton\(sortButton\);/);
+  assert.match((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), /asMenuButton\(sortButton\);/);
 });
 
 test('A11Y-04 : le menu de gauche ne met aucun titre avant le titre de l\'écran (groupes en paragraphes)', () => {
@@ -67,7 +67,7 @@ test('PERF-05 : rappels et historique lus par leurs index (migration 66) ; synch
   // Les requêtes telles qu'elles sont écrites dans le serveur
   const reminderTasks = read('server/notify.js').match(/reminderTasks: db\.prepare\(`([^`]+)`\)/)[1];
   assert.match(plan(reminderTasks, { from: '2026-12-01', to: '2026-12-09' }), /SEARCH items USING INDEX items_reminders_due/);
-  const lists = read('server/lists.js');
+  const lists = (read('server/lists.js') + read('server/list-fields.js') + read('server/list-handlers.js'));
   const syncHistory = lists.match(/syncHistory: db\.prepare\('([^']+)'\)/)[1];
   assert.match(plan(syncHistory, ['2026-12-01', '2026-12-01']), /item_history_hidden/);
   // changesSince ne prépare plus de requête à chaque appel (ni une par liste)

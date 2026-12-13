@@ -99,7 +99,7 @@ test('icône hors liste blanche refusée (400) à la création comme à la modif
   const plain = uuid();
   assert.equal((await run(h.gabriel, { type: 'list.create', listId: plain, name: 'Simple', listType: 'shopping' })).list.icon, '');
   // Requête paramétrée, et contrôle à chaque écriture
-  const source = read('server/lists.js');
+  const source = (read('server/lists.js') + read('server/list-fields.js') + read('server/list-handlers.js'));
   assert.match(source, /function listIconOf\(value\) \{\s*if \(value === undefined\) return undefined;\s*if \(value === '' \|\| isListIcon\(value\)\) return value;\s*throw new OpError\(400, 'ops\.iconeInconnue'\);/);
   assert.equal(fr['ops.iconeInconnue'], 'Icône inconnue.');
   assert.match(source, /const icon = listIconOf\(op\.icon\) \?\? '';/);
@@ -223,10 +223,10 @@ test('« Icône » : un bouton (« Choisir une icône »), puis une fenêtre ave
   assert.match(css, /\.icon-grid__opt\[aria-checked="true"\] \{ border: 2px solid var\(--color-accent\);/);
   assert.match(css, /\.icon-grid__opt--default \{ grid-column: 1 \/ -1;/);
   // Affichage : <use href> seulement, jamais de HTML
-  for (const file of ['public/js/screens/list-form.js', 'public/js/screens/lists.js', 'public/js/screens/list.js']) {
+  for (const file of ['public/js/screens/list-form.js', 'public/js/screens/lists.js', 'public/js/screens/list.js', 'public/js/screens/item-sheet.js']) {
     assert.doesNotMatch(read(file), /innerHTML|insertAdjacentHTML|outerHTML/, file);
   }
-  assert.match(read('public/js/screens/list.js'), /replace\(titleIcon, icon\(listIcon\(list\), 'icon--sm'\)\);/);
+  assert.match((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), /replace\(titleIcon, icon\(listIcon\(list\), 'icon--sm'\)\);/);
 });
 
 test('migration 14 : base existante, les listes gardent l\'icône de leur catégorie, rien d\'autre ne change', () => {

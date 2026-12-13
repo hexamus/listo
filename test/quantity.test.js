@@ -213,7 +213,7 @@ test('courses seulement : une liste de tâches ou d\'envies garde tout le texte 
 });
 
 test('écran : la quantité n\'est lue que par quantityFor (courses seulement) ; jamais pour les envies ; suggestion choisie avec la quantité tapée sur une liste de courses', () => {
-  const list = code('public/js/screens/list.js');
+  const list = (code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js'));
   const add = list.slice(list.indexOf('async function addTyped('), list.indexOf('function whenKeyboardClosed('));
   // Envies : le bloc de découpage et de lecture n'est jamais atteint
   assert.match(add, /if \(!whole && !isWishList\(view\.list\)\) \{\s*(?:\/\/[^\n]*\s*)*const plan = planBulkAdd\(text, \{ commas: commasFor\(view\.list\) \}\);[\s\S]*const entries = plan\.names\.map\(\(piece\) => quantityFor\(view\.list, piece\)\);/);

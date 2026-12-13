@@ -112,11 +112,11 @@ test('groupes : par priorité et par magasin « multi », même règle', () => {
 });
 
 test('en-tête de groupe : « X/Y » à la place de « · 3 à acheter », anciens textes retirés', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /const total = group\.total \?\? remaining;/);
   assert.match(list, /title: progressLabel\(remaining, total, list\),/);
   assert.doesNotMatch(list, /aisle__rest|remainingWords/);
-  for (const file of ['public/js/words.js', 'public/js/format.js', 'public/js/screens/lists.js', 'public/js/screens/list.js']) {
+  for (const file of ['public/js/words.js', 'public/js/format.js', 'public/js/screens/lists.js', 'public/js/screens/list.js', 'public/js/screens/item-sheet.js']) {
     const source = read(file).split('\n').filter((line) => !line.trim().startsWith('//')).join('\n');
     assert.doesNotMatch(source, /articles restants|élément restant|éléments restants|'à acheter'|à acheter' :|remainingLabel|Tout est coché'/, file);
   }
@@ -136,7 +136,7 @@ test('carte compacte : ni catégorie, ni magasin, ni badge « Multi » ; lien pu
   assert.doesNotMatch(read('public/js/screens/lists.js'), /multiBadge/);
   assert.doesNotMatch(read('public/css/app.css'), /\.list-card__left \.badge-multi/);
   // L'en-tête d'une liste garde le magasin, avec « Multi » pour un magasin multi
-  assert.match(read('public/js/screens/list.js'), /replace\(sub, list\.store \? \[icon\('store', 'icon--xs'\), list\.store\.name, view\.multi \? multiBadge\(\) : null\] : isWishList\(list\) \? wishForLabel\(list\) : typeLabel\(list\)\);/);
+  assert.match((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), /replace\(sub, list\.store \? \[icon\('store', 'icon--xs'\), list\.store\.name, view\.multi \? multiBadge\(\) : null\] : isWishList\(list\) \? wishForLabel\(list\) : typeLabel\(list\)\);/);
   // Ligne 2 à droite : le lien public juste avant les pastilles, seulement s'il y en a un
   assert.match(card, /h\('div', \{ class: 'list-card__people' \},\s*\/\/[^\n]*\n\s*hasPublicLink\(list\) \? h\('span', \{ class: 'list-card__link', role: 'img', 'aria-label': t\('listes\.carte\.lienPublic'\), title: t\('listes\.carte\.lienPublic'\) \}, icon\('link', 'icon--xs'\)\) : null,\s*h\('div', \{ class: 'avatars'/);
   assert.equal(fr['listes.carte.lienPublic'], 'Lien public actif');

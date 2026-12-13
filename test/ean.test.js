@@ -138,7 +138,7 @@ test('photo et code-barres facultatifs : un article s\'enregistre sans l\'un ni 
   assert.equal((await op(h.gabriel, { type: 'item.create', listId: h.tasks, itemId: task, name: 'Appeler le plombier' })).status, 200);
   // Feuille de l'article : champ Code-barres vide = pas de code (null), pas
   // une erreur ; la photo n'est pas demandée à l'enregistrement
-  const list = fs.readFileSync(new URL('../public/js/screens/list.js', import.meta.url), 'utf8');
+  const list = (fs.readFileSync(new URL('../public/js/screens/list.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../public/js/screens/item-sheet.js', import.meta.url), 'utf8'));
   assert.match(list, /const newEan = typedEan \? normalizeBarcode\(typedEan\) : null;/);
   assert.match(list, /if \(!newName \|\| \(shopping && typedEan && !newEan\) \|\| \(wishes && \(\(typedLink && !newLink\) \|\| Number\.isNaN\(newPrice\)\)\)\) return;/);
 });

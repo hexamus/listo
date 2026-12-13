@@ -36,7 +36,7 @@ import { dateTimeLabel, dueChip, priorityChip, todayKey, publicItemDetails } fro
 import { itemWords, wordKind, byKind, countItems, doneZoneWords } from './words.js';
 import { typeLabel, typeIcon, isWishList } from './list-types.js';
 import { cleanLink, formatPrice } from './wishes.js';
-import { setLocale, setCurrency, resolveLocale, t, formatTime, lowerFirst, priceIcon } from './i18n.js';
+import { setLocale, loadLocale, setCurrency, resolveLocale, t, formatTime, lowerFirst, priceIcon } from './i18n.js';
 import { repeatChip, repeatSentence } from './repeat.js';
 import { noteTitle } from './notes.js';
 import { renderNoteText } from './note-format.js';
@@ -568,6 +568,10 @@ function showPhoto(item) {
 }
 
 // Langue du visiteur (sans compte) : celle de son navigateur (une langue
-// complète, sinon le français), posée avant tout affichage
-document.documentElement.lang = setLocale(resolveLocale(navigator.languages?.length ? navigator.languages : [navigator.language]));
-load();
+// complète, sinon le français), posée avant tout affichage ; ses textes
+// sont chargés d'abord s'ils ne sont pas en français (loadLocale)
+const visitorLocale = resolveLocale(navigator.languages?.length ? navigator.languages : [navigator.language]);
+loadLocale(visitorLocale).then(() => {
+  document.documentElement.lang = setLocale(visitorLocale);
+  load();
+});

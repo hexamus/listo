@@ -70,7 +70,7 @@ test('copie locale : sans les articles à acheter, avec ceux du panier ; rayon o
 });
 
 test('écran : « + » champ vide ouvre l\'encart sans curseur ; croix, toucher ailleurs ; appui sans fiche ni fermeture', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   const body = (name) => list.slice(list.indexOf(`function ${name}(`), list.indexOf('\n  }\n', list.indexOf(`function ${name}(`)));
   assert.match(list, /const plus = taps\.button\(\(\) => \{\s*dictation\.commit\(\);\s*return input\.value\.trim\(\) \? addTyped\(input\.value\) : openHabitual\(\);\s*\}, \{ persistent: true \}\);/);
   // Ouvrir par « + » : jamais de curseur dans le champ (règle « aucun curseur automatique »)
@@ -171,7 +171,7 @@ test('serveur : retirer demande le droit de modifier une liste de courses ; pour
 });
 
 test('écran : « Retirer » derrière la ligne (glissement, téléphone) ou au bout (ordinateur) ; un glissement n\'ajoute jamais', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   const body = (name) => list.slice(list.indexOf(`function ${name}(`), list.indexOf('\n  }\n', list.indexOf(`function ${name}(`)));
   const row = body('habitualRow');
   assert.match(row, /if \(blocked \|\| row\.classList\.contains\('is-open'\) \|\| row\.classList\.contains\('is-swiping'\)\) return;/);

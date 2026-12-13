@@ -352,7 +352,7 @@ test('écrans : Accueil de cet appareil, cocher depuis l\'Accueil, « + » de la
   // Le « + » de la tuile « Une liste » : relais à usage unique, effacé à
   // chaque rendu de l'Accueil
   assert.match(home, /app\.openListAdd = null;/);
-  assert.match(code('public/js/screens/list.js'), /app\.openListAdd/);
+  assert.match((code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js')), /app\.openListAdd/);
   const settings = code('public/js/screens/home-settings.js');
   assert.doesNotMatch(settings, /innerHTML|insertAdjacentHTML|outerHTML|position: fixed|fetch\(/);
   // Les modifications vont à l'appareil choisi en haut de la page

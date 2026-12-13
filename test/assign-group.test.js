@@ -272,7 +272,7 @@ test('Claude : together et turn en lecture et en écriture ; refus de tout l\'ap
 // --- Écran ---
 
 test('écran : « Plusieurs personnes… » et « Chacun son tour… » (tâche qui se répète), au moins deux, pastilles et message du tour', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /choices\.push\(\['all', t\('liste\.fiche\.pour\.plusieurs\.choix'\)\]\);\s*if \(repeat \|\| assignMode === 'turn'\) choices\.push\(\['turn', t\('liste\.fiche\.pour\.tour\.choix'\)\]\);/);
   assert.equal(fr['liste.fiche.pour.plusieurs.choix'], 'Plusieurs personnes…');
   assert.equal(fr['liste.fiche.pour.tour.choix'], 'Chacun son tour…');
@@ -283,7 +283,7 @@ test('écran : « Plusieurs personnes… » et « Chacun son tour… » (tâche 
   assert.equal(fr['liste.prochaineFois'], 'Prochaine fois : {date}');
   assert.match(read('public/js/actions.js'), /return turnAfterCheck\(item\.assignPeople \?\? \[\], item\.assignedTo \?\? null, app\.user\?\.id\);/);
   assert.match(read('public/sw.js'), /'\/js\/assign\.js',/);
-  for (const file of ['public/js/assign.js', 'public/js/screens/list.js', 'public/js/screens/deadlines.js']) {
+  for (const file of ['public/js/assign.js', 'public/js/screens/list.js', 'public/js/screens/item-sheet.js', 'public/js/screens/deadlines.js']) {
     assert.doesNotMatch(read(file).replace(/\/\/.*$/gm, ''), /innerHTML|outerHTML|insertAdjacentHTML/, file);
   }
 });
@@ -291,7 +291,7 @@ test('écran : « Plusieurs personnes… » et « Chacun son tour… » (tâche 
 // --- Fiche d'une tâche en sous-pages ---
 
 test('fiche d\'une tâche : lignes résumées, sous-pages, Retour et Échap reviennent à la fiche, pas de quantité', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /const dueSub = tasks \? subpage\(t\('liste\.fiche\.echeance'\), 'calendar', \[dueField, timeField, remindField, customPage\]\) : null;/);
   assert.match(list, /const repeatSub = tasks \? subpage\(t\('liste\.fiche\.repete'\), 'repeat', \[repeatField\]\) : null;/);
   assert.match(list, /const assignSub = tasks \? subpage\(t\('liste\.fiche\.pour'\), 'users', \[assignField\]\) : null;/);
