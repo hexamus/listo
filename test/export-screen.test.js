@@ -60,6 +60,10 @@ test('Mon compte › « Mes données » ; adresse #/reglages/compte/export ; par
   assert.match(account, /navigate\('exportData'\)/);
   assert.match(code('public/js/app.js'), /case 'exportData': mount\(\(\) => renderExport\(\)\); break;/);
   const sw = code('public/sw.js');
+  // Kit 16.81, le même dans le design et dans l'application
+  const block = (file) => code(file).match(/\/\* 16\.81[\s\S]*?(?=\n\/\* |$)/)[0].trimEnd();
+  assert.equal(block('design/listo.css'), block('public/css/listo.css'));
+  assert.match(block('public/css/listo.css'), /\.export__action \{/);
   for (const file of ['/js/screens/export.js', '/js/export-summary.js', '/js/i18n/fr/export.js', '/js/i18n/en/export.js']) assert.ok(sw.includes(`'${file}'`), file);
 });
 
