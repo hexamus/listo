@@ -16,7 +16,8 @@ export function loadConfig(env = process.env) {
     // Adresse publique de l'application (servira à vérifier l'en-tête Origin).
     // Sans LISTO_PUBLIC_URL : http://localhost avec le port réglé (audit
     // OPS-05 : avec PORT=3911, le message de démarrage donnait :3000)
-    publicUrl: env.LISTO_PUBLIC_URL || `http://localhost:${port}`,
+    // (port invalide : 3000 ici, configProblem le signale à part)
+    publicUrl: env.LISTO_PUBLIC_URL || `http://localhost:${Number.isInteger(port) && port > 0 && port < 65536 ? port : 3000}`,
 
     // Fichier de la base SQLite (dans le dossier data/)
     dbPath: path.resolve(env.LISTO_DB_PATH || 'data/listo.db'),
