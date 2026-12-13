@@ -295,6 +295,7 @@ const APP_FILES = [
   '/js/screens/claude-connection.js',
   '/js/screens/export.js',
   '/js/export-summary.js',
+  '/js/clear-cache.js',
   '/js/screens/trash.js',
   '/js/screens/trash-parts.js',
   '/js/screens/trash-page.js',

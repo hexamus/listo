@@ -183,6 +183,13 @@ export default {
   'reglages.aPropos.developpeur': 'Développeur : {owner} sur GitHub',
   'reglages.aPropos.projet.lien': 'Projet GitHub de Listo',
   'reglages.aPropos.projet': 'Projet GitHub',
+  'reglages.aPropos.cache.titre': 'Vider le cache',
+  'reglages.aPropos.cache.detail': 'Si Listo semble rester sur une ancienne version',
+  'reglages.aPropos.cache.confirmer.titre': 'Vider le cache ?',
+  'reglages.aPropos.cache.confirmer.texte': 'Listo se recharge et reprend tous ses fichiers sur le serveur. Vos listes, vos notes et vos modifications pas encore envoyées sont gardées.',
+  'reglages.aPropos.cache.confirmer.bouton': 'Vider et recharger',
+  'reglages.aPropos.cache.horsLigne': 'Indisponible hors ligne : Listo ne pourrait plus s\'ouvrir.',
+  'reglages.aPropos.cache.echec': 'Le cache n\'a pas pu être vidé.',
 
   // Mot de passe
   'reglages.motDePasse.confirmation.exemple': 'Répétez le nouveau mot de passe',

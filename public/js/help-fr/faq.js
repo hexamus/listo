@@ -31,6 +31,7 @@ export default {
       title: 'Écran blanc ou application figée',
       blocks: [{ ul: [
         'Fermez Listo et rouvrez-le avec du réseau : il prend la dernière version. Si le bandeau « Nouvelle version disponible » reste affiché, touchez « Recharger ».',
+        'Listo se met à jour tout seul, même resté ouvert des jours, écran de connexion compris : il recharge la page dès qu\'aucun texte n\'est en cours de saisie. S\'il semble rester sur une ancienne version (par exemple « Quoi de neuf » ne montre pas la dernière mise à jour) : Réglages, « À propos », « Vider le cache ». Listo se recharge et reprend tous ses fichiers sur le serveur ; vos listes, vos notes et vos modifications pas encore envoyées sont gardées. Indisponible hors ligne.',
         'Sinon : Réglages, « Mon compte », « Réinitialiser les données de ce téléphone » (sur un ordinateur : « Réinitialiser les données de cet appareil ») ; les modifications en attente sont gardées.',
         'En dernier recours, effacez les données du site dans le navigateur (Chrome : cadenas à gauche de l\'adresse, “Paramètres du site”, “Effacer les données” ; iPhone : Réglages, Safari, Avancé, Données des sites web), puis reconnectez-vous.',
         'Android, application installée, bas de l\'écran caché par la barre de navigation : fermez complètement l\'application puis rouvrez-la ; sinon désinstallez-la et réinstallez-la (attendez « À jour » avant, pour ne rien perdre).',

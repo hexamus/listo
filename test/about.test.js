@@ -42,3 +42,15 @@ test('GET /api/about : « non précisé » quand la variable est absente ou inva
     assert.deepEqual((await admin.get('/api/about')).body, { commit: 'non précisé', build: null }, JSON.stringify(env));
   }
 });
+
+test('GET /api/setup : l\'identifiant opaque de la version, avant la connexion, le même que /js/version.js et /sw.js ; jamais le commit', async (t) => {
+  const app = await startTestApp(t, { config: { commit: COMMIT } });
+  await setupAdmin(app);
+  const setup = await app.client().get('/api/setup');
+  assert.match(setup.body.build, /^[0-9a-f]{16}$/);
+  assert.doesNotMatch(JSON.stringify(setup.body), /3a1b2c4/);
+  // Déjà public : écrit dans /js/version.js et /sw.js, servis à tout le monde
+  const version = await (await fetch(`${app.base}/js/version.js`)).text();
+  assert.ok(version.includes(`export const BUILD = "${setup.body.build}";`));
+  assert.ok((await (await fetch(`${app.base}/sw.js`)).text()).includes(`const BUILD = "${setup.body.build}";`));
+});

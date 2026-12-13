@@ -262,6 +262,10 @@ export function createApp({
   // téléphone le compare à celui de son code pour savoir s'il doit recharger
   // la page (voir public/js/freshness.js). Jamais le commit lui-même.
   const build = config.commit ? buildId(ctx.keys.build, config.commit) : null;
+  // Aussi donné avant la connexion (GET /api/setup), pour que l'écran de
+  // connexion se mette à jour : il n'apprend rien de plus, /sw.js et
+  // /js/version.js le portent déjà pour tout le monde
+  ctx.build = build;
 
   const app = express();
   app.locals.ctx = ctx;

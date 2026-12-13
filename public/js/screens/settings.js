@@ -15,7 +15,8 @@ import { navigate, goParent, backLabelNow } from '../router.js';
 import { app, allowedNow, loggedIn, logOut } from '../app.js';
 import { aboutVersion, changelogDate } from '../format.js';
 import { changelogNews } from '../changelog.js';
-import { toast, onPc } from '../ui.js';
+import { toast, onPc, confirmDialog } from '../ui.js';
+import { clearAppCache } from '../clear-cache.js';
 import { singleKeysOn, setSingleKeys, openShortcuts } from '../shortcuts.js';
 import { t } from '../i18n.js';
 import { offeredFeatures, listsOn } from '../features.js';
@@ -191,7 +192,34 @@ export function renderAbout() {
   const isAdmin = app.user.role === 'admin';
   return h('div', { class: 'screen' },
     topbar(t('reglages.aPropos.titre'), goParent),
-    h('div', { class: 'body about-page' }, h('div', { class: 'group' }, changelogRow()), aboutGroup(isAdmin)));
+    h('div', { class: 'body about-page' }, h('div', { class: 'group' }, changelogRow()), aboutGroup(isAdmin),
+      h('div', { class: 'group' }, clearCacheRow())));
+}
+
+// Ligne « Vider le cache » (bouton de secours, clear-cache.js) : après
+// confirmation, efface les caches de Listo et son service worker, puis
+// recharge ; jamais hors ligne (Listo ne pourrait plus s'ouvrir)
+function clearCacheRow() {
+  return row({
+    iconName: 'reset',
+    title: t('reglages.aPropos.cache.titre'),
+    sub: t('reglages.aPropos.cache.detail'),
+    onClick: async () => {
+      if (!navigator.onLine) return toast(t('reglages.aPropos.cache.horsLigne'));
+      const ok = await confirmDialog({
+        title: t('reglages.aPropos.cache.confirmer.titre'),
+        text: t('reglages.aPropos.cache.confirmer.texte'),
+        confirmLabel: t('reglages.aPropos.cache.confirmer.bouton'),
+        danger: false,
+      });
+      if (!ok) return;
+      try {
+        await clearAppCache({ caches: window.caches, serviceWorker: navigator.serviceWorker, reload: () => location.reload() });
+      } catch {
+        toast(t('reglages.aPropos.cache.echec'));
+      }
+    },
+  });
 }
 
 // Ligne « Quoi de neuf » : ouvre le journal des mises à jour

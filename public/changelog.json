@@ -8,6 +8,16 @@
           "kind": "new",
           "fr": "Vous pouvez télécharger toutes vos données dans un fichier, pour les garder chez vous : Mon compte, « Exporter mes données ».",
           "en": "You can download all your data in one file, to keep it at home: My account, “Export my data”."
+        },
+        {
+          "kind": "new",
+          "fr": "Nouveau bouton « Vider le cache » dans Réglages, À propos : si Listo semble rester sur une ancienne version, il reprend tout sur le serveur, sans rien perdre.",
+          "en": "New “Clear cache” button in Settings, About: if Listo seems stuck on an old version, it fetches everything again from the server, without losing anything."
+        },
+        {
+          "kind": "better",
+          "fr": "L'écran de connexion se met lui aussi à jour tout seul après une mise à jour de Listo.",
+          "en": "The sign-in screen also updates itself after a Listo update."
         }
       ]
     },

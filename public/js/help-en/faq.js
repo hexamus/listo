@@ -31,6 +31,7 @@ export default {
       title: 'Blank screen or frozen app',
       blocks: [{ ul: [
         'Close Listo and open it again with a network connection: it picks up the latest version. If the “New version available” banner stays on screen, tap “Reload”.',
+        'Listo updates itself, even when left open for days, sign-in screen included: it reloads the page as soon as no text is being typed. If it seems stuck on an old version (for example “Changelog” does not show the latest update): Settings, “About”, “Clear cache”. Listo reloads and fetches all its files again from the server; your lists, your notes and your changes not sent yet are kept. Not available offline.',
         'Otherwise: Settings, “My account”, “Reset this phone\'s data” (on a computer: “Reset this device\'s data”); pending changes are kept.',
         'As a last resort, clear the site\'s data in the browser (Chrome: padlock to the left of the address, ‘Site settings’, ‘Delete data’; iPhone: Settings, Safari, Advanced, Website Data), then sign in again.',
         'Android, installed app, bottom of the screen hidden by the navigation bar: close the app completely, then open it again; otherwise uninstall it and install it again (wait for “Up to date” first, so you don\'t lose anything).',
