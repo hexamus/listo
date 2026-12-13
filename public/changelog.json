@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 264,
+      "date": "2026-12-13",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Vous pouvez télécharger toutes vos données dans un fichier, pour les garder chez vous : Mon compte, « Exporter mes données ».",
+          "en": "You can download all your data in one file, to keep it at home: My account, “Export my data”."
+        }
+      ]
+    },
+    {
       "version": 263,
       "date": "2026-12-13",
       "items": [

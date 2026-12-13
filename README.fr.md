@@ -14,6 +14,7 @@ Version anglaise : [README.md](README.md)
 - **Partage** avec les personnes de Listo (« Peut modifier » ou « Lecture seule ») ou par un lien temporaire ; comptes Admin, Utilisateur et Invité.
 - **Notifications** dans l'application et, si vous le voulez, sur le téléphone ou l'ordinateur.
 - **Téléphone et ordinateur** : sur ordinateur, une mise en page à deux zones et des raccourcis clavier ; s'utilise aussi sans réseau, tout part au retour du réseau.
+- **Vos données, à emporter** : chacun peut télécharger, depuis Mon compte, un fichier .zip avec tout ce qu'il voit (listes et notes lisibles, projets, agenda en .ics, photos au choix).
 - **Assistants IA** (par exemple Claude) : ils lisent et, si vous le permettez, écrivent dans vos listes, notes, projets et agenda, et peuvent ajouter des photos (un assistant qui sait envoyer un fichier les envoie telles quelles).
 
 Notes, Agenda, Projets et dictée vocale s'activent ou se désactivent pour soi dans Réglages › Fonctions. Après chaque mise à jour, « Quoi de neuf » (Réglages › À propos) dit ce qu'elle a apporté. Tout le détail est dans **un seul guide**, le même dans l'application (Réglages › Aide), en ligne sur **<https://magicgg91.github.io/listo/fr/>** et dans le dépôt : [docs/guide.md](docs/guide.md).

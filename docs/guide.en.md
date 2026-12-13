@@ -93,8 +93,9 @@ The complete Listo manual, the same as the app's “Help” page (Settings › �
 - [5.19 Offline and sync](#hors-ligne)
 - [5.20 Light or dark theme](#theme)
 - [5.21 Language: French or English](#langue)
-- [5.22 On a computer](#ordinateur)
-- [5.23 Subtasks](#sous-taches)
+- [5.22 Export my data](#exporter)
+- [5.23 On a computer](#ordinateur)
+- [5.24 Subtasks](#sous-taches)
 
 </details>
 
@@ -282,7 +283,7 @@ What Listo offers today, by topic. Each point links to the section that explains
 - A time, and up to two reminders chosen task by task, from a single list of choices or “Custom…” ([5.2 Time and reminders](#heure)).
 - Tasks that repeat: every N days, weeks (on certain days of the week), months or years ([5.3 Repeating tasks](#repeter)).
 - Assign a task to a person on the list, and see “Mine” ([5.4 Assign a task](#attribuer)).
-- Put subtasks under a main task ([5.23 Subtasks](#sous-taches)).
+- Put subtasks under a main task ([5.24 Subtasks](#sous-taches)).
 - Sort by priority or by due date ([5.10 Groups, sorting and counter](#tri)).
 
 <a id="p-envies"></a>
@@ -920,13 +921,13 @@ In an item's details, “Add a photo” takes a photo or picks one. It is made s
 
 ### 5.10 Groups, sorting and counter
 
-- Tap the header of an aisle (or of a store, or of a priority) to collapse or expand it. The chevron at the end of the row under the list title (“Collapse all”, then “Expand all”) acts on all the groups, and on subtasks ([5.23 Subtasks](#sous-taches)).
+- Tap the header of an aisle (or of a store, or of a priority) to collapse or expand it. The chevron at the end of the row under the list title (“Collapse all”, then “Expand all”) acts on all the groups, and on subtasks ([5.24 Subtasks](#sous-taches)).
 - “Lists” can be sorted by date or alphabetically (button at the top).
-- On the phone, under the “Lists” title, “All”, “Shopping”, “Tasks” or “Wishes” shows only the lists of that type. Your last choice is remembered on this phone: a list's back arrow brings you back to it; the “Lists” button of the menu bar and the title of the “Lists” tile always open “All”. On a computer, the type is chosen in the menu on the left ([5.22 On a computer](#ordinateur)).
+- On the phone, under the “Lists” title, “All”, “Shopping”, “Tasks” or “Wishes” shows only the lists of that type. Your last choice is remembered on this phone: a list's back arrow brings you back to it; the “Lists” button of the menu bar and the title of the “Lists” tile always open “All”. On a computer, the type is chosen in the menu on the left ([5.23 On a computer](#ordinateur)).
 - In a shopping list, “Sort list” offers “By aisle” (“By store” for a “Multi” store) or “Alphabetical”: the items are then shown in one flat list, under “To buy”. Each item keeps its aisle.
 - In a task list, “Sort list” offers “Alphabetical”, “By priority”, “By due date” and “By person”, depending on the list's options.
 - The sorting you choose applies only to you, on this phone: it changes nothing for the others, and it is allowed with read-only access.
-- “X/Y” gives the number of items left out of the total, on each card and at the top of each group. A main task that has subtasks isn't counted: its subtasks are ([5.23 Subtasks](#sous-taches)).
+- “X/Y” gives the number of items left out of the total, on each card and at the top of each group. A main task that has subtasks isn't counted: its subtasks are ([5.24 Subtasks](#sous-taches)).
 - In an open list, under the title, a small bar shows the share already checked, followed by the same “X/Y” (on a computer, ‘5/6 left’). When everything is checked, the bar turns green and a check mark is added. Searching and collapsed groups do not change these numbers.
 
 <a id="recherche"></a>
@@ -956,7 +957,7 @@ Listo opens on “Home” (unless you have disabled it, see below): ‘Hello’ 
 - “Account” tile: “My account”, “Notifications” (the Notifications page, like the bell) and “Settings”. For the Admin, when signing in with an identity provider is turned on, “Account requests” appears with their number when some are pending.
 - A tile's title opens the whole screen. The small round “+” at the end of the title of the “Agenda”, “Lists” and “Notes” tiles (and of “Projects” in “One project”, see below) adds without going through the screen: “New appointment”, “New list”, “New note”, “New card in …”. It only appears for what you can do. An unknown address also leads to Home (Home disabled: to the first screen you chose); a link to a list always opens that list.
 
-On the phone, the menu bar, at the bottom of the screen, leads to the main screens: “Home”, “Agenda”, “Lists”, “Notes” and “Settings” (four buttons, without “Home”, when the Home screen is disabled; six, with “Projects”, when you enabled projects: [7.1 Enabling projects](#projets-activer); one fewer, without “Agenda”, if you have disabled it: see below); it sits just above the line at the bottom of an iPhone. At first, it is not on Home, whose tiles already lead everywhere; to put it there too, enable “Menu bar on Home” (see below). When all of Home fits on the screen, it doesn't scroll (or bounce); otherwise, it scrolls as usual. The round magnifying glass, just above it on the right, opens the search (not on “Settings”, nor in the “Calendar” view of the “Agenda”). To create a list: “+”, at the top right of “Lists” (or the “+” of the “Lists” tile on Home). The back arrow, at the top left of a screen, leads to its parent screen, wherever it was opened from: from a list or “To give” to “Lists”, from a note to “Notes”, from a project to “Projects”, from a card, a project's settings or its deleted cards to that project, from “My account”, the help or a Settings page to “Settings”, from “Password”, two-factor authentication or “AI assistants” to “My account”, and from the Notifications page to the first screen. The phone's Back button (Android) or the browser's, on the other hand, goes back to the previous screen. In Listo added to an iPhone's home screen, with no Back button, the arrow takes you to a screen of the menu bar in two taps at most.
+On the phone, the menu bar, at the bottom of the screen, leads to the main screens: “Home”, “Agenda”, “Lists”, “Notes” and “Settings” (four buttons, without “Home”, when the Home screen is disabled; six, with “Projects”, when you enabled projects: [7.1 Enabling projects](#projets-activer); one fewer, without “Agenda”, if you have disabled it: see below); it sits just above the line at the bottom of an iPhone. At first, it is not on Home, whose tiles already lead everywhere; to put it there too, enable “Menu bar on Home” (see below). When all of Home fits on the screen, it doesn't scroll (or bounce); otherwise, it scrolls as usual. The round magnifying glass, just above it on the right, opens the search (not on “Settings”, nor in the “Calendar” view of the “Agenda”). To create a list: “+”, at the top right of “Lists” (or the “+” of the “Lists” tile on Home). The back arrow, at the top left of a screen, leads to its parent screen, wherever it was opened from: from a list or “To give” to “Lists”, from a note to “Notes”, from a project to “Projects”, from a card, a project's settings or its deleted cards to that project, from “My account”, the help or a Settings page to “Settings”, from “Password”, two-factor authentication, “AI assistants” or “Export my data” to “My account”, and from the Notifications page to the first screen. The phone's Back button (Android) or the browser's, on the other hand, goes back to the previous screen. In Listo added to an iPhone's home screen, with no Back button, the arrow takes you to a screen of the menu bar in two taps at most.
 
 - The “Agenda” (called “Due” until December 1, 2026) gathers your appointments ([5.13 Appointments](#rendez-vous)) and the tasks to do that have a due date, from all your task lists where the “Due date” option is turned on. Never wish lists or shopping lists. It can also show a project's dated cards, if you chose so for that project ([7.7 A project's cards in the “Agenda”](#projets-echeances)). Two views: “List” and “Calendar”. On the phone, they are the two icons at the top right, just before the “+”: lines for “List”, a calendar for “Calendar” (on a small screen where the bell is also at the top, a single round button, the one for the other view). The chosen view is remembered on the device.
 - “List” view: “Overdue”, “Today”, “Tomorrow”, “This week”, then “Later”.
@@ -1000,7 +1001,7 @@ Settings, “Features” (just below “Home”) chooses the features you use: �
 
 ### 5.13 Appointments
 
-An appointment (dentist, judo, parents' evening, birthday) belongs to no list and is never checked. Add one with the round “+” at the top right of the “Agenda” (on a computer, the “New appointment” button in the header, or the R key: [5.22 On a computer](#ordinateur)); in the “Calendar” view, it takes the chosen day. The “+” of the “Agenda” tile on Home also opens “New appointment”, for today.
+An appointment (dentist, judo, parents' evening, birthday) belongs to no list and is never checked. Add one with the round “+” at the top right of the “Agenda” (on a computer, the “New appointment” button in the header, or the R key: [5.23 On a computer](#ordinateur)); in the “Calendar” view, it takes the chosen day. The “+” of the “Agenda” tile on Home also opens “New appointment”, for today.
 
 - The “New appointment” sheet: “Title”, “Date”, “All day” (which hides the times), “Start” and “End” (optional), “Place”, “Repeat”, “Reminder”, “Note” (plain text) and “People”. No keyboard opens by itself: tap a field to type. “Save” and “Cancel” stay at the bottom while the sheet scrolls.
 - “Repeat”: “Does not repeat”, or “Every” followed by a number of days, weeks, months or years, set as for a task ([5.3 Repeating tasks](#repeter)): the unit in the list, the number with − and +. Weeks: the same day of the week; months: the same day (the 31st becomes the last day of shorter months); years: the same day and the same month (February 29 becomes the 28th in other years). A sentence says it again, for example Every 3 weeks (on Thursday). “End of repeat”: “Never”, “On …” (a date, included) or “After N times”; a sentence says how many appointments that makes.
@@ -1154,9 +1155,29 @@ Settings, “My account”, “Language” section: “Automatic” (the languag
 
 The names of lists, items, aisles and stores are not translated: they are your data. This help, too, is in French and in English: it follows the language you chose.
 
+<a id="exporter"></a>
+
+### 5.22 Export my data
+
+Settings, “My account”, “My data” section, “Export my data”: a .zip file with everything you see in Listo, including what others share with you. To keep at home, or to take elsewhere. The “README.txt” file, at the top, explains what it contains.
+
+- Your lists, archived ones included, each in an easy-to-read file (`.md`): items sorted by aisle or by store, tasks with their subtasks, due dates and reminders, wishes with their price.
+- Your notes, as you wrote them, and your projects: columns, cards, descriptions, links and comments.
+- Your appointments, as text and in an `.ics` file that most calendars (Apple, Google, Outlook…) can import.
+- A `listo.json` file with everything, for a program, and your settings (language, Home, features, notifications).
+- The photos of items and cards, only if you turn on “With photos” (the file is then bigger).
+
+Not in the file: the trash, the history of cards, and nothing of the reservations in wish lists (neither yours nor other people's). Other people only appear by their first name. A feature that is disabled or not allowed (Notes, Projects, Agenda…) is not in it.
+
+“Export” asks you to confirm it is you: your password, and your code if two-factor authentication is enabled; signed in with an identity provider, you confirm with the provider ([4.10 Signing in with an identity provider](#sso)). The download then starts. Five exports per hour at most; not available offline.
+
+The file is not protected by a password: keep it somewhere safe, and delete it when you no longer need it.
+
+Like everyone, the Admin only exports what they see themselves, never the lists of other accounts. To keep everything, the server makes a copy of its database every night.
+
 <a id="ordinateur"></a>
 
-### 5.22 On a computer
+### 5.23 On a computer
 
 In a window at least 1,024 pixels wide (a computer, a tablet turned sideways), Listo switches to a two-area layout. Below that, you get the phone layout; switching from one to the other keeps the list open and closes any open windows.
 
@@ -1164,7 +1185,7 @@ In a window at least 1,024 pixels wide (a computer, a tablet turned sideways), L
 - The menu follows the screen: on “Lists”, in a list and on “To give” (Wishes highlighted), it also shows “Types” (Shopping, Tasks, Wishes, with their number of lists and the new-updates dot). A type shows only its lists in the middle; “Lists” shows them all. An open list highlights its type. Elsewhere (Home, Agenda, Notes, Settings…), the menu only has its fixed entries. While you search in the menu, the lists found are shown below.
 - In the middle, every screen (Home, Agenda, Lists, a list, “To give”, Notes, Settings, Help…) has the same width. At the top, on the title line: the status pill, the screen's buttons and the search; the line below holds the rest (counter, “All” / “Mine”, sort).
 - On the right, the open list: at the top, on the title line, the status pill, “Share” and the search, always shown; below, the counter ([5.10 Groups, sorting and counter](#tri)), then the add field, above the items. When you hover over a row (or when it has the keyboard focus), a pencil and a trash can appear one above the other; on a touch screen, they stay visible.
-- Settings, “My account”, uses the width: from 1,200 pixels, your name at the top, then two columns, “Security”, “AI assistants” and “This device” on the left, “Appearance”, “Language” and “Sign out” on the right. The “Trash” becomes a table: one row per item, with its name, its details, the deletion date and the days left, then “Restore”.
+- Settings, “My account”, uses the width: from 1,200 pixels, your name at the top, then two columns, “Security”, “AI assistants”, “My data” and “This device” on the left, “Appearance”, “Language” and “Sign out” on the right. The “Trash” becomes a table: one row per item, with its name, its details, the deletion date and the days left, then “Restore”.
 - An item's details open in a panel on the right; “Share”, “New list”, “Edit list” and confirmations in a window in the middle. The rest of the screen is grayed out and inactive; Esc closes. Item details that were changed and not saved ask “Discard changes?” before closing.
 - “Share” (at the top of the list, or P key) opens the same choice as on the phone ([8.4 Owner: sharing and choosing permissions](#partager)): “With people on Listo” or “With a temporary link”. The other members have “People” instead: the list of people and their access, without being able to change anything.
 - Right-click on a row (or the Menu key, or Shift+F10): Edit, Check, Delete, depending on your access.
@@ -1203,7 +1224,7 @@ Ctrl+Z does not undo: adding an item (delete the item), a photo, a reservation o
 
 <a id="sous-taches"></a>
 
-### 5.23 Subtasks
+### 5.24 Subtasks
 
 In a task list, the owner turns on “Subtasks” in “Options for items” ([8.3 Owner: editing the list](#modifier)). A main task can then group subtasks: the list stays short, and each project has its steps.
 
@@ -1571,7 +1592,7 @@ On “Lists”, tap “+” at the top right (on a computer: “New list”). On
 
 ### 8.3 Owner: editing the list
 
-The list's ⋮ menu, “Edit” (on a phone, a sheet over the list; the cross or Back takes you back to it): the title, the type, the store, the icon. For a task list, “Options for items” turns priority, due date, assignment and subtasks on or off ([5.23 Subtasks](#sous-taches)); for a wish list, “Priority”. “After adding” chooses between “Stay on the list” and “Open item details”. Only the owner edits the list.
+The list's ⋮ menu, “Edit” (on a phone, a sheet over the list; the cross or Back takes you back to it): the title, the type, the store, the icon. For a task list, “Options for items” turns priority, due date, assignment and subtasks on or off ([5.24 Subtasks](#sous-taches)); for a wish list, “Priority”. “After adding” chooses between “Stay on the list” and “Open item details”. Only the owner edits the list.
 
 - Changing the type doesn't erase anything. A shopping list that becomes a task list hides its aisles, its store and its barcodes; a task list that becomes a shopping list hides priority and due date. Everything comes back if the list goes back to its original type. The form reminds you of this before saving.
 - Changing the store: each item keeps its aisle if it's also used in the new store, otherwise it goes to the aisle with the same name; failing that, it goes to “No aisle”. The “Put items in aisles” window then opens so you can choose an aisle right away (or later, from the item's details).
@@ -1712,7 +1733,7 @@ This access only exists if the person who runs the server has turned it on ([9.1
 - Task that repeats ([5.3 Repeating tasks](#repeter)): ‘Trash, every Monday and Thursday.’ ‘Rent, on the 5th of every month.’ ‘The meeting, on the first Monday of the month.’ ‘Descaling, every 6 months.’ ‘Stop repeating the watering.’ The assistant tells you the next date. If it checks a task that repeats, the task comes back on its next date, and the assistant tells you that date.
 - Rename or add details: ‘Rename milk to 2% milk’, ‘Add the note organic to the apples.’
 - Move to an aisle: ‘Put the milk in the dairy aisle.’
-- Subtasks ([5.23 Subtasks](#sous-taches)): ‘Add the steps Batch 1, Batch 2 and Batch 3 under the Authelia task.’ ‘Put Bitwarden under the Accounts task.’ ‘Take Mac out of its main task.’ ‘Put Check backups first under Authelia.’
+- Subtasks ([5.24 Subtasks](#sous-taches)): ‘Add the steps Batch 1, Batch 2 and Batch 3 under the Authelia task.’ ‘Put Bitwarden under the Accounts task.’ ‘Take Mac out of its main task.’ ‘Put Check backups first under Authelia.’
 - Lists ([9.5 Creating and setting up lists](#claude-listes)): ‘Create a Saturday grocery list, at Lidl.’ ‘Create a Renovation task list, with due dates and subtasks.’ ‘Create a wish list for Zoé.’ ‘Rename the Vacation list to Summer vacation.’ ‘Move the Moving list to the trash.’
 - Notes ([9.7 Notes](#claude-notes)): ‘What's in my Codes note?’ ‘Add some AA batteries to my To buy soon note.’ ‘Create a Gift ideas note with the Family label.’ ‘Put the Recipes label on the Crumble note.’ ‘Move the Draft note to the trash.’
 - Projects ([9.8 Projects](#claude-projets)): ‘Which cards are assigned to me in Bricolab Articles?’ ‘Add a Proxmox 9 card in the Ideas column, for Léa, with the Proxmox label.’ ‘Move the 2FAuth card to Review.’ ‘Recreate my Planka Blog board in Listo.’

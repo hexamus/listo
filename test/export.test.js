@@ -178,7 +178,7 @@ test('noms de fichiers sûrs : caractères interdits, points, noms réservés, l
 
 test('Agenda au format .ics : répétition, fin de mois, fois supprimée ou déplacée, texte protégé', () => {
   const ics = appointmentsIcs([
-    { id: 'a1', title: 'Judo; ceinture, jaune', date: '2026-10-19', allDay: false, start: '18:30', end: '19:30', place: 'Gymnase', note: 'Ligne 1\nLigne 2', repeat: 'week', repeatInterval: 2, repeatCount: 10,
+    { id: 'a1', title: 'Judo; ceinture, jaune', date: '2026-10-19', allDay: false, start: '18:30', end: '19:30', place: 'Gymnase\rDTSTART:20000101T000000', note: 'Ligne 1\nLigne 2', repeat: 'week', repeatInterval: 2, repeatCount: 10,
       exceptions: [{ date: '2026-11-02', deleted: true }, { date: '2026-11-16', newDate: '2026-11-17', start: '17:00' }] },
     { id: 'a2', title: 'Loyer', date: '2026-01-31', allDay: true, repeat: 'month', repeatUntil: '2026-12-31', exceptions: [] },
   ], new Date(Date.UTC(2026, 11, 13)));
@@ -188,6 +188,9 @@ test('Agenda au format .ics : répétition, fin de mois, fois supprimée ou dép
   assert.match(ics, /RECURRENCE-ID:20261116T183000\r\nDTSTART:20261117T170000\r\n/);
   assert.match(ics, /SUMMARY:Judo\\; ceinture\\, jaune\r\n/);
   assert.match(ics, /DESCRIPTION:Ligne 1\\nLigne 2\r\n/);
+  // Un « \r » seul ne crée jamais une ligne du fichier
+  assert.match(ics, /LOCATION:Gymnase\\nDTSTART:20000101T000000\r\n/);
+  assert.doesNotMatch(ics, /\r(?!\n)/);
   assert.match(ics, /RRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31,-1;BYSETPOS=1;UNTIL=20261231\r\n/);
   assert.match(ics, /DTSTART;VALUE=DATE:20260131\r\nDTEND;VALUE=DATE:20260201\r\n/);
   for (const line of ics.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line);

@@ -93,8 +93,9 @@ Le mode d'emploi complet de Listo, le même que la page « Aide » de l'applicat
 - [5.19 Hors ligne et synchronisation](#hors-ligne)
 - [5.20 Thème clair ou sombre](#theme)
 - [5.21 Langue : français ou anglais](#langue)
-- [5.22 Sur ordinateur](#ordinateur)
-- [5.23 Sous-tâches](#sous-taches)
+- [5.22 Exporter mes données](#exporter)
+- [5.23 Sur ordinateur](#ordinateur)
+- [5.24 Sous-tâches](#sous-taches)
 
 </details>
 
@@ -282,7 +283,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 - Une heure, et jusqu'à deux rappels choisis tâche par tâche, dans une seule liste de choix ou « Personnalisé… » ([5.2 Heure et rappels](#heure)).
 - Tâches qui se répètent : tous les N jours, semaines (certains jours de la semaine), mois ou ans ([5.3 Tâches qui se répètent](#repeter)).
 - Attribuer une tâche à une personne de la liste, et voir « Les miennes » ([5.4 Attribuer une tâche](#attribuer)).
-- Ranger des sous-tâches sous une tâche principale ([5.23 Sous-tâches](#sous-taches)).
+- Ranger des sous-tâches sous une tâche principale ([5.24 Sous-tâches](#sous-taches)).
 - Tri par priorité ou par échéance ([5.10 Groupes, tri et compteur](#tri)).
 
 <a id="p-envies"></a>
@@ -920,13 +921,13 @@ Dans la fiche d'un article, « Ajouter une photo » prend une photo ou en choisi
 
 ### 5.10 Groupes, tri et compteur
 
-- Touchez l'en-tête d'un rayon (ou d'un magasin, ou d'une priorité) pour le replier ou le déplier. Le chevron au bout de la ligne, sous le titre de la liste (« Tout replier », puis « Tout déplier »), agit sur tous les groupes, et sur les sous-tâches ([5.23 Sous-tâches](#sous-taches)).
+- Touchez l'en-tête d'un rayon (ou d'un magasin, ou d'une priorité) pour le replier ou le déplier. Le chevron au bout de la ligne, sous le titre de la liste (« Tout replier », puis « Tout déplier »), agit sur tous les groupes, et sur les sous-tâches ([5.24 Sous-tâches](#sous-taches)).
 - « Listes » se trie par date ou par ordre alphabétique (bouton en haut).
-- Sur le téléphone, sous le titre de « Listes », « Toutes », « Courses », « Tâches » ou « Envies » n'affiche que les listes de ce type. Le dernier choix est retenu sur ce téléphone : la flèche « \< » d'une liste y ramène ; le bouton « Listes » de la barre de menu et le titre de la tuile « Listes » ouvrent toujours « Toutes ». Sur ordinateur, le type se choisit dans le menu de gauche ([5.22 Sur ordinateur](#ordinateur)).
+- Sur le téléphone, sous le titre de « Listes », « Toutes », « Courses », « Tâches » ou « Envies » n'affiche que les listes de ce type. Le dernier choix est retenu sur ce téléphone : la flèche « \< » d'une liste y ramène ; le bouton « Listes » de la barre de menu et le titre de la tuile « Listes » ouvrent toujours « Toutes ». Sur ordinateur, le type se choisit dans le menu de gauche ([5.23 Sur ordinateur](#ordinateur)).
 - Dans une liste de courses, « Trier la liste » propose « Par rayon » (« Par magasin » pour un magasin « Multi ») ou « Ordre alphabétique » : les articles sont alors à plat, sous « À acheter ». Le rayon de chaque article est gardé.
 - Dans une liste de tâches, « Trier la liste » propose « Ordre alphabétique », « Par priorité », « Par échéance » et « Par personne », selon les options de la liste.
 - Le tri choisi ne vaut que pour vous, sur ce téléphone : il ne change rien pour les autres, et il est permis en lecture seule.
-- « X/Y » donne le nombre d'articles restants sur le total, sur chaque carte et en tête de chaque groupe. Une tâche principale qui a des sous-tâches n'est pas comptée : ses sous-tâches le sont ([5.23 Sous-tâches](#sous-taches)).
+- « X/Y » donne le nombre d'articles restants sur le total, sur chaque carte et en tête de chaque groupe. Une tâche principale qui a des sous-tâches n'est pas comptée : ses sous-tâches le sont ([5.24 Sous-tâches](#sous-taches)).
 - Dans une liste ouverte, sous le titre, une petite barre montre la part déjà cochée, suivie du même « X/Y » (sur ordinateur, “5/6 restants”). Quand tout est coché, la barre devient verte et une coche s'ajoute. La recherche et les groupes repliés ne changent pas ces nombres.
 
 <a id="recherche"></a>
@@ -956,7 +957,7 @@ Listo s'ouvre sur l'« Accueil » (sauf si vous l'avez désactivé, voir plus ba
 - Tuile « Compte » : « Mon compte », « Notifications » (la page Notifications, comme la cloche) et « Réglages ». Pour l'Admin, quand la connexion par un fournisseur d'identité est activée, « Demandes de compte » apparaît avec leur nombre s'il y en a en attente.
 - Le titre d'une tuile ouvre l'écran entier. Le petit « + » rond au bout du titre des tuiles « Agenda », « Listes » et « Notes » (et de « Projets » en « Un projet », voir plus bas) ajoute sans passer par l'écran : « Nouveau rendez-vous », « Nouvelle liste », « Nouvelle note », « Nouvelle carte dans … ». Il n'apparaît que pour ce que vous pouvez faire. Une adresse inconnue mène aussi à l'Accueil (Accueil désactivé : au premier écran choisi) ; un lien vers une liste ouvre toujours cette liste.
 
-Sur le téléphone, la barre de menu, en bas de l'écran, mène aux écrans principaux : « Accueil », « Agenda », « Listes », « Notes » et « Réglages » (quatre boutons, sans « Accueil », quand l'Accueil est désactivé ; six, avec « Projets », quand vous avez activé les projets : [7.1 Activer les projets](#projets-activer) ; un de moins, sans « Agenda », si vous l'avez désactivé : voir plus bas) ; elle descend jusqu'au trait du bas de l'iPhone. Au départ, elle n'est pas sur l'Accueil, dont les tuiles mènent déjà partout ; pour l'y mettre aussi, activez « Barre de menu sur l'Accueil » (voir plus bas). Quand tout l'Accueil tient dans l'écran, il ne défile pas (et ne rebondit pas) ; sinon, il défile normalement. La loupe ronde, juste au-dessus à droite, ouvre la recherche (pas sur « Réglages », ni dans la vue « Calendrier » de l'« Agenda »). Pour créer une liste : « + », en haut à droite de « Listes » (ou le « + » de la tuile « Listes » de l'Accueil). La flèche « \< », en haut à gauche d'un écran, mène à son écran parent, d'où qu'il ait été ouvert : d'une liste ou d'« À offrir » à « Listes », d'une note à « Notes », d'un projet à « Projets », d'une carte, des réglages ou des cartes supprimées d'un projet à ce projet, de « Mon compte », de l'aide ou d'une page des Réglages à « Réglages », de « Mot de passe », de la double authentification ou des « Assistants IA » à « Mon compte », et de la page Notifications au premier écran. Le bouton Retour du téléphone (Android) ou du navigateur, lui, revient à l'écran précédent. Dans Listo posé sur l'écran d'accueil de l'iPhone, sans bouton Retour, la flèche ramène à un écran de la barre de menu en deux appuis au plus.
+Sur le téléphone, la barre de menu, en bas de l'écran, mène aux écrans principaux : « Accueil », « Agenda », « Listes », « Notes » et « Réglages » (quatre boutons, sans « Accueil », quand l'Accueil est désactivé ; six, avec « Projets », quand vous avez activé les projets : [7.1 Activer les projets](#projets-activer) ; un de moins, sans « Agenda », si vous l'avez désactivé : voir plus bas) ; elle descend jusqu'au trait du bas de l'iPhone. Au départ, elle n'est pas sur l'Accueil, dont les tuiles mènent déjà partout ; pour l'y mettre aussi, activez « Barre de menu sur l'Accueil » (voir plus bas). Quand tout l'Accueil tient dans l'écran, il ne défile pas (et ne rebondit pas) ; sinon, il défile normalement. La loupe ronde, juste au-dessus à droite, ouvre la recherche (pas sur « Réglages », ni dans la vue « Calendrier » de l'« Agenda »). Pour créer une liste : « + », en haut à droite de « Listes » (ou le « + » de la tuile « Listes » de l'Accueil). La flèche « \< », en haut à gauche d'un écran, mène à son écran parent, d'où qu'il ait été ouvert : d'une liste ou d'« À offrir » à « Listes », d'une note à « Notes », d'un projet à « Projets », d'une carte, des réglages ou des cartes supprimées d'un projet à ce projet, de « Mon compte », de l'aide ou d'une page des Réglages à « Réglages », de « Mot de passe », de la double authentification, des « Assistants IA » ou d'« Exporter mes données » à « Mon compte », et de la page Notifications au premier écran. Le bouton Retour du téléphone (Android) ou du navigateur, lui, revient à l'écran précédent. Dans Listo posé sur l'écran d'accueil de l'iPhone, sans bouton Retour, la flèche ramène à un écran de la barre de menu en deux appuis au plus.
 
 - L'« Agenda » (qui s'appelait « Échéances » jusqu'au 1er décembre 2026) réunit vos rendez-vous ([5.13 Les rendez-vous](#rendez-vous)) et les tâches à faire qui ont une échéance, dans toutes vos listes de tâches où l'option « Échéance » est activée. Jamais les listes d'envies ni de courses. Il peut aussi montrer les cartes datées d'un projet, si vous l'avez choisi pour ce projet ([7.7 Les cartes d'un projet dans l'« Agenda »](#projets-echeances)). Deux vues : « Liste » et « Calendrier ». Sur le téléphone, ce sont les deux icônes en haut à droite, juste avant le « + » : des lignes pour « Liste », un calendrier pour « Calendrier » (sur un petit écran où la cloche est aussi en haut, un seul bouton rond, celui de l'autre vue). La vue choisie est retenue sur l'appareil.
 - Vue « Liste » : « En retard », « Aujourd'hui », « Demain », « Cette semaine », puis « Plus tard ».
@@ -1000,7 +1001,7 @@ Réglages, « Fonctions » (juste sous « Accueil ») choisit les fonctions que 
 
 ### 5.13 Les rendez-vous
 
-Un rendez-vous (dentiste, judo, réunion de parents, anniversaire) n'est lié à aucune liste et ne se coche jamais. Il s'ajoute avec le « + » rond en haut à droite de l'« Agenda » (sur ordinateur, le bouton « Nouveau rendez-vous » de l'en-tête, ou la touche R : [5.22 Sur ordinateur](#ordinateur)) ; dans la vue « Calendrier », il prend le jour choisi. Le « + » de la tuile « Agenda » de l'Accueil ouvre aussi « Nouveau rendez-vous », pour aujourd'hui.
+Un rendez-vous (dentiste, judo, réunion de parents, anniversaire) n'est lié à aucune liste et ne se coche jamais. Il s'ajoute avec le « + » rond en haut à droite de l'« Agenda » (sur ordinateur, le bouton « Nouveau rendez-vous » de l'en-tête, ou la touche R : [5.23 Sur ordinateur](#ordinateur)) ; dans la vue « Calendrier », il prend le jour choisi. Le « + » de la tuile « Agenda » de l'Accueil ouvre aussi « Nouveau rendez-vous », pour aujourd'hui.
 
 - La feuille « Nouveau rendez-vous » : « Titre », « Date », « Toute la journée » (qui cache les heures), « Début » et « Fin » (facultative), « Lieu », « Répétition », « Rappel », « Note » (du texte simple) et « Personnes ». Aucun clavier ne s'ouvre tout seul : touchez un champ pour écrire. « Enregistrer » et « Annuler » restent en bas quand la feuille défile.
 - « Répétition » : « Ne se répète pas », ou « Tous les » suivi d'un nombre de jours, de semaines, de mois ou d'ans, réglé comme pour une tâche ([5.3 Tâches qui se répètent](#repeter)) : l'unité dans la liste, le nombre avec − et +. Semaines : le même jour de la semaine ; mois : le même jour (le 31 devient le dernier jour des mois plus courts) ; ans : le même jour et le même mois (le 29 février devient le 28 les autres années). Une phrase le redit, par exemple Toutes les 3 semaines (le jeudi). « Fin de la répétition » : « Jamais », « Le … » (une date, comprise) ou « Après N fois » ; une phrase dit combien de rendez-vous cela fait.
@@ -1154,9 +1155,29 @@ Réglages, « Mon compte », section « Langue » : « Automatique » (la langue
 
 Les noms des listes, des articles, des rayons et des magasins ne sont pas traduits : ce sont vos données. Cette aide suit la langue choisie.
 
+<a id="exporter"></a>
+
+### 5.22 Exporter mes données
+
+Réglages, « Mon compte », section « Mes données », « Exporter mes données » : un fichier .zip avec tout ce que vous voyez dans Listo, y compris ce qu'on partage avec vous. À garder chez vous, ou pour l'emporter ailleurs. Le fichier « LISEZMOI.txt », au début, explique ce qu'il contient.
+
+- Vos listes, archivées comprises, chacune dans un fichier facile à lire (`.md`) : les articles rangés par rayon ou par magasin, les tâches avec leurs sous-tâches, échéances et rappels, les envies avec leur prix.
+- Vos notes, telles que vous les avez écrites, et vos projets : colonnes, cartes, descriptions, liens et commentaires.
+- Vos rendez-vous, en texte et dans un fichier `.ics` que la plupart des agendas (Apple, Google, Outlook…) savent importer.
+- Un fichier `listo.json` avec tout, pour un programme, et vos réglages (langue, Accueil, fonctions, notifications).
+- Les photos des articles et des cartes, seulement si vous activez « Avec les photos » (le fichier est alors plus gros).
+
+Pas dans le fichier : la corbeille, l'historique des cartes, et rien des réservations des listes d'envies (ni les vôtres, ni celles des autres). Les autres personnes n'y figurent que par leur prénom. Une fonction désactivée ou non autorisée (Notes, Projets, Agenda…) n'y est pas.
+
+« Exporter » demande de confirmer que c'est vous : votre mot de passe, et votre code si la double authentification est activée ; connecté avec un fournisseur d'identité, la confirmation se fait chez lui ([4.10 Se connecter avec un fournisseur d'identité](#sso)). Le téléchargement commence ensuite. Cinq exports par heure au plus ; indisponible hors ligne.
+
+Le fichier n'est pas protégé par un mot de passe : gardez-le en lieu sûr, et supprimez-le quand vous n'en avez plus besoin.
+
+L'Admin n'exporte, comme chacun, que ce qu'il voit lui-même, jamais les listes des autres comptes. Pour tout garder, le serveur copie sa base chaque nuit.
+
 <a id="ordinateur"></a>
 
-### 5.22 Sur ordinateur
+### 5.23 Sur ordinateur
 
 Dans une fenêtre d'au moins 1 024 pixels de large (ordinateur, tablette tournée en largeur), Listo prend une disposition en deux zones. En dessous, c'est l'affichage du téléphone ; passer de l'un à l'autre garde la liste ouverte et ferme les fenêtres ouvertes.
 
@@ -1164,7 +1185,7 @@ Dans une fenêtre d'au moins 1 024 pixels de large (ordinateur, tablette tourné
 - Le menu suit l'écran : sur « Listes », dans une liste et sur « À offrir » (Envies mis en avant), il montre aussi « Types » (Courses, Tâches, Envies, avec leur nombre de listes et le point des nouveautés). Un type ne montre au centre que ses listes ; « Listes » les montre toutes. Une liste ouverte met en avant son type. Ailleurs (Accueil, Agenda, Notes, Réglages…), le menu n'a que ses entrées fixes. Pendant une recherche dans le menu, les listes trouvées s'affichent dessous.
 - Au centre, chaque écran (Accueil, Agenda, Listes, une liste, « À offrir », Notes, Réglages, Aide…) a la même largeur. En haut, sur la ligne du titre : la pastille d'état, les boutons de l'écran et la recherche ; la ligne du dessous garde le reste (compteur, « Toutes » / « Les miennes », tri).
 - À droite, la liste ouverte : en haut, sur la ligne du titre, la pastille d'état, « Partager » et la recherche, toujours affichée ; dessous, le compteur ([5.10 Groupes, tri et compteur](#tri)), puis le champ d'ajout, au-dessus des articles. Au survol d'une ligne (ou quand elle a le focus du clavier), un crayon et une corbeille apparaissent l'un au-dessus de l'autre ; sur un écran tactile, ils restent affichés.
-- Réglages, « Mon compte », profite de la largeur : à partir de 1 200 pixels, votre nom en haut, puis deux colonnes, à gauche « Sécurité », « Assistants IA » et « Cet appareil », à droite « Apparence », « Langue » et « Se déconnecter ». La « Corbeille » devient un tableau : une ligne par élément, avec son nom, ses détails, la date de suppression et les jours qui restent, puis « Restaurer ».
+- Réglages, « Mon compte », profite de la largeur : à partir de 1 200 pixels, votre nom en haut, puis deux colonnes, à gauche « Sécurité », « Assistants IA », « Mes données » et « Cet appareil », à droite « Apparence », « Langue » et « Se déconnecter ». La « Corbeille » devient un tableau : une ligne par élément, avec son nom, ses détails, la date de suppression et les jours qui restent, puis « Restaurer ».
 - La fiche d'un article s'ouvre dans un panneau à droite ; « Partager », « Nouvelle liste », « Modifier la liste » et les confirmations dans une fenêtre au centre. Le reste de l'écran est grisé et inactif ; Échap ferme. Une fiche modifiée et pas enregistrée demande « Abandonner les modifications ? » avant de se fermer.
 - « Partager » (en haut de la liste, ou touche P) ouvre le même choix que sur le téléphone ([8.4 Propriétaire : partager et choisir les droits](#partager)) : « Avec des personnes de Listo » ou « Par un lien temporaire ». Les autres membres ont « Personnes » à la place : la liste des personnes et de leur droit, sans rien pouvoir changer.
 - Clic droit sur une ligne (ou touche Menu, ou Maj+F10) : Modifier, Cocher, Supprimer, selon vos droits.
@@ -1203,7 +1224,7 @@ Ne s'annulent pas par Ctrl+Z : un ajout (supprimez l'article), une photo, une r�
 
 <a id="sous-taches"></a>
 
-### 5.23 Sous-tâches
+### 5.24 Sous-tâches
 
 Dans une liste de tâches, le propriétaire active « Sous-tâches » dans « Options des éléments » ([8.3 Propriétaire : modifier la liste](#modifier)). Une tâche principale peut alors regrouper des sous-tâches : la liste reste courte, chaque chantier a ses étapes.
 
@@ -1571,7 +1592,7 @@ Sur « Listes », touchez « + » en haut à droite (sur ordinateur : « Nouvell
 
 ### 8.3 Propriétaire : modifier la liste
 
-Menu ⋮ de la liste, « Modifier » (sur le téléphone, une feuille par-dessus la liste ; la croix ou le retour y ramènent) : le titre, le type, le magasin, l'icône. Pour une liste de tâches, « Options des éléments » active ou non la priorité, l'échéance, l'attribution et les sous-tâches ([5.23 Sous-tâches](#sous-taches)) ; pour une liste d'envies, « Priorité ». « Après l'ajout » choisit entre « Rester sur la liste » et « Ouvrir la fiche ». Seul le propriétaire modifie la liste.
+Menu ⋮ de la liste, « Modifier » (sur le téléphone, une feuille par-dessus la liste ; la croix ou le retour y ramènent) : le titre, le type, le magasin, l'icône. Pour une liste de tâches, « Options des éléments » active ou non la priorité, l'échéance, l'attribution et les sous-tâches ([5.24 Sous-tâches](#sous-taches)) ; pour une liste d'envies, « Priorité ». « Après l'ajout » choisit entre « Rester sur la liste » et « Ouvrir la fiche ». Seul le propriétaire modifie la liste.
 
 - Changer le type n'efface rien. Une liste de courses devenue liste de tâches cache ses rayons, son magasin et ses codes-barres ; une liste de tâches devenue liste de courses cache la priorité et l'échéance. Tout revient si la liste reprend son type d'origine. Le formulaire le rappelle avant l'enregistrement.
 - Changer de magasin : chaque article garde son rayon s'il sert aussi dans le nouveau magasin, sinon il va dans le rayon du même nom ; à défaut, il passe « Sans rayon ». La fenêtre « Ranger les articles » s'ouvre alors pour lui choisir un rayon tout de suite (ou plus tard, depuis sa fiche).
@@ -1712,7 +1733,7 @@ Cet accès n'existe que si la personne qui gère le serveur l'a activé ([9.16 U
 - Tâche qui se répète ([5.3 Tâches qui se répètent](#repeter)) : “Les poubelles, chaque lundi et jeudi.” “Le loyer, le 5 de chaque mois.” “La réunion, le premier lundi du mois.” “Le détartrage, tous les 6 mois.” “Arrête de répéter l'arrosage.” L'assistant dit la prochaine date. S'il coche une tâche qui se répète, elle revient à sa date suivante, et il vous la donne.
 - Renommer ou compléter : “Renomme lait en lait demi-écrémé”, “Ajoute la note bio aux pommes.”
 - Ranger : “Range le lait au rayon crèmerie.”
-- Sous-tâches ([5.23 Sous-tâches](#sous-taches)) : “Ajoute les étapes Lot 1, Lot 2 et Lot 3 sous la tâche Authelia.” “Range Bitwarden sous la tâche Comptes.” “Sors Mac de sa tâche principale.” “Mets Vérifier les sauvegardes en premier sous Authelia.”
+- Sous-tâches ([5.24 Sous-tâches](#sous-taches)) : “Ajoute les étapes Lot 1, Lot 2 et Lot 3 sous la tâche Authelia.” “Range Bitwarden sous la tâche Comptes.” “Sors Mac de sa tâche principale.” “Mets Vérifier les sauvegardes en premier sous Authelia.”
 - Listes ([9.5 Créer et régler des listes](#claude-listes)) : “Crée une liste de courses Samedi, chez Lidl.” “Crée une liste de tâches Travaux, avec les échéances et les sous-tâches.” “Crée une liste d'envies pour Zoé.” “Renomme la liste Vacances en Vacances d'été.” “Mets la liste Déménagement à la corbeille.”
 - Notes ([9.7 Les notes](#claude-notes)) : “Qu'y a-t-il dans ma note Codes ?” “Ajoute des piles AA à ma note Courses à prévoir.” “Crée une note Idées cadeaux avec l'étiquette Famille.” “Mets l'étiquette Recettes sur la note Crumble.” “Mets la note Brouillon à la corbeille.”
 - Projets ([9.8 Les projets](#claude-projets)) : “Quelles cartes me sont attribuées dans Bricolab Articles ?” “Ajoute une carte Proxmox 9 dans la colonne Idées, pour Léa, avec l'étiquette Proxmox.” “Déplace la carte 2FAuth vers Relecture.” “Recrée mon tableau Planka Blog dans Listo.”

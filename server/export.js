@@ -644,7 +644,10 @@ function notificationSettings(ctx, user) {
 // Heures « flottantes » (sans fuseau) : celles que la personne a tapées,
 // lues à l'heure locale de l'agenda qui les importe.
 
-const icsText = (text) => String(text ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+// (tout retour à la ligne, \r seul compris, devient « \n » : jamais une
+// nouvelle ligne du fichier ; les autres caractères de contrôle sont retirés)
+// eslint-disable-next-line no-control-regex
+const icsText = (text) => String(text ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n').replace(/[\u0000-\u001f\u007f]/g, '');
 const icsDate = (key) => key.replace(/-/g, '');
 const icsDateTime = (key, time) => `${icsDate(key)}T${time.replace(':', '')}00`;
 const plusOneDay = (key) => new Date(Date.parse(`${key}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
