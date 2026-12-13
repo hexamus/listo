@@ -199,6 +199,8 @@ const APP_FILES = [
   '/js/i18n/en/demarrage.js',
   '/js/i18n/fr/dictee.js',
   '/js/i18n/en/dictee.js',
+  '/js/i18n/fr/export.js',
+  '/js/i18n/en/export.js',
   '/js/i18n/fr/alertes.js',
   '/js/i18n/en/alertes.js',
   '/js/i18n/fr/archives.js',

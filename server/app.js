@@ -21,6 +21,7 @@ import { publicAuthRoutes, logoutRoute } from './routes/auth.js';
 import { meRoutes } from './routes/me.js';
 import { adminRoutes } from './routes/admin.js';
 import { listRoutes } from './routes/lists.js';
+import { exportRoutes } from './routes/export.js';
 import { photoRoutes } from './routes/photos.js';
 import { reservationRoutes } from './routes/reservations.js';
 import { createPhotoStore, createUploadCounter } from './photos.js';
@@ -378,6 +379,7 @@ export function createApp({
   api.use(labelRoutes(ctx));   // nouvelle étiquette de note (après listRoutes : utilise ctx.labels)
   api.use(projectRoutes(ctx)); // partage, départ, effacements définitifs des projets (après listRoutes : utilise ctx.projects)
   api.use(appointmentRoutes(ctx)); // partage d'un rendez-vous de l'Agenda (après listRoutes : utilise ctx.appointments)
+  api.use(exportRoutes(ctx));  // « Exporter mes données » (après listRoutes : utilise ctx.lists)
   // Page Notifications (GET /api/inbox…) et réglages des notifications
   // (catégories, sourdines par liste et par note) : toujours, car ils
   // valent pour la page comme pour le téléphone
