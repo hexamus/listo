@@ -315,6 +315,11 @@ html[data-keyboard] .toast--low { bottom: var(--space-3); }
 .body > .section-title:first-child { margin-top: var(--space-1); }
 .row__icon .icon, .row > .icon { flex: none; }
 .row > .icon:last-child { color: var(--color-text-2); }
+/* Nom lu complété (speakAs, dom.js, audit A11Y-01) : le texte caché
+   .speak-as est ajouté en dernier ; la flèche « › » juste avant lui garde
+   sa couleur de flèche */
+.row > .icon:has(+ .speak-as:last-child),
+.account--link > .icon:has(+ .speak-as:last-child) { flex: none; color: var(--color-text-2); }
 .body:has(> .group) { padding-left: 0; padding-right: 0; }
 /* Contenu placé sous une carte, dans un écran de cartes (marges de la carte) :
    état expliqué et notification test de l'écran Notifications */
