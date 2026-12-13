@@ -76,6 +76,7 @@ const APP_FILES = [
   '/js/access.js',
   '/js/actions.js',
   '/js/api.js',
+  '/js/boot.js',
   '/js/app-height.js',
   '/js/create-reference.js',
   '/js/theme-boot.js',
@@ -490,7 +491,7 @@ function listoUrl(value) {
 // Message reçu : une notification est TOUJOURS affichée (texte par défaut si
 // le message est illisible)
 self.addEventListener('push', (event) => {
-  let message = null;
+  let message;
   try {
     message = event.data?.json() ?? null;
   } catch {

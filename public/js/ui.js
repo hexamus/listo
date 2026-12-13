@@ -2,7 +2,7 @@
 // confirmation, menu, message temporaire (toast) et indicateur de synchro.
 // Le balisage est celui de design/components.html.
 
-import { h, icon, iconButton, replace } from './dom.js';
+import { h, icon, iconButton, asMenuButton, replace } from './dom.js';
 import { openOverlay } from './router.js';
 import { announce } from './announce.js';
 import { t } from './i18n.js';
@@ -319,7 +319,7 @@ export function openGallery({ photos, index = 0, menuFor = () => [], onClose }) 
     const items = photo ? menuFor(photo) : [];
     if (items.length) openMenu(items, { label: menuLabel, anchor: menuButton });
   });
-  menuButton.setAttribute('aria-haspopup', 'menu');
+  asMenuButton(menuButton);
   const prev = h('button', { class: 'lightbox__nav lightbox__nav--prev', type: 'button', 'aria-label': t('fenetres.photo.precedente'), onClick: () => go(-1) }, icon('chev-l'));
   const next = h('button', { class: 'lightbox__nav lightbox__nav--next', type: 'button', 'aria-label': t('fenetres.photo.suivante'), onClick: () => go(1) }, icon('chev-r'));
   const stage = h('div', { class: 'lightbox__stage' }, img, prev, next);

@@ -29,7 +29,7 @@
 // se combine avec la recherche, qui cherche aussi dans les noms des
 // étiquettes. Sans aucune étiquette, l'écran ne change pas (pas de rangée vide).
 
-import { h, icon, iconButton, avatar, replace } from '../dom.js';
+import { h, icon, iconButton, asMenuButton, avatar, replace } from '../dom.js';
 import { noteDictationButton } from './dictation.js';
 import { navigate, pathFor } from '../router.js';
 import { relativeTime, namesList, listSortButton } from '../format.js';
@@ -41,7 +41,7 @@ import { createSearchRow } from '../search-row.js';
 import { tabBar } from '../tabbar.js';
 import { keycap } from '../shortcuts.js';
 import { isSearching } from '../search.js';
-import { liveNotes, trashedNotes, sortNotes, noteTitle, noteExcerpt, NOTE_SORTS, NOTE_TITLE_MAX } from '../notes.js';
+import { liveNotes, trashedNotes, sortNotes, noteTitle, noteExcerpt, NOTE_SORTS } from '../notes.js';
 import * as actions from '../actions.js';
 import { t, compareText } from '../i18n.js';
 import { errorMessage } from '../api.js';
@@ -256,7 +256,7 @@ export function noteCard(note) {
   chips.length || right ? h('div', { class: 'note-card__foot' }, chips.length ? h('span', { class: 'note-card__chips' }, chips) : null, right) : null);
   const label = t('notes.carte.actions', { name: title });
   const menuButton = iconButton('more', label, () => openMenu(noteMenuItems(note), { label, anchor: menuButton }), 'note-card__menu');
-  menuButton.setAttribute('aria-haspopup', 'menu');
+  asMenuButton(menuButton);
   menuButton.setAttribute('aria-expanded', 'false');
   // Ordinateur : clic droit sur la carte, même menu
   card.addEventListener('contextmenu', (event) => {

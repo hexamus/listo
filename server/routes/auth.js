@@ -9,7 +9,7 @@
 import express from 'express';
 import { hashPassword, verifyPassword, getDummyHash, passwordProblem, needsRehash } from '../passwords.js';
 import {
-  startSession, endSession, requireAuth, attemptKeys, publicUser, safeEqual, passwordLoginAllowed,
+  startSession, endSession, requireAuth, attemptKeys, publicUser, passwordLoginAllowed,
 } from '../auth.js';
 import { checkSecondFactor } from '../twofactor.js';
 import { oncePer } from '../audit.js';

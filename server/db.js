@@ -1571,6 +1571,17 @@ export const MIGRATIONS = [
   // seule pour tout le monde (canEdit, server/lists.js) et ne compte plus
   // nulle part ; rien n'est effacé.
   'ALTER TABLE lists ADD COLUMN archived_at TEXT;',
+
+  // Migration 66 (13 décembre 2026, audit PERF-05) : deux index, sans rien
+  // changer aux données.
+  // - items_reminders_due : la recherche des rappels, lancée chaque minute
+  //   (server/notify.js, reminderTasks), ne lit plus que les tâches à faire
+  //   qui ont des rappels, rangées par date, au lieu de tous les éléments ;
+  // - item_history_hidden : la synchronisation lit la mémoire des articles
+  //   « utilisée OU retirée depuis » (server/lists.js) ; avec cet index, les
+  //   deux moitiés du OR passent chacune par un index.
+  `CREATE INDEX items_reminders_due ON items(due_date) WHERE deleted_at IS NULL AND checked = 0 AND reminders IS NOT NULL;
+   CREATE INDEX item_history_hidden ON item_history(hidden_at) WHERE hidden_at IS NOT NULL;`,
 ];
 
 // Migration 60 : la table card_events recréée pour accepter les types

@@ -60,6 +60,8 @@ import { generateVapidKeys } from './webpush.js';
 
 // Dossier des fichiers de l'interface (HTML, CSS, JavaScript, icônes)
 const PUBLIC_DIR = fileURLToPath(new URL('../public', import.meta.url));
+// Scripts de démarrage réunis dans /js/boot.js (voir plus bas), dans l'ordre
+export const BOOT_FILES = ['theme-boot.js', 'viewport.js', 'app-height.js'];
 
 // Politique de sécurité du contenu (CSP), envoyée avec chaque réponse : le
 // navigateur n'accepte que les fichiers venant de Listo lui-même. Aucun script
@@ -418,6 +420,17 @@ export function createApp({
     '/sw.js': withBuild('sw.js', 'const BUILD = null;'),
     '/js/version.js': withBuild('js/version.js', 'export const BUILD = null;'),
   };
+  // Démarrage de l'application (audit PERF-04) : les trois petits scripts
+  // classiques qui doivent passer AVANT le premier affichage (thème choisi,
+  // viewport d'Android, hauteur visible de l'écran) sont réunis en un seul
+  // fichier, /js/boot.js, dans cet ordre : une seule requête au lieu de trois
+  // à l'ouverture. Les fichiers restent séparés dans public/js (plus lisibles,
+  // et la page du lien public charge encore viewport.js et app-height.js).
+  // Chacun est une fonction appelée tout de suite : les mettre bout à bout ne
+  // change rien à leur fonctionnement.
+  builtFiles['/js/boot.js'] = BOOT_FILES
+    .map((file) => `// --- js/${file} ---\n${fs.readFileSync(path.join(PUBLIC_DIR, 'js', file), 'utf8')}`)
+    .join('\n');
   for (const [url, source] of Object.entries(builtFiles)) {
     app.get(url, (req, res) => res.type('js').set('Cache-Control', 'no-cache').send(source));
   }
@@ -433,9 +446,15 @@ export function createApp({
   });
 
   // Fichiers de l'interface. Ils sont revalidés à chaque chargement (le
-  // navigateur demande « ai-je la dernière version ? »), pour qu'une mise à
-  // jour de Listo soit vue tout de suite.
-  app.use(express.static(PUBLIC_DIR, { cacheControl: true, maxAge: 0 }));
+  // navigateur demande « ai-je la dernière version ? » et reçoit « 304, pas
+  // changé » grâce à l'ETag), pour qu'une mise à jour de Listo soit vue tout
+  // de suite. « no-cache » dit exactement cela (audit PERF-02) : en
+  // production, « public, max-age=0 » arrivait réécrit en « no-store » (rien
+  // gardé, tout retéléchargé), alors que « no-cache » de sw.js passait tel quel.
+  app.use(express.static(PUBLIC_DIR, {
+    cacheControl: false,
+    setHeaders: (res) => res.set('Cache-Control', 'no-cache'),
+  }));
 
   // Adresse inconnue (hors API) : réponse courte en français
   app.use((req, res) => res.status(404).type('text').send(req.t('reseau.pageIntrouvable')));

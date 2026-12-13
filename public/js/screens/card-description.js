@@ -40,7 +40,6 @@ import * as projectActions from '../project-actions.js';
 import { noteToolbar, openLinkSheet, offsetAt, chosenRange } from './note-toolbar.js';
 
 const SAVE_DELAY_MS = 1000;
-const KEEP_CHOSEN_MS = 1000;
 
 // « Version de Gabriel, 25 nov. 21:04 » : la ligne écrite avant ma
 // version quand je garde les deux
@@ -186,23 +185,13 @@ export function cardDescription({ cardId, getCard, canEdit, pc, scroll, onLeave 
     if (event.relatedTarget === input || tools.el.contains(event.relatedTarget)) return;
     leave();
   });
-  let chosen = null;
-  let chosenLost = 0;
+  // Sélection changée pendant la saisie : boutons de la barre à jour
   const onSelection = () => {
-    if (!input.hidden) {
-      drawPressed();
-      return;
-    }
-    const range = chosenRange(view);
-    if (range) {
-      chosen = range;
-      chosenLost = 0;
-    } else if (chosen && !chosenLost) chosenLost = Date.now();
+    if (!input.hidden) drawPressed();
   };
   document.addEventListener('selectionchange', onSelection);
   onLeave(() => document.removeEventListener('selectionchange', onSelection));
   for (const type of ['keyup', 'click', 'select']) input.addEventListener(type, () => drawPressed());
-  const chosenNow = () => chosenRange(view) ?? (chosen && (!chosenLost || Date.now() - chosenLost < KEEP_CHOSEN_MS) ? chosen : null);
   function drawPressed() {
     if (tools.el.hidden) return;
     const at = input.selectionStart;
@@ -211,7 +200,6 @@ export function cardDescription({ cardId, getCard, canEdit, pc, scroll, onLeave 
   function pick(kind) {
     if (!editable() || input.hidden) return;
     const range = [input.selectionStart, input.selectionEnd];
-    chosen = null;
     if (kind === 'link') {
       openLink(range);
       return;

@@ -33,7 +33,7 @@
 //   sauf la ligne « Partage » (l'invitation à les allumer).
 // Textes posés avec textContent (h()) ; aucun curseur mis tout seul.
 
-import { h, icon, iconButton, replace } from '../dom.js';
+import { h, icon, iconButton, asMenuButton, replace } from '../dom.js';
 import { navigate, goParent, backLabelNow } from '../router.js';
 import { app, onDataChange, refreshData } from '../app.js';
 import * as actions from '../actions.js';
@@ -156,7 +156,7 @@ export function renderInbox(onLeave) {
         { icon: 'trash', label: t('inbox.effacer'), danger: true, onSelect: remove },
       ].filter(Boolean), { label: t('inbox.options'), anchor: event.currentTarget });
     }, 'inbox-row__more');
-    more.setAttribute('aria-haspopup', 'menu');
+    asMenuButton(more);
     // Glisser vers la droite : marquer comme lue (ligne non lue seulement)
     const readZone = unread ? h('span', { class: 'swipe__right', 'aria-hidden': 'true' }, icon('check', 'icon--sm'), h('span', {}, t('inbox.lue'))) : null;
     const item = h('div', { class: 'inbox-item swipe' }, readZone, button, del, more);

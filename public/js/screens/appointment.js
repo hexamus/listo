@@ -281,7 +281,7 @@ export function openAppointment(appointmentId, original = null, { returnTo = nul
   };
 
   // Menu ⋮ : Partager (propriétaire) ou Personnes, puis mes deux sourdines
-  const menuButton = h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('agenda.rdv.menu'), 'aria-haspopup': 'menu', onClick: (event) => {
+  const menuButton = h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('agenda.rdv.menu'), 'aria-haspopup': 'menu', 'aria-expanded': 'false', onClick: (event) => {
     const appointment = current();
     if (!appointment) return;
     const mine = app.data.appointmentMine?.[appointmentId] ?? {};

@@ -82,6 +82,15 @@ export function iconButton(name, label, onClick, extraClass = '') {
   return h('button', { class: `icon-btn ${extraClass}`.trim(), type: 'button', 'aria-label': label, onClick }, icon(name));
 }
 
+// Bouton qui ouvre un menu (⋮, tri…) : il l'annonce (aria-haspopup) et dit
+// s'il est ouvert (aria-expanded, mis à jour par openMenu dans ui.js), dès
+// son affichage (audit A11Y-03)
+export function asMenuButton(button) {
+  asMenuButton(button);
+  button?.setAttribute('aria-expanded', 'false');
+  return button;
+}
+
 // Champ de mot de passe avec le bouton « œil » pour l'afficher
 export function passwordInput(attrs = {}) {
   const input = h('input', { class: 'input', type: 'password', autocapitalize: 'off', spellcheck: 'false', ...attrs });

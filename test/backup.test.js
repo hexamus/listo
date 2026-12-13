@@ -106,7 +106,6 @@ test('restauration réelle : arrêter, remplacer listo.db, remettre la clé, red
   const start = async () => {
     const db = openDatabase(dbPath);
     const { key } = loadOrCreateKey(keyPath);
-    const hasUsers = db.prepare('SELECT COUNT(*) FROM users').pluck().get() > 0;
     const app = createApp({ db, config, masterKey: key, log: () => {} });
     const server = app.listen(0);
     await once(server, 'listening');

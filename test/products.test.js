@@ -14,7 +14,6 @@ import { loadConfig, validContact } from '../server/config.js';
 import * as client from '../public/js/barcode.js';
 
 const uuid = () => crypto.randomUUID();
-const DAY = 24 * 60 * 60 * 1000;
 
 // --- Code-barres : clé de contrôle, longueurs, UPC-A ---
 

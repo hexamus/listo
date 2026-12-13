@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { startTestApp, setupAdmin, addUser, login } from './helpers.js';
-import { GROUP_MS, NOTE_QUIET_MS } from '../server/notify.js';
+import { NOTE_QUIET_MS } from '../server/notify.js';
 
 const uuid = () => crypto.randomUUID();
 const MIN = 60 * 1000;

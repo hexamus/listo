@@ -12,16 +12,15 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#F4F7FB" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0C1422" media="(prefers-color-scheme: dark)">
-  <!-- Thème choisi dans Listo (clair, sombre, auto) posé avant le premier
-       affichage (voir js/theme-boot.js) -->
-  <script src="/js/theme-boot.js"></script>
-  <!-- Android : retire viewport-fit=cover avant le premier affichage, pour que
-       la page reste au-dessus de la barre de navigation (voir js/viewport.js) -->
-  <script src="/js/viewport.js"></script>
-  <!-- Hauteur visible de l'écran, remesurée au retour dans l'application
-       (Android : bas de page qui passait sous la barre de navigation, voir
-       js/app-height.js) -->
-  <script src="/js/app-height.js"></script>
+  <!-- Démarrage, avant le premier affichage, en un seul fichier assemblé par
+       le serveur (server/app.js, BOOT_FILES), dans cet ordre :
+       - thème choisi dans Listo (clair, sombre, auto) : js/theme-boot.js ;
+       - Android : retire viewport-fit=cover, pour que la page reste
+         au-dessus de la barre de navigation : js/viewport.js ;
+       - hauteur visible de l'écran, remesurée au retour dans l'application
+         (Android : bas de page qui passait sous la barre de navigation) :
+         js/app-height.js -->
+  <script src="/js/boot.js"></script>
   <title>Listo</title>
   <meta name="description" content="Listes partagées : courses, tâches…">
   <!-- Ne pas apparaître dans les moteurs de recherche (pas de robots.txt qui

@@ -242,7 +242,7 @@ async function openAccount(user) {
   writeLastUser(user);
   local.close();
   local = await openLocal(user.id);
-  let snapshot = null;
+  let snapshot;
   try {
     snapshot = await local.loadSnapshot();
   } catch {

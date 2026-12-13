@@ -46,7 +46,7 @@
 // serveur revérifie tout. Ouvrir le projet le marque « vu » (Nouveautés)
 // sur tous mes appareils. Textes posés par textContent (h()).
 
-import { h, icon, iconButton, avatar, replace } from '../dom.js';
+import { h, icon, iconButton, asMenuButton, avatar, replace } from '../dom.js';
 import { navigate, goParent, backLabelNow, pathFor } from '../router.js';
 import { namesList, dueDateLabel, todayKey } from '../format.js';
 import { nowTime, timeLabel } from '../due-time.js';
@@ -535,7 +535,7 @@ function renderPhone(projectId, onLeave) {
     const p = project();
     if (p) openMenu(projectMenuItems(p, { inside: true, onGone: () => navigate('projects', {}, { replace: true }) }), { label: menuLabel, anchor: menuButton });
   });
-  menuButton.setAttribute('aria-haspopup', 'menu');
+  asMenuButton(menuButton);
   menuButton.setAttribute('aria-expanded', 'false');
   const filterText = h('span', {});
   const filterButton = h('button', { class: 'btn btn--sm btn--secondary', type: 'button', 'aria-haspopup': 'dialog', onClick: () => {
@@ -795,7 +795,7 @@ function renderBoard(projectId, onLeave) {
     const p = project();
     if (p) openMenu(projectMenuItems(p, { inside: true, onGone: () => navigate('projects', {}, { replace: true }) }), { label: menuLabel, anchor: menuButton });
   });
-  menuButton.setAttribute('aria-haspopup', 'menu');
+  asMenuButton(menuButton);
   menuButton.setAttribute('aria-expanded', 'false');
   const board = h('div', { class: 'kboard', role: 'list', 'aria-label': t('projets.colonnes') });
   const searchMeta = h('p', { class: 'search-meta', role: 'status' });
@@ -916,7 +916,7 @@ function renderBoard(projectId, onLeave) {
       at < columns.length - 1 ? { icon: 'chev-r', label: t('projets.colonne.droite'), onSelect: () => projectActions.moveColumn(p.id, column.id, columns[at + 1].id) } : null,
       columns.length > 1 ? { icon: 'trash', label: t('projets.colonne.supprimer'), danger: true, separated: true, onSelect: () => askDeleteColumn(p.id, column.id) } : null,
     ].filter(Boolean), { label: menuLabelCol, anchor: colMenu })) : null;
-    colMenu?.setAttribute('aria-haspopup', 'menu');
+    asMenuButton(colMenu);
     const list = h('div', { class: 'kcol__cards', role: 'list', 'data-column': column.id, 'aria-label': column.name },
       cards.map((card) => {
         const face = cardFace(card, p);
@@ -1040,7 +1040,7 @@ function renderBoard(projectId, onLeave) {
     const lists = [...board.querySelectorAll('.kcol__cards')];
     const list = face.parentElement;
     const faces = [...list.querySelectorAll('[data-card]')];
-    let next = null;
+    let next;
     if (event.key === 'ArrowDown') next = faces[faces.indexOf(face) + 1];
     else if (event.key === 'ArrowUp') next = faces[faces.indexOf(face) - 1];
     else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {

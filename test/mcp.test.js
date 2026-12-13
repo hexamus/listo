@@ -5,7 +5,6 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import crypto from 'node:crypto';
 import { login, createClient, ORIGIN } from './helpers.js';
 import { uuid, SECOND, PASSWORD, MARIE_PASSWORD, METADATA, household, raw, connect, claude, data, PROJECT_TOOL_NAMES, AGENDA_TOOL_NAMES } from './mcp-helpers.js';
 import { PROTOCOL_VERSIONS, CALLS_PER_MINUTE } from '../server/mcp.js';

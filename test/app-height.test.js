@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { BOOT_FILES } from '../server/app.js';
 
 const read = (file) => fs.readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8');
 const script = read('js/app-height.js');
@@ -513,9 +514,10 @@ test('app.css : .app posée sur l\'écran, suit var(--app-top, 0px) et var(--app
 
 test('index.html : script externe, chargé tout en haut juste après viewport.js', () => {
   const html = read('index.html');
-  const tag = '<script src="/js/app-height.js"></script>';
+  // Chargé par /js/boot.js (audit PERF-04), juste après viewport.js
+  const tag = '<script src="/js/boot.js"></script>';
   assert.ok(html.includes(tag), 'fichier externe');
-  assert.ok(html.indexOf('<script src="/js/viewport.js"></script>') < html.indexOf(tag), 'après viewport.js');
+  assert.deepEqual(BOOT_FILES, ['theme-boot.js', 'viewport.js', 'app-height.js'], 'après viewport.js');
   assert.ok(html.indexOf(tag) < html.indexOf('<link rel="stylesheet"'), 'avant les styles');
   // Aucun script écrit dans la page (CSP stricte inchangée)
   assert.equal([...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>/g)].length, 0);

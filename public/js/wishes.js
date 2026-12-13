@@ -51,6 +51,7 @@ export const mayMarkReceived = (userId, list) => list.ownerId === userId || (lis
 export function cleanLink(value) {
   if (typeof value !== 'string') return null;
   const text = value.trim();
+  // eslint-disable-next-line no-control-regex -- caractères de contrôle refusés exprès
   if (!text || text.length > LINK_MAX || /[\s\u0000-\u001f\u007f]/.test(text)) return null;
   let url;
   try {

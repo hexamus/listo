@@ -287,6 +287,7 @@ function priceOf(value) {
 // Prénom d'une personne sans compte (liste d'envies) : texte simple, 80 caractères au plus
 function forNameOf(value) {
   const name = typeof value === 'string' ? value.normalize('NFC').replace(/\s+/g, ' ').trim() : '';
+  // eslint-disable-next-line no-control-regex -- caractères de contrôle refusés exprès
   if (!name || [...name].length > FOR_NAME_MAX || /[\u0000-\u001f\u007f]/.test(name)) {
     throw new OpError(400, 'ops.prenomInvalide', { max: FOR_NAME_MAX });
   }
@@ -388,6 +389,20 @@ export function createListService(ctx) {
     aisle: db.prepare('SELECT * FROM aisles WHERE id = ?'),
     allStores: db.prepare('SELECT * FROM stores'),
     allAisles: db.prepare('SELECT * FROM aisles'),
+    // Synchronisation (changesSince) : préparées une seule fois (audit
+    // PERF-05). Listes de ce compte changées depuis ; éléments changés
+    // depuis dans ses listes ; tous les éléments des listes changées (une
+    // liste qui vient d'être partagée arrive avec tous ses articles), en une
+    // seule requête au lieu d'une par liste ; mémoire des articles utilisée
+    // ou retirée depuis (deux index, migration 66).
+    syncLists: db.prepare(`SELECT lists.* FROM lists JOIN list_members ON list_members.list_id = lists.id AND list_members.user_id = ?
+      WHERE lists.updated_at >= ?`),
+    syncItems: db.prepare(`SELECT items.* FROM items JOIN list_members ON list_members.list_id = items.list_id AND list_members.user_id = ?
+      WHERE items.updated_at >= ?`),
+    syncItemsOfLists: db.prepare(`SELECT items.* FROM items WHERE items.list_id IN (
+      SELECT lists.id FROM lists JOIN list_members ON list_members.list_id = lists.id AND list_members.user_id = ?
+      WHERE lists.updated_at >= ?)`),
+    syncHistory: db.prepare('SELECT * FROM item_history WHERE last_used_at >= ? OR hidden_at >= ?'),
 
     // Une liste non supprimée dont le compte est membre
     // (is_multi : 1 si c'est une liste de courses à magasin « multi »)
@@ -1885,17 +1900,11 @@ export function createListService(ctx) {
         serverTime, lists: [], listIds: [], items: [], stores: [], aisles: [], history: [],
       }, { reservations: {}, gifts: { reservedAt: {}, bought: [] } }, { lists: false });
     }
-    const lists = db.prepare(`
-      SELECT lists.* FROM lists JOIN list_members ON list_members.list_id = lists.id AND list_members.user_id = ?
-      WHERE lists.updated_at >= ?
-    `).all(user.id, from);
-    const items = db.prepare(`
-      SELECT items.* FROM items JOIN list_members ON list_members.list_id = items.list_id AND list_members.user_id = ?
-      WHERE items.updated_at >= ?
-    `).all(user.id, from);
+    const lists = q.syncLists.all(user.id, from);
+    const items = q.syncItems.all(user.id, from);
     const seen = new Set(items.map((item) => item.id));
-    for (const list of lists) {
-      for (const item of db.prepare('SELECT * FROM items WHERE list_id = ?').all(list.id)) {
+    if (lists.length) {
+      for (const item of q.syncItemsOfLists.all(user.id, from)) {
         if (!seen.has(item.id)) items.push(item);
       }
     }
@@ -1910,7 +1919,7 @@ export function createListService(ctx) {
       // Rayons, avec leur magasin (storeId ; null : « Tous les magasins »)
       aisles: q.allAisles.all().map(describeAisle),
       // (lignes utilisées, ou retirées de « Souvent ajoutés », depuis la dernière synchronisation)
-      history: db.prepare('SELECT * FROM item_history WHERE last_used_at >= ? OR hidden_at >= ?').all(from, from).map(describeHistory),
+      history: q.syncHistory.all(from, from).map(describeHistory),
     }, {
       // Réservations des listes d'envies où ce compte a le droit de les voir,
       // en entier à chaque synchronisation (une libération disparaît donc

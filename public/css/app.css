@@ -490,6 +490,13 @@ html[data-keyboard] .toast--low { bottom: var(--space-3); }
 .tabs { overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab { flex: 1 0 auto; white-space: nowrap; }
+/* Très petit écran (320 px, ou zoom à 400 % sur ordinateur ; audit
+   A11Y-02) : onglets plus serrés et texte un cran plus petit, pour que les
+   onglets de l'Administration tiennent sans défiler (le défilement
+   reste possible avec un texte agrandi) */
+@media (max-width: 359px) {
+  .tabs:not(.tabs--sub) .tab { padding: 0 2px; font-size: var(--text-sm); }
+}
 /* Corbeille (trash-page.js, 24 novembre 2026) : les onglets de
    l'Administration, deux de même largeur quel que soit leur nombre
    (« Listes », « Notes (2) ») ; la phrase de l'onglet ne colle pas à leur

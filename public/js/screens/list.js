@@ -37,7 +37,7 @@
 
 import { isShoppingList, isWishList, typeLabel, typeIcon, commasFor, hidesDone } from '../list-types.js';
 import { wishForLabel, formatPrice, parsePrice, priceInputText, cleanLink, LINK_MAX } from '../wishes.js';
-import { h, icon, iconButton, avatar, field, replace, errorNote, multiBadge, LABEL_INPUT, openPickerOnClick } from '../dom.js';
+import { h, icon, iconButton, asMenuButton, avatar, field, replace, errorNote, multiBadge, LABEL_INPUT, openPickerOnClick } from '../dom.js';
 import { errorMessage } from '../api.js';
 import * as actions from '../actions.js';
 import { shrinkPhoto, PhotoError, createImagePicker } from '../photo.js';
@@ -62,7 +62,7 @@ import { createScanner, scanAvailable } from './scan.js';
 import { readBarcode, normalizeBarcode, ImageUnreadable } from '../barcode.js';
 import { createSwipeController, SWIPE } from '../swipe.js';
 import { createTapPicker, keepFieldFocus } from '../tap.js';
-import { modeOf, peopleOf, assigneesOf } from '../assign.js';
+import { modeOf, peopleOf } from '../assign.js';
 import { splitItems, planBulkAdd, joinPastedLines, BULK_INPUT_MAX, ITEM_NAME_MAX } from '../bulk-add.js';
 import { quantityFor } from '../quantity.js';
 import { openCreateReference } from '../create-reference.js';
@@ -214,7 +214,7 @@ export function renderList(listId, onLeave) {
     ? highlightParts(name, search.value).map((part) => (part.hit ? h('mark', { class: 'hit' }, part.text) : part.text))
     : name);
 
-  const menuButton = iconButton('more', t('liste.menu'), () => openListMenu());
+  const menuButton = asMenuButton(iconButton('more', t('liste.menu'), () => openListMenu()));
 
   // Tri de la liste : choix gardé sur ce téléphone pour cette liste (un
   // réglage d'affichage propre à chaque personne, permis aussi en lecture
@@ -238,7 +238,7 @@ export function renderList(listId, onLeave) {
     ? [value, 'store', t('liste.tri.magasin'), t('liste.tri.magasin.message')] : [value, iconName, label, message]);
   let itemSort = loadItemSort(listId);
   const sortButton = iconButton('az', t('liste.tri.bouton'), () => openSortMenu());
-  sortButton.setAttribute('aria-haspopup', 'menu');
+  asMenuButton(sortButton);
   sortButton.setAttribute('aria-expanded', 'false');
   const currentList = () => app.data.lists.get(listId);
   const activeSort = () => effectiveSort(currentList(), itemSort);
@@ -1221,7 +1221,10 @@ export function renderList(listId, onLeave) {
   ].filter(Boolean) : []);
   function openListMenu() {
     const items = menuActions();
-    if (items.length) openMenu(items, { label: t('listes.carte.actions', { name: view.list.name }) });
+    // anchor : le bouton ⋮ quand il est affiché, pour qu'il dise « menu
+    // ouvert » (aria-expanded) même quand le toucher ne lui a pas donné le
+    // focus (Safari)
+    if (items.length) openMenu(items, { label: t('listes.carte.actions', { name: view.list.name }), anchor: menuButton.isConnected ? menuButton : null });
   }
 
   // --- Ajout d'un article (ou d'un élément) ---

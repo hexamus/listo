@@ -1855,7 +1855,7 @@ export function createProjectService(ctx, { OpError }) {
     const { card, project } = cardFor(user, cardId, { projectId });
     const names = new Map(allNames.all().map((row) => [row.id, row.display_name]));
     const lines = q.history.all(card.id).map((row) => {
-      let p = {};
+      let p;
       try {
         p = JSON.parse(row.params);
       } catch {

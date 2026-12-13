@@ -11,14 +11,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { addUser, login } from './helpers.js';
-import { uuid, SECOND, PASSWORD, MARIE_PASSWORD, household, connect, claude, data } from './mcp-helpers.js';
+import { PASSWORD, household, connect, claude, data } from './mcp-helpers.js';
 import { TOOLS } from '../server/mcp-tools.js';
 import { PRIORITY_OFF, DUE_OFF, PRIORITY_NOT_HERE, DUE_NOT_HERE, BAD_PRIORITY, BAD_DUE, itemOptionsError } from '../server/lists.js';
 // Refus : itemOptionsError donne le nom du texte, Claude reçoit le texte en français
 import fr from '../public/js/i18n/fr.js';
 
-const MINUTE = 60 * SECOND;
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const toolError = (res) => (res.body.result?.isError ? res.body.result.content[0].text : null);
 const rpcError = (res) => res.body.error ?? null;
@@ -34,8 +32,6 @@ async function writer(t) {
 }
 // Une nouvelle connexion de la même application remplace la précédente :
 // on renomme d'abord l'application des connexions existantes
-let appNumber = 0;
-const separateApp = (h) => h.app.db.prepare('UPDATE oauth_grants SET app_key = ?').run(`autre-${++appNumber}`);
 
 test('règle partagée : type de liste, réglage activé, valeur, vraie date du calendrier', () => {
   const on = { priorityEnabled: true, dueEnabled: true };

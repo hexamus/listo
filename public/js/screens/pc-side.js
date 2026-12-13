@@ -357,7 +357,7 @@ export function createPcSide() {
         if (!ofType.length) return null;
         const id = `pc-nav-${type}`;
         return [
-          h('h2', { class: 'pc-nav__group', id }, TYPE_LABELS[type]),
+          h('p', { class: 'pc-nav__group', id }, TYPE_LABELS[type]),
           h('ul', { 'aria-labelledby': id }, ofType.map((list) => entry(list, query))),
         ];
       }));
@@ -371,7 +371,7 @@ export function createPcSide() {
       nav.setAttribute('aria-label', t('navigation.projets.libelle'));
       const projects = projectsInOrder();
       replace(nav,
-        h('h2', { class: 'pc-nav__group', id: 'pc-nav-projets' }, t('navigation.projets')),
+        h('p', { class: 'pc-nav__group', id: 'pc-nav-projets' }, t('navigation.projets')),
         projects.length
           ? h('ul', { 'aria-labelledby': 'pc-nav-projets' }, projects.map((project) => {
             const current = selected.projectId === project.id;
@@ -410,8 +410,12 @@ export function createPcSide() {
       replace(nav, h('p', { class: 'pc-nav__empty' }, t('navigation.listes.aucune')));
       return;
     }
+    // Titres des groupes (« Types », « Projets », types des résultats) : du
+    // texte simple, pas des titres h2. Le menu de gauche est avant l'écran
+    // dans la page : un h2 y passait avant le h1 de l'écran (audit A11Y-04).
+    // Le groupe reste nommé (aria-labelledby) et le menu aussi (aria-label).
     replace(nav,
-      h('h2', { class: 'pc-nav__group', id: 'pc-nav-types' }, t('navigation.types')),
+      h('p', { class: 'pc-nav__group', id: 'pc-nav-types' }, t('navigation.types')),
       h('ul', { 'aria-labelledby': 'pc-nav-types' }, types.map(typeEntry)));
   };
   const idle = drawWhenIdle(nav, draw);

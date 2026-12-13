@@ -14,7 +14,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { GUIDE, PERMISSIONS, PERMISSIONS_NOTE, SERVER_NOTE, DOC, blockTexts, helpFor } from '../public/js/help-content.js';
+import { SERVER_NOTE, DOC, blockTexts, helpFor } from '../public/js/help-content.js';
 import en from '../public/js/i18n/en.js';
 import { LOCALE_NAMES } from '../public/js/i18n.js';
 

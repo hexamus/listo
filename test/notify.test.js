@@ -136,7 +136,7 @@ test('« Silencer cette liste » : plus rien d\'elle, quelle que soit la catégo
   assert.equal(res.status, 200);
   assert.deepEqual(res.body.mutedLists, [f.ids.courses]);
   assert.deepEqual((await f.people.gabriel.client.get('/api/push')).body.mutedLists, [f.ids.courses]);
-  res = await mute('marc', f.ids.courses, true);
+  assert.equal((await mute('marc', f.ids.courses, true)).status, 200);
   await f.ops('lea', [{ type: 'item.create', listId: f.ids.courses, itemId: f.ids.lait, name: 'Lait' }]);
   // Partage : le droit de Marc change sur une liste qu'il a silencée
   await f.share(f.ids.courses, { lea: 'modification', marc: 'modification' });

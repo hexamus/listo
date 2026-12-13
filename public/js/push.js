@@ -141,7 +141,7 @@ export async function deviceState(user) {
     return { state: 'offline' };
   }
   if (Notification.permission === 'denied') return { state: 'denied', publicKey: server.publicKey };
-  let subscription = null;
+  let subscription;
   try {
     ({ subscription } = await browserSubscription());
   } catch {

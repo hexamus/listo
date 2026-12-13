@@ -113,7 +113,6 @@ export const PHOTO_ADDS_PER_HOUR = 30;      // photos ajoutées (add_card_photo)
 export const PHOTO_BASE64_MAX = Math.ceil(CARD_PHOTO_MAX_BYTES / 3) * 4;
 const HOUR = 60 * 60 * 1000;
 const NAME_MAX = 100;
-const TEXT_SHOWN_MAX = 200;
 
 // Couleurs : en anglais pour l'assistant, en français en base (labels.js),
 // dans le même ordre (comme les étiquettes des notes)
