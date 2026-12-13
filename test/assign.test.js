@@ -334,7 +334,7 @@ test('copie locale : option, attribution, tri « Par personne » (Moi, les autre
 });
 
 test('écran : « Pour » seulement avec l\'option ; pastille « Moi » ou prénom ; jamais sur la page publique ; « Toutes / Les miennes » retenu ; texte sûr', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /\[assignField, options\(\)\.assign\]/);
   assert.match(list, /if \(assignMode === 'one'\) changes\.assignedTo = assignee;/);
   assert.match(list, /if \(people\.some\(\(p\) => p\.id === app\.user\.id\)\) choices\.push\(\[String\(app\.user\.id\), t\('liste\.moi'\)\]\);/);
@@ -352,7 +352,7 @@ test('écran : « Pour » seulement avec l\'option ; pastille « Moi » ou prén
   // (ou un projet montré dans Échéances : étape 4 des projets)
   assert.match(read('public/js/deadlines.js'), /export const scopeOffered = \(state\) => \[\.\.\.state\.lists\.values\(\)\]\.some\(\(list\) => listOptions\(list\)\.assign\)\n  \|\| deadlineProjects\(state\)\.size > 0;/);
   assert.match(read('public/js/screens/deadlines.js'), /const offered = scopeOffered\(app\.data\);/);
-  for (const file of ['public/js/screens/list.js', 'public/js/screens/deadlines.js', 'public/js/screens/list-form.js', 'public/js/deadlines.js', 'public/js/sorting.js']) {
+  for (const file of ['public/js/screens/list.js', 'public/js/screens/item-sheet.js', 'public/js/screens/deadlines.js', 'public/js/screens/list-form.js', 'public/js/deadlines.js', 'public/js/sorting.js']) {
     assert.doesNotMatch(read(file).replace(/\/\/.*$/gm, ''), /innerHTML|outerHTML|insertAdjacentHTML/, file);
   }
   // Formulaire de la liste : l'interrupteur, pour les listes de tâches seulement

@@ -152,7 +152,7 @@ test('la zone rouge d\'une ligne ouverte répond tout de suite ; fin de glisseme
 });
 
 test('écran : chaque ligne glisse, zone rouge = vrai bouton « Supprimer <nom> », suppression avec « Annuler »', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /const swipes = createSwipeController\(content\);\s*onLeave\(\(\) => swipes\.stop\(\)\);/);
   assert.match(list, /const remove = h\('button', \{ class: 'swipe__delete', type: 'button', 'aria-label': t\('liste\.supprimer\.nom', \{ name: item\.name \}\), onClick: \(\) => \{\s*swipes\.close\(\);\s*deleteWithUndo\(item\);/);
   assert.equal(fr['liste.supprimer.nom'], 'Supprimer {name}');

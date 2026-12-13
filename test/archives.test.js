@@ -247,7 +247,7 @@ test('écrans : menu (Archiver, Désarchiver), bandeau, Réglages › Archives, 
   assert.match(actions, /return \[copy, share, leave\]\.filter\(Boolean\);/);
   assert.match(actions, /copy,\s*share,\s*\{ icon: 'archive', label: t\('menu\.desarchiver'\)/);
   assert.match(actions, /danger: false,/, 'confirmation en bleu, pas en rouge');
-  assert.match(code('public/js/screens/list.js'), /drawReadOnlyBanner\(list\);/);
+  assert.match((code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js')), /drawReadOnlyBanner\(list\);/);
   assert.match(code('public/js/screens/settings.js'), /row\(\{ iconName: 'archive', title: t\('reglages\.archives'\), onClick: \(\) => navigate\('archives'\) \}\) : null,\s*row\(\{ iconName: 'trash'/);
   const page = code('public/js/screens/archives.js');
   assert.doesNotMatch(page, /innerHTML|\.focus\(|\.style\b/);

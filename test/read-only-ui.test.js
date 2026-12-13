@@ -81,10 +81,12 @@ test('copie locale : canEditList (une seule règle sur le téléphone), liste cr
     assert.doesNotMatch(read(file), /\.canEdit\b|'lecture'|'modification'/, file);
     assert.match(read(file), /canEditList\(/, file);
   }
+  // La fiche d'un article (découpée de list.js) n'a pas non plus sa règle
+  assert.doesNotMatch(read('public/js/screens/item-sheet.js'), /\.canEdit\b|'lecture'|'modification'/);
 });
 
 test('écran en lecture seule : bandeau, ni champ d\'ajout, ni Scanner, ni glissement, cases inactives, fiche à consulter', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /const readOnlyBanner = h\('p', \{ class: 'readonly-banner', hidden: true \}, icon\('eye', 'icon--sm'\), t\('liste\.lectureSeule'\)\);/);
   assert.equal(fr['liste.lectureSeule'], 'Lecture seule');
   assert.match(list, /readOnlyBanner\.hidden = canEdit;\s*showAddbar\(\); \/\/ lecture seule : aucun ajout/);
@@ -132,7 +134,7 @@ test('écran en lecture seule : bandeau, ni champ d\'ajout, ni Scanner, ni gliss
 });
 
 test('le droit change pendant que la liste est ouverte : fenêtres fermées, clavier replié, bascule sans recharger', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /let couldEdit = app\.data\.lists\.has\(listId\) \? editable\(\) : null;\s*onLeave\(onDataChange\(\(\) => \{/);
   // Arrivée de la liste au premier chargement : pas un changement de droit (aucun message)
   assert.match(list, /if \(couldEdit === null\) couldEdit = now;\s*if \(now === couldEdit\) return;/);

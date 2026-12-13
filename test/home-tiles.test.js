@@ -287,12 +287,12 @@ test('ni les assistants IA, ni le lien public, ni l\'administration ne voient ce
     assert.doesNotMatch(source, /home_enabled|home_start|home_tiles|account\.home|homeFor|homeFromRow/, file);
   }
   // Seul server/home.js lit et écrit les colonnes
-  for (const file of ['server/lists.js', 'server/auth.js', 'server/routes/me.js']) assert.doesNotMatch(read(file), /home_enabled|home_start|home_tiles/, file);
+  for (const file of ['server/lists.js', 'server/list-fields.js', 'server/list-handlers.js', 'server/auth.js', 'server/routes/me.js']) assert.doesNotMatch(read(file), /home_enabled|home_start|home_tiles/, file);
   assert.match(read('server/home.js'), /UPDATE users SET home_enabled = \?, home_start = \?, home_layouts = \?,\s*home_tiles = NULL, home_projects = 'cards', home_project_id = NULL, home_options = NULL WHERE id = \?/);
-  for (const file of ['server/mcp-tools.js', 'server/mcp.js', 'server/routes/public.js', 'server/routes/admin-users.js', 'server/lists.js', 'server/auth.js']) assert.doesNotMatch(read(file), /home_options|home_layouts/, file);
+  for (const file of ['server/mcp-tools.js', 'server/mcp.js', 'server/routes/public.js', 'server/routes/admin-users.js', 'server/lists.js', 'server/list-fields.js', 'server/list-handlers.js', 'server/auth.js']) assert.doesNotMatch(read(file), /home_options|home_layouts/, file);
   // Le compte vient toujours de la session (user.id), jamais de l'opération
-  assert.match(read('server/lists.js'), /const change = \{\s*enabled: op\.enabled, start: op\.start, order: op\.order, hidden: op\.hidden, projectsTile: op\.projectsTile,\s*widths: op\.widths, agendaTile: op\.agendaTile, listsTile: op\.listsTile, notesTile: op\.notesTile, giftsTile: op\.giftsTile,\s*tabbar: op\.tabbar, projectsTiles: op\.projectsTiles,(\s*\/\/[^\n]*)*\s*device: op\.device, listTiles: op\.listTiles, noteTiles: op\.noteTiles, gaps: op\.gaps,\s*\};/);
-  assert.match(read('server/lists.js'), /const \{ problem, changed \} = home\.setHome\(user\.id, change, \{ checkProject: \(projectId\) => projects\.projectFor\(user, projectId\), checkLists, checkListTile, checkNote \}\);/);
+  assert.match((read('server/lists.js') + read('server/list-fields.js') + read('server/list-handlers.js')), /const change = \{\s*enabled: op\.enabled, start: op\.start, order: op\.order, hidden: op\.hidden, projectsTile: op\.projectsTile,\s*widths: op\.widths, agendaTile: op\.agendaTile, listsTile: op\.listsTile, notesTile: op\.notesTile, giftsTile: op\.giftsTile,\s*tabbar: op\.tabbar, projectsTiles: op\.projectsTiles,(\s*\/\/[^\n]*)*\s*device: op\.device, listTiles: op\.listTiles, noteTiles: op\.noteTiles, gaps: op\.gaps,\s*\};/);
+  assert.match((read('server/lists.js') + read('server/list-fields.js') + read('server/list-handlers.js')), /const \{ problem, changed \} = home\.setHome\(user\.id, change, \{ checkProject: \(projectId\) => projects\.projectFor\(user, projectId\), checkLists, checkListTile, checkNote \}\);/);
 });
 
 // --- Copie locale du téléphone ---

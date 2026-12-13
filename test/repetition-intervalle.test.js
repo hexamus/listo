@@ -416,7 +416,7 @@ test('écran : contrôle « − N + » et unité (repeat-every.js) sans HTML ni 
   assert.equal(translate('fr', 'repetition.reglage.plus'), 'Augmenter');
   assert.equal(translate('en', 'repetition.reglage.moins'), 'Decrease');
   // Les deux écrans s'en servent
-  assert.match(read('public/js/screens/list.js'), /repeatEveryControl\(/);
+  assert.match((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), /repeatEveryControl\(/);
   assert.match(read('public/js/screens/appointment.js'), /repeatEveryControl\(/);
   // Kit : la même section 16.63 dans les deux copies
   const section = (css) => css.slice(css.indexOf('/* 16.63'), css.indexOf('.app--pc .stepper__input'));

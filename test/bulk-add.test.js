@@ -102,7 +102,7 @@ test('droits inchangés : une personne en lecture seule ne peut rien ajouter, m�
 });
 
 test('écran : découpage seulement pour les courses et les tâches ; tout ou rien ; toujours sur la liste ; phrase annoncée', () => {
-  const list = code('public/js/screens/list.js');
+  const list = (code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js'));
   const add = list.slice(list.indexOf('async function addTyped('), list.indexOf('function whenKeyboardClosed('));
   // Liste d'envies (et suggestion choisie) : l'ajout habituel, jamais découpé
   assert.match(add, /if \(!whole && !isWishList\(view\.list\)\) \{\s*(?:\/\/[^\n]*\s*)*const plan = planBulkAdd\(text, \{ commas: commasFor\(view\.list\) \}\);/);
@@ -157,7 +157,7 @@ test('tâches : la virgule ne sépare pas ; courses inchangées ; même règle p
   assert.deepEqual(splitItems('lait, pain ; 6 oeufs'), ['lait', 'pain', '6 oeufs']);
   assert.deepEqual(splitItems('lait, pain', { commas: true }), ['lait', 'pain']);
   // La barre d'ajout et la dictée passent par commasFor
-  assert.match(code('public/js/screens/list.js'), /planBulkAdd\(text, \{ commas: commasFor\(view\.list\) \}\)/);
-  assert.match(code('public/js/screens/list.js'), /splitItems\(input\.value, \{ commas: commasFor\(view\?\.list\) \}\)/);
+  assert.match((code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js')), /planBulkAdd\(text, \{ commas: commasFor\(view\.list\) \}\)/);
+  assert.match((code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js')), /splitItems\(input\.value, \{ commas: commasFor\(view\?\.list\) \}\)/);
   assert.match(code('public/js/screens/dictation.js'), /splitItems\(input\.value, \{ commas: commasFor\(list\) \}\)/);
 });

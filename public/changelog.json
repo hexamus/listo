@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 262,
+      "date": "2026-12-13",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Listo s'ouvre un peu plus vite : les textes anglais ne sont chargés que pour les comptes réglés en anglais.",
+          "en": "Listo opens a little faster: English texts are loaded only for accounts set to English."
+        }
+      ]
+    },
+    {
       "version": 261,
       "date": "2026-12-13",
       "items": [

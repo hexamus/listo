@@ -13,7 +13,7 @@ import scanTexts from '../public/js/i18n/fr/scan.js';
 
 const read = (file) => fs.readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8');
 const ui = read('js/ui.js');
-const list = read('js/screens/list.js');
+const list = (read('js/screens/list.js') + read('js/screens/item-sheet.js'));
 const scan = read('js/screens/scan.js');
 const app = read('js/app.js');
 

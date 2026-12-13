@@ -73,7 +73,7 @@ test('« N\'invente pas de catégories » : ordre alphabétique et par échéanc
     assert.equal(groups[0].priority, undefined);
   }
   // À l'écran : une telle liste est dessinée sans en-tête ni bouton
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /: group\.label \? foldableGroup\(list, group, group\.label\)\s*\/\/ Ordre alphabétique ou par échéance : liste simple, sans en-tête\s*: h\('section', \{\}, h\('ul', \{\}, rowsOf\(group\.items\)\)\)/);
 });
 
@@ -149,7 +149,7 @@ test('jamais envoyé au serveur : l\'état ne vit que dans le stockage du télé
 });
 
 test('en-tête de groupe : vrai bouton, aria-expanded, aria-controls, replié lisible sans la couleur', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /const toggle = h\('button', \{\s*class: 'aisle__toggle',\s*type: 'button',\s*'aria-controls': listEl\.id,/);
   assert.match(list, /toggle\.setAttribute\('aria-expanded', String\(open\)\);\s*listEl\.hidden = !open;/);
   // Ouvert comme replié : compteur « X/Y » à droite, en texte ; lecteurs
@@ -176,7 +176,7 @@ test('en-tête de groupe : vrai bouton, aria-expanded, aria-controls, replié li
 });
 
 test('« Tout replier / Tout déplier » : au moins deux groupes, zone des cochés comprise', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /foldAll\.hidden = foldables\.length < 2 \|\| search\.active;/);
   assert.match(list, /anyOpen \? t\('liste\.toutReplier'\) : t\('liste\.toutDeplier'\)/);
   assert.equal(fr['liste.toutReplier'], 'Tout replier');
@@ -187,7 +187,7 @@ test('« Tout replier / Tout déplier » : au moins deux groupes, zone des coch�
 });
 
 test('ajout dans un groupe replié : le groupe se déplie (toutes les listes)', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   // Champ, suggestion, scan, dans toutes les listes : revealItem déplie avant de défiler
   assert.match(list, /function revealItem\(itemId\) \{\s*whenRow\(itemId, \(row\) => \{\s*unfoldRow\(row\);/);
   assert.match(list, /if \(item\) revealItem\(item\.id\);\s*return item;/);
@@ -196,7 +196,7 @@ test('ajout dans un groupe replié : le groupe se déplie (toutes les listes)', 
 });
 
 test('état gardé au redessin : temps réel, changement de tri, coche', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   // Lu une fois à l'ouverture de la liste, puis relu par chaque dessin
   assert.match(list, /const folded = loadFoldedGroups\(listId\);\s*\/\/ Groupes repliables du dernier dessin/);
   assert.match(list, /show\(!folded\.has\(key\)\);/);

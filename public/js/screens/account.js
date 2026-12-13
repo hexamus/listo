@@ -182,7 +182,7 @@ function languageBlock() {
       app.user.locale = locale;
       buttons.forEach((button, i) => button.setAttribute('aria-checked', String(choices[i][0] === locale)));
       const before = getLocale();
-      if (applyLanguage() !== before) location.reload();
+      if (await applyLanguage() !== before) location.reload();
       else toast(t('compte.langue.enregistree'), { low: true });
     },
   }, label));

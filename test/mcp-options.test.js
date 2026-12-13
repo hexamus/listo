@@ -49,7 +49,7 @@ test('règle partagée : type de liste, réglage activé, valeur, vraie date du 
   }
   assert.equal(itemOptionsError('tasks', on, { dueDate: '2028-02-29' }), null, 'année bissextile');
   // L'application (item.update, item.create) et Claude utilisent cette seule fonction
-  const lists = read('server/lists.js');
+  const lists = (read('server/lists.js') + read('server/list-fields.js') + read('server/list-handlers.js'));
   assert.equal((lists.match(/itemOptionsError\(/g) ?? []).length, 4, 'définie une fois, utilisée par item.create, item.update et checkItemEdit (update_items)');
   assert.doesNotMatch(lists, /throw new OpError\(400, PRIORITY_OFF\)|throw new OpError\(400, DUE_OFF\)/, 'plus de règle en double');
   const tools = read('server/mcp-tools.js');

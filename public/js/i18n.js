@@ -1,7 +1,8 @@
 // Langues de Listo (internationalisation, décisions du 20 novembre 2026).
 //
 // Chaque texte affiché a un nom (« compte.langue.titre ») et une valeur par
-// langue, dans public/js/i18n/fr.js et public/js/i18n/en.js. Le français est
+// langue, dans public/js/i18n/fr.js et public/js/i18n/en.js (l'anglais est
+// chargé seulement quand il sert : loadLocale). Le français est
 // la langue de référence : un texte qui manque dans une autre langue
 // s'affiche en français (et le test test/i18n.test.js échoue).
 //
@@ -27,7 +28,6 @@
 // Jamais de HTML : les écrans posent les textes avec textContent.
 
 import fr from './i18n/fr.js';
-import en from './i18n/en.js';
 
 // Langues connues (réglage du compte, LISTO_LANG)
 export const LOCALES = ['fr', 'en'];
@@ -40,7 +40,28 @@ export const DEFAULT_LOCALE = 'fr';
 // Nom de chaque langue, écrit dans cette langue (ainsi chacun reconnaît la sienne)
 export const LOCALE_NAMES = { fr: 'Français', en: 'English' };
 
-const DICTIONARIES = { fr, en };
+// Textes chargés : le français toujours (langue de référence, et textes de
+// secours) ; une autre langue seulement quand elle sert (loadLocale), pour
+// ne pas télécharger les textes anglais sur un téléphone en français
+// (13 décembre 2026, suite de l'audit PERF-03 : 52 fichiers, environ 270 Ko de
+// moins).
+const DICTIONARIES = { fr };
+const LOADERS = { en: () => import('./i18n/en.js') };
+
+// Charge les textes d'une langue avant de l'afficher (rien à faire pour le
+// français ou une langue déjà chargée). Sans réseau ni copie du service
+// worker, la langue reste absente et les textes s'affichent en français.
+export async function loadLocale(locale) {
+  if (DICTIONARIES[locale] || !LOADERS[locale]) return;
+  try {
+    DICTIONARIES[locale] = (await LOADERS[locale]()).default;
+  } catch {
+    // fichier injoignable : le français sert de secours
+  }
+}
+// Côté serveur (et tests) : toutes les langues tout de suite, pour
+// translate() dans n'importe quelle langue
+if (typeof window === 'undefined') await Promise.all(LOCALES.map(loadLocale));
 
 // Langue → réglage régional d'Intl (dates, heures, nombres, prix, ordre
 // alphabétique). L'anglais de Listo est américain (décision du 20 novembre

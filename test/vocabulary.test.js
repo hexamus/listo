@@ -59,7 +59,7 @@ test('interface : « invité » ne désigne jamais une personne qui peut modifie
 });
 
 test('serveur : messages et journal neutres, identifiants internes inchangés', () => {
-  const lists = code('server/lists.js');
+  const lists = (code('server/lists.js') + code('server/list-fields.js') + code('server/list-handlers.js'));
   // Refus : seulement ceux du rôle « Invité » (ops.invitePartageInterdit,
   // ops.inviteDestinataire) disent « invité »
   assert.doesNotMatch(lists.replace(/'ops\.invite[A-Za-z]+'/g, "''"), /OpError\([^)]*invit/i);

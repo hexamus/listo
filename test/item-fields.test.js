@@ -12,7 +12,7 @@ import { normalizeBarcode } from '../public/js/barcode.js';
 import fr from '../public/js/i18n/fr.js';
 
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-const list = read('public/js/screens/list.js');
+const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
 const dom = read('public/js/dom.js');
 
 test('plus de bouton « Effacer » : une croix dans le champ, visible seulement s\'il n\'est pas vide', () => {

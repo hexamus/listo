@@ -74,7 +74,7 @@ test('fenêtre ouverte : le reste de l\'écran est inerte, rendu à la fermeture
 });
 
 test('rond à cocher : nom fixe, l\'état dans aria-pressed seulement (dit une fois)', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /'aria-pressed': String\(item\.checked\),\n      'aria-label': isWishList\(view\?\.list\) \? t\('liste\.envies\.recu\.nom', \{ name: item\.name \}\) : item\.name,/);
   assert.equal(fr['liste.envies.recu.nom'], 'Reçu : {name}');
   assert.match(read('public/js/screens/deadlines.js'), /'aria-pressed': 'false', 'aria-label': item\.name,/);

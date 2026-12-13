@@ -86,10 +86,10 @@ test('magasin conservé : caché pour Claude et sur le lien public tant que la l
 });
 
 test('le code du serveur ne connaît plus les catégories (ménage du 17 novembre 2026)', () => {
-  for (const file of ['server/lists.js', 'server/mcp-tools.js', 'server/mcp.js', 'server/routes/public.js', 'server/routes/oauth.js', 'server/routes/products.js',
+  for (const file of ['server/lists.js', 'server/list-fields.js', 'server/list-handlers.js', 'server/mcp-tools.js', 'server/mcp.js', 'server/routes/public.js', 'server/routes/oauth.js', 'server/routes/products.js',
     'server/routes/references.js', 'server/routes/admin-names.js', 'server/routes/lists.js', 'server/news.js']) {
     assert.doesNotMatch(code(file), /categor|is_shopping|clearChecked/i, file);
   }
   // Le type vient de la seule colonne lists.type, demandé par listType
-  assert.match(code('server/lists.js'), /function requestedType\(op\) \{\n    if \(op\.listType === undefined\) return undefined;/);
+  assert.match((code('server/lists.js') + code('server/list-fields.js') + code('server/list-handlers.js')), /function requestedType\(op\) \{\n    if \(op\.listType === undefined\) return undefined;/);
 });

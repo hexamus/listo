@@ -78,11 +78,11 @@ const ALLOWED_FOCUS = new Map([
   // texte ; toucher le texte affiché d'une note (ou Entrée) le remplace par
   // le champ, curseur à l'endroit touché
   ['public/js/screens/note.js: input', 'EXCEPTION voulue : texte d\'une note, après « Nouvelle note » (+ de la tuile Notes, + de l\'écran Notes, N) ou un appui sur le texte affiché'],
-  ['public/js/screens/list.js: heading', 'titre d\'une sous-page de la fiche (tabindex="-1"), après un appui sur sa ligne'],
+  ['public/js/screens/item-sheet.js: heading', 'titre d\'une sous-page de la fiche (tabindex="-1"), après un appui sur sa ligne'],
   // « Personnalisé… » d'un rappel (4 décembre 2026, docs/cadrage-rappels.md) :
   // le panneau remplace la sous-page « Échéance », le focus va sur son titre
   // comme pour une sous-page, jamais dans un champ
-  ['public/js/screens/list.js: customHeading', 'titre du panneau « Rappel personnalisé » (tabindex="-1"), après le choix « Personnalisé… »'],
+  ['public/js/screens/item-sheet.js: customHeading', 'titre du panneau « Rappel personnalisé » (tabindex="-1"), après le choix « Personnalisé… »'],
   // Projets (docs/cadrage-projets.md, 14 ; 25 novembre 2026) : gestes faits
   // pour écrire. « Nouveau projet » (« + », bouton du menu de gauche, N) :
   // le nom ; « + Ajouter une carte » d'une colonne, « Nouvelle carte » ou N
@@ -117,7 +117,7 @@ const ALLOWED_FOCUS = new Map([
   // le focus reste sur un bouton de la barre quand celui touché disparaît
   ['public/js/screens/deadlines.js: other', 'barre étroite de l\'Agenda : le bouton de l\'autre vue remplace celui touché (un bouton, jamais un champ)'],
   ['public/js/screens/deadlines.js: mineToggle', '« Tout afficher » de l\'Agenda : le bandeau disparaît, retour au bouton « personne » (un bouton, jamais un champ)'],
-  ['public/js/screens/list.js: row', 'retour d\'une sous-page : la ligne résumée qui l\'a ouverte (un bouton, jamais un champ)'],
+  ['public/js/screens/item-sheet.js: row', 'retour d\'une sous-page : la ligne résumée qui l\'a ouverte (un bouton, jamais un champ)'],
   ['public/js/screens/list.js: moveTarget', '« Réordonner » des sous-tâches : après Monter, Descendre, Réordonner ou Terminé, le focus reste sur le bouton touché (un bouton, jamais un champ)'],
   ['public/js/screens/home-settings.js: target', 'Réglages › Accueil : après un interrupteur, un choix, « Avant », « Après », « Retirer », « Ajouter » ou une flèche dans l\'aperçu, le focus reste sur le bouton touché ou va sur la tuile (data-key, data-pick : des boutons seulement, jamais un champ)'],
   ['public/js/screens/home-settings.js: active', 'Réglages › Accueil : un choix dans les réglages de la tuile choisie (sous l\'aperçu, panneau gardé d\'un dessin à l\'autre), le focus reste sur le bouton touché (un bouton seulement, jamais un champ)'],

@@ -29,7 +29,7 @@ const MIGRATED = [
   'public/js/screens/notifications.js',
   'public/js/screens/settings.js',
   // Lot 2 : listes et formulaires
-  'public/js/screens/list.js',
+  'public/js/screens/list.js', 'public/js/screens/item-sheet.js',
   'public/js/screens/list-form.js',
   'public/js/screens/list-actions.js',
   'public/js/screens/lists.js',

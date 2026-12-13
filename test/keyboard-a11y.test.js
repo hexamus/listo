@@ -15,7 +15,7 @@ test('menus : flèches en boucle, Début et Fin, Tab ferme, premier choix au cla
   assert.match(ui, /const firstChoice = lastInputWasKeyboard \? panel\.querySelector\('\.menu__item'\) : null;/);
   assert.match(ui, /trigger\?\.setAttribute\('aria-expanded', 'true'\);/);
   assert.match(ui, /onClose: \(\) => \{ trigger\?\.setAttribute\('aria-expanded', 'false'\); onClose\?\.\(\); \}/);
-  assert.match(read('public/js/screens/list.js'), /asMenuButton\(sortButton\);/);
+  assert.match((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), /asMenuButton\(sortButton\);/);
 });
 
 test('choix à options : une règle pour tous les role="radiogroup" (flèches, Début, Fin)', () => {
@@ -34,7 +34,7 @@ test('Administration : une navigation (nav, aria-current), même aspect que l\'o
 });
 
 test('suggestions : un groupe de boutons, plus de faux listbox ni d\'options', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.doesNotMatch(list, /'listbox'|role: 'option'/);
   assert.doesNotMatch(read('design/components.html'), /role="listbox"|role="option"/);
 });

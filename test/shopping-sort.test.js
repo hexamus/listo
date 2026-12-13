@@ -99,7 +99,7 @@ test('tri propre à chaque téléphone (localStorage) ; aucun droit en jeu, lect
   assert.equal(loadItemSort('c', b), null, 'l\'autre personne garde le tri par rayon');
   // Invité en lecture seule : les mêmes choix
   assert.deepEqual(availableSorts(shoppingState({ readOnly: true }).lists.get('c')), ['aisle', 'alpha']);
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /sortButton\.hidden = availableSorts\(list\)\.length < 2;/, 'le bouton ne dépend pas du droit');
   // Le choix ne part jamais vers le serveur : ni opération, ni requête
   const menu = list.slice(list.indexOf('function openSortMenu()'), list.indexOf('let view = null;'));
@@ -107,7 +107,7 @@ test('tri propre à chaque téléphone (localStorage) ; aucun droit en jeu, lect
 });
 
 test('écran : « Par rayon » / « Par magasin » (liste « multi ») et en-tête « À acheter »', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /\['aisle', 'layers', t\('liste\.tri\.rayon'\), t\('liste\.tri\.rayon\.message'\)\],/);
   assert.match(list, /value === 'aisle' && isMultiList\(currentList\(\)\)\s*\? \[value, 'store', t\('liste\.tri\.magasin'\), t\('liste\.tri\.magasin\.message'\)\]/);
   assert.deepEqual(['liste.tri.rayon', 'liste.tri.rayon.message', 'liste.tri.magasin', 'liste.tri.magasin.message'].map((key) => fr[key]), ['Par rayon', 'Tri : par rayon', 'Par magasin', 'Tri : par magasin']);

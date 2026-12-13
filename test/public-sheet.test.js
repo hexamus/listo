@@ -214,7 +214,7 @@ test('fiche : chaque champ reçu est affiché, aucun champ absent', () => {
 });
 
 test('fiche : mêmes champs que la fiche à consulter de l\'application, aucun oubli', () => {
-  const app = read('public/js/screens/list.js');
+  const app = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   const view = app.slice(app.indexOf('function openItemView'), app.indexOf('// Feuille de choix du rayon'));
   // (« Prix indicatif » : listes d'envies, qui n'ont jamais de lien public ;
   // « Pour » : jamais sur la page publique, pour ne pas montrer les prénoms

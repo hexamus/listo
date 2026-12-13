@@ -82,7 +82,7 @@ test('menu de gauche : liens réels, liste ouverte repérée, Admin seulement co
 });
 
 test('liste : actions de ligne seulement si modifiable ; « Réserver » seulement avec les réservations (jamais au bénéficiaire)', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   // Ligne en lecture seule : ni crayon ni corbeille (seulement « Réserver » possible)
   assert.match(list, /\.\.\.itemContent\(item, meta, false\), extra, pc \? reserveButton\(item\) : null\), item, meta\);/);
   assert.match(list, /const slide = h\('div', \{ class: 'swipe__slide' \}, \.\.\.itemContent\(item, meta\), extra, pc \? rowActions\(item\) : null\);/);
@@ -134,7 +134,7 @@ test('recherche ordinateur : champ toujours visible, Échap vide puis quitte, ja
   // Le seul .focus() : téléphone, juste après la loupe (open() n'existe que si toggled)
   assert.equal(row.match(/\.focus\(/g).length, 1);
   assert.match(row, /function open\(\) \{\s*if \(!toggled \|\| isOpen\) return;[\s\S]*?input\.focus\(\);\s*\}/);
-  assert.match(read('public/js/screens/list.js'), /docked: pc,/);
+  assert.match((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), /docked: pc,/);
   assert.match(read('public/js/screens/lists.js'), /createSearchRow\(content, \{ label: t\('listes\.recherche\.libelle'\), onChange: \(\) => draw\(\), docked: true \}\);/);
   assert.equal(fr['listes.recherche.libelle'], 'Rechercher une liste');
 });
@@ -175,7 +175,7 @@ test('fenêtres de l\'ordinateur : tiroir ou fenêtre centrée, role dialog et a
 });
 
 test('fiche d\'un article (ordinateur) : tiroir, deux colonnes, pied Supprimer / Annuler / Enregistrer, confirmation avant d\'abandonner des changements', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /pc: 'drawer',\s*footer: pc \? \[remove, h\('span', \{ class: 'grow' \}\), h\('button', \{ class: 'btn btn--secondary', type: 'button', onClick: \(\) => sheet\.close\(\) \}, t\('liste\.fiche\.annuler'\)\), save\] : null,/);
   // « Annuler » fermer sans enregistrer (anglais : Cancel), distinct de
   // l'annulation d'une action (anglais : Undo)
@@ -218,7 +218,7 @@ test('partage (ordinateur et téléphone) : le propriétaire ouvre le choix (per
   assert.match(panel, /url: `\/api\/lists\/\$\{encodeURIComponent\(listId\)\}\/members`,/);
   assert.doesNotMatch(panel.replace(/\/\/.*$/gm, ''), /mail|innerHTML|\.style\b/i);
   // L'en-tête d'une liste ouverte (« Partager » ou « Personnes », touche P) ouvre le même parcours
-  assert.match(read('public/js/screens/list.js'), /'data-action': 'share',[^\n]*onClick: \(\) => openListShare\(list\.id\) \},/);
+  assert.match((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), /'data-action': 'share',[^\n]*onClick: \(\) => openListShare\(list\.id\) \},/);
   assert.match(read('public/sw.js'), /'\/js\/screens\/share-panel\.js',/);
   assert.match(read('public/sw.js'), /'\/js\/screens\/share-picker\.js',/);
   assert.match(read('public/sw.js'), /'\/js\/sharing\.js',/);
@@ -303,7 +303,7 @@ test('états (ordinateur) : bandeau « Hors ligne », « Réessayer » après un
   assert.match(ui, /banner\.hidden = state !== 'off';/);
   assert.match(read('public/js/app.js'), /toast\(errorMessage\(error\), onPc\(\) \? \{ action: t\('application\.reessayer'\), onAction: \(\) => refreshData\(\{ full: true \}\) \} : \{\}\);/);
   assert.equal(fr['application.reessayer'], 'Réessayer');
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   // Une phrase entière : la touche prend la place de {key}
   assert.match(list, /pc && canEdit && singleKeysOn\(\) \? h\('p', \{ class: 'empty__text' \}, \.\.\.t\('liste\.vide\.astuce'\)\.split\('\{key\}'\)\.flatMap\(\(part, i\) => \(i \? \[h\('kbd', \{ class: 'keycap' \}, 'A'\), part\] : \[part\]\)\)\)/);
   assert.equal(fr['liste.vide.astuce'], 'Astuce : appuyez sur {key} pour aller au champ d\'ajout.');

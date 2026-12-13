@@ -20,7 +20,7 @@ test('LABEL_INPUT : champ texte sans remplissage automatique ni correction, maju
 
 test('chaque champ de nom de produit ou de libellé utilise LABEL_INPUT, sans « Nom » ni name ni id', () => {
   const uses = {
-    'screens/list.js': 1,       // fiche d'un élément : nom
+    'screens/item-sheet.js': 1, // fiche d'un élément : nom
     'screens/list-form.js': 1,  // nom de la liste
     'screens/scan.js': 1,       // mode scan : nom du produit
     'screens/admin.js': 5,      // ajout (magasin, rayon : avec son magasin), renommage sur place, nom enregistré, nom d'une étiquette
@@ -35,8 +35,8 @@ test('chaque champ de nom de produit ou de libellé utilise LABEL_INPUT, sans «
     // Aucun libellé « Nom » visible
     assert.doesNotMatch(source, /field\('Nom'|value\('Nom'/, file);
   }
-  assert.match(read('screens/list.js'), /const nameField = field\(capitalized\(words\.one\), name\);/);
-  assert.match(read('screens/list.js'), /value\(capitalized\(words\.one\), it\.name\),/);
+  assert.match(read('screens/item-sheet.js'), /const nameField = field\(capitalized\(words\.one\), name\);/);
+  assert.match(read('screens/item-sheet.js'), /value\(capitalized\(words\.one\), it\.name\),/);
   assert.match(read('screens/list-form.js'), /field\(t\('formulaire\.titreListe'\), h\('div', \{ class: 'field__row' \}, iconPicker, name, iconCurrent\)\)/);
   assert.equal(fr['formulaire.titreListe'], 'Titre de la liste');
   assert.match(read('screens/list-actions.js'), /field\(t\('menu\.dupliquer\.titre'\), name\)/);

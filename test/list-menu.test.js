@@ -30,7 +30,7 @@ test('actions d\'une liste : Modifier, Dupliquer, Partager, Supprimer, dans cet 
   assert.match(source, /const share = \{ \.\.\.shareEntry\(\{ owner: Boolean\(list\.isOwner\) && mayShareOwn\(app\.user\?\.role\) && !isArchivedList\(list\) \}\), onSelect: \(\) => openListShare\(list\.id\) \};/);
   // Les deux menus utilisent cette même fonction (mêmes écrans, même ordre)
   const lists = read('public/js/screens/lists.js');
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(lists, /const actions = listActions\(list\);/);
   // (dans la liste ouverte, « Masquer les terminés » d'une liste de tâches
   // vient en tête : un choix d'affichage, pas une action sur la liste)
@@ -41,7 +41,7 @@ test('actions d\'une liste : Modifier, Dupliquer, Partager, Supprimer, dans cet 
 });
 
 test('menu ⋮ de la liste : plus d\'« Actualiser » ; la pastille d\'état relance la même synchronisation', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.doesNotMatch(list, /label: 'Actualiser'/);
   assert.match(list, /syncPill\(\(\) => refreshData\(\{ full: true \}\)\)/);
   // La pastille est un vrai bouton, toujours actif (en erreur, hors ligne, pendant une synchronisation)
@@ -83,7 +83,7 @@ test('suppression : une seule logique et la même confirmation pour les trois ch
   assert.doesNotMatch(source, /ne pourra pas être récupérée/);
   assert.match(source, /if \(!ok\) return false;\s*await actions\.deleteList\(list\.id\);/);
   assert.match(read('public/js/screens/list-form.js'), /if \(await deleteListWithConfirm\(list\)\) navigate\('lists', \{\}, \{ replace: true \}\);/);
-  for (const file of ['public/js/screens/lists.js', 'public/js/screens/list.js', 'public/js/screens/list-form.js']) {
+  for (const file of ['public/js/screens/lists.js', 'public/js/screens/list.js', 'public/js/screens/item-sheet.js', 'public/js/screens/list-form.js']) {
     assert.doesNotMatch(read(file), /actions\.deleteList\(list\.id\)|Cette action est définitive/, `${file} : pas de seconde logique`);
   }
   assert.match(read('public/js/actions.js'), /export const deleteList = \(listId\) => perform\(\{ type: 'list\.delete', listId \}\);/);

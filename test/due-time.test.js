@@ -289,14 +289,14 @@ test('copie locale et écran : effacements en cascade ; champs « Heure » et «
   applyOp(state, { type: 'item.update', itemId: 'i', dueTime: '09:00', reminders: ['b0'] }, { user, now });
   applyOp(state, { type: 'item.update', itemId: 'i', dueDate: null }, { user, now });
   assert.deepEqual([state.items.get('i').dueTime, state.items.get('i').reminders], [null, []]);
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   // Rappels proposés même sans LISTO_PUSH (page Notifications), avec une date (avec ou sans heure)
   assert.match(list, /timeField\.hidden = !withDue \|\| !dueDate;\s*(\/\/ [^\n]*\s*)+remindField\.hidden = !withDue \|\| !dueDate;/);
   assert.match(list, /if \(enabled\.due && dueTime !== savedDueTime\) changes\.dueTime = dueTime; \/\/ null : sans heure/);
   assert.match(list, /const checked = cleanReminders\(dueDate \? reminders : \[\], \{ hasTime: Boolean\(dueTime\), time: dueTime \}\);/);
   assert.match(list, /const timeInput = h\('input', \{ class: 'due-picker__input', type: 'time', step: '60' \}\);/);
   // Rien d'écrit en HTML ; le rappel n'est jamais sur la page publique
-  for (const file of ['public/js/due-time.js', 'public/js/screens/list.js', 'public/js/format.js']) assert.doesNotMatch(read(file).replace(/\/\/.*$/gm, ''), /innerHTML|outerHTML|insertAdjacentHTML/, file);
+  for (const file of ['public/js/due-time.js', 'public/js/screens/list.js', 'public/js/screens/item-sheet.js', 'public/js/format.js']) assert.doesNotMatch(read(file).replace(/\/\/.*$/gm, ''), /innerHTML|outerHTML|insertAdjacentHTML/, file);
   assert.doesNotMatch(read('public/js/public.js') + read('server/routes/public.js'), /remind/i);
   assert.match(read('public/sw.js'), /'\/js\/due-time\.js',/);
 });

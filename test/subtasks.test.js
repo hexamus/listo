@@ -498,7 +498,7 @@ test('Claude : read_list donne la principale de chaque sous-tâche ; add_items e
 
 test('« Tout déplier / Tout replier » agit aussi sur les sous-tâches (pas pendant la recherche)', async () => {
   const fs = await import('node:fs');
-  const list = fs.readFileSync(new URL('../public/js/screens/list.js', import.meta.url), 'utf8');
+  const list = (fs.readFileSync(new URL('../public/js/screens/list.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../public/js/screens/item-sheet.js', import.meta.url), 'utf8'));
   assert.match(list, /show\(reordering \|\| inSearch \|\| openSubtasks\.has\(item\.id\)\);\n    if \(!inSearch\) foldables\.push\(foldable\);/);
   assert.match(list, /if \(inSearch\) show\(open\);\n      else foldable\.setOpen\(open\);\n      drawFoldAll\(\);/);
 });

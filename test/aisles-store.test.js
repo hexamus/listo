@@ -416,7 +416,7 @@ test('« Ranger les articles » : proposition reprise une seule fois, oubliée a
   const form = read('public/js/screens/list-form.js');
   // Le formulaire note les articles qui perdent leur rayon, juste après l'enregistrement
   assert.match(form, /const aislesBefore = aislesOfItems\(app\.data, id\);\s*if \(Object\.keys\(switches\)\.length\) await actions\.updateList\(id, switches\);\s*if \(shopping\) askTidy\(id, itemsWithoutAisle\(app\.data, id, aislesBefore\)\.map\(\(item\) => item\.id\)\);/);
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   // L'écran de la liste reprend la proposition : jamais en lecture seule, ni hors courses à magasin simple
   assert.match(list, /const toTidy = takeTidy\(listId\);/);
   assert.match(list, /if \(view && canEditList\(view\.list\) && isShoppingList\(view\.list\) && !view\.multi\) openTidySheet\(toTidy\);/);
@@ -427,7 +427,7 @@ test('« Ranger les articles » : proposition reprise une seule fois, oubliée a
   assert.match(sheet, /t\('liste\.ranger\.termine'\)/);
   assert.match(sheet, /if \(!latest \|\| !editable\(\)\) return;/);
   // Les choix du rayon d'un article ne proposent que les rayons de la liste
-  assert.match(list, /const aisles = offeredAislesFor\(app\.data, view\.list\);/);
+  assert.match(list, /const aisles = offeredAislesFor\(app\.data, screen\.view\.list\);/);
   // Service worker : les deux nouveaux fichiers sont gardés hors ligne
   const sw = read('public/sw.js');
   for (const file of ['/js/aisles.js', '/js/tidy-aisles.js']) assert.ok(sw.includes(`'${file}'`), file);

@@ -61,7 +61,7 @@ test('liste de tâches qui a été de courses : le magasin conservé n\'apparaî
   assert.equal(itemWords(view.list).one, 'élément');
   assert.equal(listIcon(view.list), 'tasks');
   // En-tête de la liste : le magasin seulement s'il est donné, sinon le nom du type
-  assert.match(code('public/js/screens/list.js'), /replace\(sub, list\.store \? \[icon\('store', 'icon--xs'\), list\.store\.name, view\.multi \? multiBadge\(\) : null\] : isWishList\(list\) \? wishForLabel\(list\) : typeLabel\(list\)\);/);
+  assert.match((code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js')), /replace\(sub, list\.store \? \[icon\('store', 'icon--xs'\), list\.store\.name, view\.multi \? multiBadge\(\) : null\] : isWishList\(list\) \? wishForLabel\(list\) : typeLabel\(list\)\);/);
 });
 
 test('copie locale : courses → tâches → courses (propriétaire), magasin caché puis rendu, rien d\'effacé', () => {

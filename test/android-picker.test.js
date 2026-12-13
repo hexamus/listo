@@ -156,7 +156,7 @@ test('Android : la feuille propose les deux choix, chacun ouvre le bon champ ; A
 });
 
 test('les trois usages passent par le même composant, avec un titre ; textes en texte, jamais en HTML', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   const scan = read('public/js/screens/scan.js');
   assert.match(list, /createImagePicker\(\(file\) => readEan\(file\), \{ title: t\('liste\.fiche\.codeBarres\.scanner'\) \}\)/);
   assert.equal(fr['liste.fiche.codeBarres.scanner'], 'Scanner un code-barres');

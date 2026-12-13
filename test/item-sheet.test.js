@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import fr from '../public/js/i18n/fr.js';
 
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-const list = read('public/js/screens/list.js');
+const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
 const ui = read('public/js/ui.js');
 
 test('plus de boutons « Enregistrer » / « Supprimer » en bas de la fiche', () => {

@@ -245,7 +245,7 @@ test('écran : cocher seulement avec le droit, par l\'opération de la liste (fi
   assert.deepEqual([...code('public/js/screens/deadlines.js').matchAll(/([\w$.]+?)\??\.focus\(/g)].map((m) => m[1]), ['other', 'mineToggle', 'day']);
   // Toucher la ligne : la tâche s'ouvre dans sa liste (fiche à l'arrivée, à consulter en lecture seule)
   assert.match(screen, /app\.openItem = \{ listId: item\.listId, itemId: item\.id \};\s*navigate\('list', \{ id: item\.listId \}\);/);
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /if \(app\.openItem\?\.listId === listId\) \{[\s\S]*?if \(!item \|\| !view \|\| item\.listId !== listId\) return;\s*if \(canEditList\(view\.list\)\) openItemSheet\(item\);\s*else openItemView\(item\);/);
   // Texte ET icône sur les pastilles (jamais la couleur seule) ; recalcul à minuit
   assert.match(screen, /icon\(due\.state === 'late' \? 'alert' : 'calendar', 'icon--xs'\), due\.text/);
@@ -348,7 +348,7 @@ test('boutons arrondis (16.16) : tous les boutons en pilule, ni les champs ni le
 });
 
 test('liste (téléphone) : barre d\'ajout toute la largeur, loupe au-dessus, cachée pendant la saisie', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /const setTyping = \(typing\) => \{\s*if \(pc\) return;\s*loupeDock\.hidden = typing;\s*\};/);
   // Au-dessus de la barre si on peut ajouter (même pendant la recherche), en bas sinon
   assert.match(list, /loupeDock\?\.classList\.toggle\('list-dock--high', editable\(\)\);/);

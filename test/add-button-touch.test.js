@@ -129,7 +129,7 @@ test('suggestions inchangées : une suggestion ne sert qu\'une fois', () => {
 });
 
 test('écran : « + » branché sur tap.js, Entrée sans doublon, champ vide sans ajout', () => {
-  const list = code('public/js/screens/list.js');
+  const list = (code('public/js/screens/list.js') + code('public/js/screens/item-sheet.js'));
   assert.match(list, /const plus = taps\.button\(\(\) => \{\s*dictation\.commit\(\);\s*return input\.value\.trim\(\) \? addTyped\(input\.value\) : openHabitual\(\);\s*\}, \{ persistent: true \}\);/);
   for (const name of ['Pointerdown', 'Mousedown', 'Pointerup', 'Pointercancel', 'Click']) {
     assert.match(list, new RegExp(`on${name}: plus\\.${name.toLowerCase()},`), name);

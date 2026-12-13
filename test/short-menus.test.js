@@ -88,7 +88,7 @@ test('écrans, feuilles, confirmations et messages gardent leur nom complet', ()
 
 test('chaque menu porte le nom de sa liste ou de sa note (lecteurs d\'écran)', () => {
   // Liste ouverte : le même nom que le menu de sa carte
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   assert.match(list, /if \(items\.length\) openMenu\(items, \{ label: t\('listes\.carte\.actions', \{ name: view\.list\.name \}\), anchor: menuButton\.isConnected \? menuButton : null \}\);/);
   assert.match(read('public/js/screens/lists.js'), /openMenu\(actions, \{ label: t\('listes\.carte\.actions', \{ name: list\.name \}\),/);
   assert.equal(fr['listes.carte.actions'], 'Actions de la liste {name}');
@@ -100,7 +100,7 @@ test('chaque menu porte le nom de sa liste ou de sa note (lecteurs d\'écran)', 
 });
 
 test('« Tout replier / Tout déplier » : le chevron seul, nommé par aria-label et title, zone tactile de --tap-min', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   const draw = list.slice(list.indexOf('function drawFoldAll()'), list.indexOf('// En-tête de groupe repliable'));
   assert.match(draw, /const label = anyOpen \? t\('liste\.toutReplier'\) : t\('liste\.toutDeplier'\);/);
   assert.match(draw, /foldAll\.setAttribute\('aria-label', label\);/);

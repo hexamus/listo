@@ -172,6 +172,6 @@ test('menus : mêmes actions, même ordre, aux deux endroits, pour chaque profil
   assert.match(source, /await refreshData\(\{ quiet: true \}\); \/\/ envoie d'abord ce qui attend\s*await post\(`\/api\/lists\/\$\{list\.id\}\/leave`\);/);
   // Les deux menus viennent de listActions ; liste ouverte : retour à l'accueil après départ
   assert.match(read('public/js/screens/lists.js'), /const actions = listActions\(list\);\s*if \(!actions\.length\) return card;/);
-  assert.match(read('public/js/screens/list.js'), /listActions\(view\.list, \{ onDeleted: \(\) => navigate\('lists', \{\}, \{ replace: true \}\) \}\)/);
+  assert.match((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), /listActions\(view\.list, \{ onDeleted: \(\) => navigate\('lists', \{\}, \{ replace: true \}\) \}\)/);
   assert.doesNotMatch(source, /innerHTML|\.focus\(/);
 });

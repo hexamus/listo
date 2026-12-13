@@ -178,7 +178,7 @@ test('option changée par un autre téléphone : visible à la synchronisation s
   assert.equal(await modeFor(h.paul), 'quick');
   // Sur le téléphone : la copie locale reçoit la liste telle quelle ; l'écran
   // relit le réglage à chaque ajout (aucun rechargement)
-  assert.match(read('public/js/screens/list.js'), /if \(addModeOf\(currentList\(\)\) === 'detail'\) \{/);
+  assert.match((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), /if \(addModeOf\(currentList\(\)\) === 'detail'\) \{/);
 });
 
 test('duplication : la copie garde « Après l\'ajout »', async (t) => {
@@ -214,7 +214,7 @@ test('copie locale (hors ligne) : création selon le type, modification, valeur 
 });
 
 test('écran : ajout détaillé = fiche de l\'élément créé, une fois le clavier replié, sans curseur ; ajout rapide inchangé', () => {
-  const list = read('public/js/screens/list.js');
+  const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   const add = list.slice(list.indexOf('async function addTyped('), list.indexOf('// Attend la ligne'));
   // Rapide (et début du détaillé) : exactement comme avant
   assert.match(add, /if \(!item\) return;\s*suggestBox\.hidden = true;\s*releaseFocus\(\);\s*revealItem\(item\.id\);/);

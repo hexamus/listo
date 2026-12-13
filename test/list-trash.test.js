@@ -307,7 +307,7 @@ test('hors ligne : « Restaurer », « Supprimer définitivement » et « Vider 
   assert.equal(fr['corbeille.vide.titre'], 'Aucune liste supprimée.');
   assert.doesNotMatch(screen, /innerHTML|insertAdjacentHTML|\.focus\(/);
   // Aucune opération « restaurer » ni « effacer » dans la file d'attente (/api/ops)
-  assert.doesNotMatch(read('server/lists.js'), /'list\.restore'|'list\.purge'/);
+  assert.doesNotMatch((read('server/lists.js') + read('server/list-fields.js') + read('server/list-handlers.js')), /'list\.restore'|'list\.purge'/);
   assert.match(read('public/js/router.js'), /\{ name: 'trash', path: '\/reglages\/corbeille' \}/);
   assert.match(code('public/js/screens/settings.js'), /row\(\{ iconName: 'trash', title: t\('reglages\.corbeille'\), onClick: \(\) => navigate\('trash'\) \}\)/);
   // Une seule ligne « Corbeille » depuis le 24 novembre 2026 (trash-page.js)
