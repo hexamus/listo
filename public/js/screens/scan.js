@@ -37,7 +37,7 @@
 import { isShoppingList } from '../list-types.js';
 import { h, icon, field, replace, LABEL_INPUT } from '../dom.js';
 import { post, NetworkError } from '../api.js';
-import { readBarcode, barcodeProblem, normalizeBarcode, ImageUnreadable } from '../barcode.js';
+import { readBarcode, prepareReader, barcodeProblem, normalizeBarcode, ImageUnreadable } from '../barcode.js';
 import { duplicateOf, duplicateText, listItemForEan, knownItemForEan } from '../store.js';
 import { openSheet, toast, releaseFocus } from '../ui.js';
 import { createImagePicker } from '../photo.js';
@@ -89,6 +89,8 @@ export function createScanner({ listId, getView, add, check }) {
     onMousedown: keepFieldFocus.mousedown,
   }, icon('barcode'));
   button.addEventListener('click', releaseFocus, true); // avant l'ouverture
+  // Le lecteur se prépare pendant la prise de photo (barcode.js)
+  button.addEventListener('click', prepareReader);
 
   // --- Feuille « Scanner un produit » ---
   function openSession() {

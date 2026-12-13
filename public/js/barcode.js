@@ -16,7 +16,9 @@
 //    un code EAN-13, EAN-8 ou UPC-A ; la clé de contrôle est vérifiée.
 //
 // Le lecteur (environ 1 Mo) n'est téléchargé qu'au premier scan, puis gardé
-// par le service worker : le scan marche ensuite hors ligne.
+// par le service worker : le scan marche ensuite hors ligne. Il commence à
+// se préparer dès l'appui sur « Scanner » (prepareReader), pendant que la
+// personne cadre le code et prend la photo, et non après.
 
 import { scriptUrl } from './trusted.js';
 import { t } from './i18n.js';
@@ -101,7 +103,7 @@ let worker = null;
 let nextId = 1;
 const waiting = new Map(); // id -> { resolve }
 
-// Le worker est créé au premier scan (pas avant), puis gardé
+// Le worker est créé au premier appui sur « Scanner » (pas avant), puis gardé
 function getWorker() {
   if (worker) return worker;
   try {
@@ -144,6 +146,20 @@ function ask(message, transfer, timeoutMs) {
     } });
     target.postMessage({ ...message, id }, transfer);
   });
+}
+
+// Prépare le lecteur sans attendre (13 décembre 2026) : à appeler au
+// toucher d'un bouton « Scanner », geste qui annonce un scan. Le
+// téléchargement (la première fois) et la mise en route du lecteur se font
+// pendant la prise de photo ; readBarcode retrouve ensuite le même worker,
+// déjà prêt. Jamais au chargement d'un écran : qui ne scanne pas ne
+// télécharge rien. Un échec ici est sans effet : readBarcode réessaie.
+export function prepareReader() {
+  try {
+    ask({ type: 'prepare' }, [], PREPARE_TIMEOUT_MS);
+  } catch {
+    // lecteur indisponible : readBarcode le dira au moment de lire
+  }
 }
 
 // Lit le code-barres d'une photo (fichier du sélecteur du téléphone).

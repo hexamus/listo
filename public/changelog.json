@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 263,
+      "date": "2026-12-13",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Le scan d'un code-barres est plus rapide : le lecteur se prépare pendant que vous prenez la photo.",
+          "en": "Barcode scanning is faster: the reader gets ready while you take the photo."
+        }
+      ]
+    },
+    {
       "version": 262,
       "date": "2026-12-13",
       "items": [

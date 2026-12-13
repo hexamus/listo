@@ -27,7 +27,7 @@ import { itemWords, wordKind, byKind } from '../words.js';
 import { t, compareText, currencyName, formatList } from '../i18n.js';
 
 const capitalized = (word) => word.charAt(0).toUpperCase() + word.slice(1);
-import { readBarcode, normalizeBarcode, ImageUnreadable } from '../barcode.js';
+import { readBarcode, prepareReader, normalizeBarcode, ImageUnreadable } from '../barcode.js';
 import { modeOf, peopleOf } from '../assign.js';
 import { openCreateReference } from '../create-reference.js';
 import { recordUndo, forgetUndo, beforeOf } from '../undo.js';
@@ -821,6 +821,8 @@ export function createItemSheets(screen) {
     });
     const eanPicker = createImagePicker((file) => readEan(file), { title: t('liste.fiche.codeBarres.scanner') });
     const eanScan = eanPicker.button({ class: 'btn btn--secondary btn--icon', 'aria-label': t('liste.fiche.codeBarres.scanner') }, icon('barcode'));
+    // Le lecteur se prépare pendant la prise de photo (barcode.js)
+    eanScan.addEventListener('click', prepareReader);
     const eanField = field(t('liste.fiche.codeBarres'), h('div', { class: 'field__row' }, h('div', { class: 'input-wrap' }, eanInput, eanClear), eanScan),
       { aside: t('liste.fiche.codeBarres.format') });
     const eanStatus = h('p', { class: 'field__hint', role: 'status', hidden: true });

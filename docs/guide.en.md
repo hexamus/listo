@@ -508,6 +508,14 @@ proxy_read_timeout 3600s;
 - Access for AI assistants: its addresses go through the same host, with no extra setting. They must stay reachable from the Internet ([9.17 Turn on access on the server](#mcp-serveur)).
 - Firewall: only allow Nginx Proxy Manager's address to reach port 13300 ([3.4 What the proxy must do](#proxy)).
 
+**Optional: compress files**
+
+By default, Nginx Proxy Manager only compresses HTML pages. To make Listo open faster on phones (about half as much data to download, and the barcode reader of scan mode goes from 950 to 410 KB), add this line to the four above. Only one `gzip_types` line: nginx rejects the configuration if it is written twice, and `text/html` does not belong in it (it is already compressed).
+
+```sh
+gzip_types text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml application/wasm;
+```
+
 <a id="demarrage"></a>
 
 ### 3.6 First start
