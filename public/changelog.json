@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 266,
+      "date": "2026-12-13",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Vos rendez-vous dans le calendrier du téléphone : « Ajouter à mon calendrier » dans un rendez-vous, ou « Exporter l'agenda » en bas de l'Agenda pour tous ceux à venir.",
+          "en": "Your appointments in your phone's calendar: “Add to my calendar” in an appointment, or “Export agenda” at the bottom of the Agenda for all upcoming ones."
+        }
+      ]
+    },
+    {
       "version": 265,
       "date": "2026-12-13",
       "items": [

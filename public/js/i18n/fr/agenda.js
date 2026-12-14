@@ -165,4 +165,18 @@ export default {
   'agenda.corbeille.partage': { one: 'Partagé avec {count} personne', other: 'Partagé avec {count} personnes' },
   'agenda.corbeille.vide.titre': 'Aucun rendez-vous supprimé',
   'agenda.corbeille.vide.texte': 'Un rendez-vous supprimé reste ici 30 jours.',
+  // L'Agenda dans le calendrier du téléphone (fichier .ics, design/ical/)
+  'agenda.ics.ajouter': 'Ajouter à mon calendrier',
+  'agenda.ics.exporter': 'Exporter l\'agenda',
+  'agenda.ics.exporter.sous': 'Vos rendez-vous à venir, pour votre calendrier',
+  'agenda.ics.feuille.sous': 'Un fichier .ics pour votre calendrier',
+  'agenda.ics.nombre': { one: '{count} rendez-vous à venir', other: '{count} rendez-vous à venir' },
+  'agenda.ics.series': { one: 'Dont {count} qui se répète, avec toutes ses fois', other: 'Dont {count} qui se répètent, avec toutes leurs fois' },
+  'agenda.ics.partages': 'Ceux qu\'on partage avec vous compris',
+  'agenda.ics.rappels': 'Vos rappels',
+  'agenda.ics.rappels.sous': 'Deviennent des alarmes du calendrier',
+  'agenda.ics.texte': 'Une copie : un changement fait ensuite dans Listo n\'arrivera pas dans votre calendrier ; refaites l\'export. Avec les rappels, vous pourriez être prévenu deux fois : par Listo et par le calendrier.',
+  'agenda.ics.telecharger': 'Télécharger le fichier',
+  'agenda.ics.horsLigne': 'Indisponible hors ligne.',
+  'agenda.ics.trop': 'Trop de fichiers demandés. Réessayez dans une heure.',
 };

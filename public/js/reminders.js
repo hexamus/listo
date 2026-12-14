@@ -88,6 +88,13 @@ function offsetOf(rule, time) {
   return -r.days * 1440 + hh * 60 + mm - (th * 60 + tm);
 }
 
+// La même place, pour un agenda du téléphone (fichier .ics : une alarme
+// à tant de minutes du début du rendez-vous, négatif : avant)
+export function reminderOffset(rule, time = null) {
+  const offset = offsetOf(rule, time);
+  return offset === null ? null : offset + 0; // (jamais « -0 »)
+}
+
 // Règles rangées du plus tôt au plus tard (time : l'heure de l'échéance,
 // ou null) ; à égalité, l'ordre reçu
 export function sortReminders(rules, { time = null } = {}) {

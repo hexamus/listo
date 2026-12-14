@@ -145,4 +145,18 @@ export default {
   'agenda.corbeille.partage': { one: 'Shared with {count} person', other: 'Shared with {count} people' },
   'agenda.corbeille.vide.titre': 'No deleted appointments',
   'agenda.corbeille.vide.texte': 'A deleted appointment stays here for 30 days.',
+  // The Agenda in your phone's calendar (.ics file, design/ical/)
+  'agenda.ics.ajouter': 'Add to my calendar',
+  'agenda.ics.exporter': 'Export agenda',
+  'agenda.ics.exporter.sous': 'Your upcoming appointments, for your calendar',
+  'agenda.ics.feuille.sous': 'An .ics file for your calendar',
+  'agenda.ics.nombre': { one: '{count} upcoming appointment', other: '{count} upcoming appointments' },
+  'agenda.ics.series': { one: 'Including {count} that repeats, with all its dates', other: 'Including {count} that repeat, with all their dates' },
+  'agenda.ics.partages': 'Including those shared with you',
+  'agenda.ics.rappels': 'Your reminders',
+  'agenda.ics.rappels.sous': 'Become calendar alarms',
+  'agenda.ics.texte': 'A copy: a change made later in Listo won\'t reach your calendar; export again. With reminders, you may be alerted twice: by Listo and by your calendar.',
+  'agenda.ics.telecharger': 'Download the file',
+  'agenda.ics.horsLigne': 'Unavailable offline.',
+  'agenda.ics.trop': 'Too many files requested. Try again in an hour.',
 };

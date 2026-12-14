@@ -1027,6 +1027,17 @@ Touchez un rendez-vous : sa fiche dit quand, la répétition, le lieu, le rappel
 - Un compte invité ne voit que ses propres rendez-vous, quand l'Admin lui a coché « Agenda » ([4.3 Rôles des comptes : Admin, Utilisateur, Invité](#roles-comptes)) ; personne ne lui en partage. Ceux d'un utilisateur devenu invité ne sont plus vus que de lui, même s'il les avait partagés avant (rien n'est effacé).
 - Un assistant IA peut lire vos rendez-vous et, si vous le permettez, en créer, les modifier ou les supprimer, avec vos droits ([9.9 L'Agenda](#claude-agenda)).
 
+**Dans le calendrier du téléphone**
+
+Vos rendez-vous peuvent aller dans le calendrier de votre téléphone ou de votre ordinateur (Apple, Google, Outlook…), par un fichier `.ics` que Listo prépare. Deux façons :
+
+- « Ajouter à mon calendrier », en bas de la fiche d'un rendez-vous : ce rendez-vous seulement, avec toutes ses fois s'il se répète. Sur l'iPhone, le téléphone propose aussitôt de l'ajouter au calendrier ; sur Android, ouvrez le fichier téléchargé avec votre agenda.
+- « Exporter l'agenda », tout en bas de la vue « Liste » de l'« Agenda » (sur ordinateur, le bouton à droite de « Liste » et « Calendrier ») : tous vos rendez-vous à venir, les vôtres et ceux qu'on partage avec vous. La feuille dit combien il y en a ; « Télécharger le fichier » le prépare. La ligne n'apparaît que si vous avez au moins un rendez-vous à venir.
+- Vos rappels deviennent des alarmes du calendrier. Listo vous prévient toujours de son côté : vous pourriez donc être prévenu deux fois. Pour l'éviter, retirez les rappels dans Listo ou dans le calendrier.
+- C'est une copie : un changement fait ensuite dans Listo n'arrive pas dans le calendrier. Refaites l'export : selon l'application, le calendrier met à jour les rendez-vous déjà ajoutés, ou les ajoute une seconde fois (supprimez alors l'ancienne copie).
+- Le fichier ne contient ni les personnes du rendez-vous, ni vos tâches ou cartes : seulement le titre, l'heure, le lieu, la note, la répétition et les rappels.
+- Il faut être en ligne. Indisponible si l'« Agenda » est désactivé ([5.12 Se déplacer : Accueil, Agenda](#echeances)).
+
 <a id="notes"></a>
 
 ### 5.14 Les notes

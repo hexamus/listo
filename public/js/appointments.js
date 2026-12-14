@@ -286,6 +286,13 @@ export function nextOccurrence(appointment, today) {
   return occurrencesBetween(appointment, today, to, { max: 1 + (appointment.exceptions?.length ?? 0) })[0] ?? null;
 }
 
+// Rendez-vous « à venir » (fichier .ics de l'Agenda) : ceux qui ont encore
+// une fois aujourd'hui ou plus tard (une série entière, même commencée
+// avant). Une seule règle, pour le nombre montré et le fichier.
+export function upcomingAppointments(appointments, today) {
+  return (appointments ?? []).filter((a) => a && !a.deletedAt && nextOccurrence(a, today));
+}
+
 // Clé de tri d'une fois dans sa journée : « Toute la journée » d'abord
 // (''), puis l'heure de début
 export const timeKey = (occurrence) => (occurrence.allDay ? '' : occurrence.start ?? '');
