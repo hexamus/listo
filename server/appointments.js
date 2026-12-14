@@ -100,6 +100,8 @@ export function seriesOf(row, exceptions = []) {
     id: row.id,
     title: row.title,
     date: row.date,
+    // Nombre de jours (1 : le même jour ; migration 67)
+    days: row.days ?? 1,
     allDay: row.all_day === 1,
     start: row.start_time ?? null,
     end: row.end_time ?? null,
@@ -124,6 +126,7 @@ export function exceptionOf(row) {
   const out = { date: row.date, deleted: row.deleted === 1 };
   if (row.title !== null) out.title = row.title;
   if (row.new_date !== null) out.newDate = row.new_date;
+  if (row.days !== null && row.days !== undefined) out.days = row.days;
   if (row.all_day !== null) out.allDay = row.all_day === 1;
   if (row.start_time !== null) out.start = row.start_time;
   if (row.end_time !== null) out.end = row.end_time;
@@ -146,10 +149,10 @@ export function createAppointmentService(ctx, { OpError }) {
       FROM appointments WHERE appointments.id = :id`),
     row: db.prepare('SELECT * FROM appointments WHERE id = ?'),
     countMine: db.prepare('SELECT COUNT(*) FROM appointments WHERE owner_id = ?').pluck(),
-    insert: db.prepare(`INSERT INTO appointments (id, owner_id, title, date, all_day, start_time, end_time, place, note, repeat, repeat_interval, repeat_until, repeat_count, reminders,
+    insert: db.prepare(`INSERT INTO appointments (id, owner_id, title, date, days, all_day, start_time, end_time, place, note, repeat, repeat_interval, repeat_until, repeat_count, reminders,
         reminders_set_at, version, created_at, updated_at, updated_by, changed_at)
-      VALUES (:id, :ownerId, :title, :date, :allDay, :start, :end, :place, :note, :repeat, :repeatInterval, :repeatUntil, :repeatCount, :reminders, :now, 1, :now, :now, :by, :now)`),
-    update: db.prepare(`UPDATE appointments SET title = :title, date = :date, all_day = :allDay, start_time = :start, end_time = :end, place = :place, note = :note,
+      VALUES (:id, :ownerId, :title, :date, :days, :allDay, :start, :end, :place, :note, :repeat, :repeatInterval, :repeatUntil, :repeatCount, :reminders, :now, 1, :now, :now, :by, :now)`),
+    update: db.prepare(`UPDATE appointments SET title = :title, date = :date, days = :days, all_day = :allDay, start_time = :start, end_time = :end, place = :place, note = :note,
         repeat = :repeat, repeat_interval = :repeatInterval, repeat_until = :repeatUntil, repeat_count = :repeatCount, reminders = :reminders,
         version = version + 1, updated_at = :now, updated_by = :by, changed_at = :now WHERE id = :id`),
     // Les fois ou leurs rappels ont changé : les rappels sont datés de
@@ -166,9 +169,9 @@ export function createAppointmentService(ctx, { OpError }) {
     exceptions: db.prepare('SELECT * FROM appointment_exceptions WHERE appointment_id = ? ORDER BY date'),
     exception: db.prepare('SELECT * FROM appointment_exceptions WHERE appointment_id = ? AND date = ?'),
     countExceptions: db.prepare('SELECT COUNT(*) FROM appointment_exceptions WHERE appointment_id = ?').pluck(),
-    putException: db.prepare(`INSERT INTO appointment_exceptions (appointment_id, date, deleted, title, new_date, all_day, start_time, end_time, place, note, updated_at)
-      VALUES (:id, :date, :deleted, :title, :newDate, :allDay, :start, :end, :place, :note, :now)
-      ON CONFLICT (appointment_id, date) DO UPDATE SET deleted = :deleted, title = :title, new_date = :newDate, all_day = :allDay,
+    putException: db.prepare(`INSERT INTO appointment_exceptions (appointment_id, date, deleted, title, new_date, days, all_day, start_time, end_time, place, note, updated_at)
+      VALUES (:id, :date, :deleted, :title, :newDate, :days, :allDay, :start, :end, :place, :note, :now)
+      ON CONFLICT (appointment_id, date) DO UPDATE SET deleted = :deleted, title = :title, new_date = :newDate, days = :days, all_day = :allDay,
         start_time = :start, end_time = :end, place = :place, note = :note, updated_at = :now`),
     dropException: db.prepare('DELETE FROM appointment_exceptions WHERE appointment_id = ? AND date = ?'),
     userName: db.prepare('SELECT display_name FROM users WHERE id = ?').pluck(),
@@ -277,7 +280,7 @@ export function createAppointmentService(ctx, { OpError }) {
   const seriesOfRow = (row) => seriesOf(row, exceptionsOf(row.id));
   // Colonnes d'un rendez-vous (règles communes -> base)
   const columns = (a) => ({
-    title: a.title, date: a.date, allDay: a.allDay ? 1 : 0, start: a.allDay ? null : a.start, end: a.allDay ? null : a.end ?? null,
+    title: a.title, date: a.date, days: a.days ?? 1, allDay: a.allDay ? 1 : 0, start: a.allDay ? null : a.start, end: a.allDay ? null : a.end ?? null,
     place: a.place, note: a.note, repeat: a.repeat, repeatInterval: a.repeat ? a.repeatInterval ?? 1 : 1, repeatUntil: a.repeatUntil, repeatCount: a.repeatCount,
     // Rappels gardés du plus tôt au plus tard
     reminders: remindersText(sortReminders(a.reminders ?? [], { time: a.allDay ? null : a.start })),
@@ -333,6 +336,7 @@ export function createAppointmentService(ctx, { OpError }) {
       deleted: deleted ? 1 : 0,
       title: deleted ? null : set('title', 'title', changes.title),
       newDate: deleted ? null : set('date', 'new_date', changes.date === original ? null : changes.date),
+      days: deleted ? null : set('days', 'days', changes.days ?? null),
       allDay: deleted ? null : set('allDay', 'all_day', changes.allDay === undefined ? null : changes.allDay ? 1 : 0),
       start: deleted ? null : set('start', 'start_time', changes.start ?? null),
       end: deleted ? null : set('end', 'end_time', changes.end ?? ''),
@@ -367,6 +371,7 @@ export function createAppointmentService(ctx, { OpError }) {
       id: row.id,
       title: series.title,
       date: series.date,
+      days: series.days,
       allDay: series.allDay,
       start: series.start,
       end: series.end,
@@ -402,7 +407,7 @@ export function createAppointmentService(ctx, { OpError }) {
       const id = requireUuid(op.appointmentId);
       if (q.row.get(id)) throw new OpError(409, 'ops.rdvExisteDeja');
       if (q.countMine.get(user.id) >= APPOINTMENTS_MAX) throw new OpError(400, 'ops.rdvLimite', { max: APPOINTMENTS_MAX });
-      const base = { title: '', date: null, allDay: false, start: null, end: null, place: '', note: '', repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, reminders: [] };
+      const base = { title: '', date: null, days: 1, allDay: false, start: null, end: null, place: '', note: '', repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, reminders: [] };
       const appointment = withChanges(base, cleanFields(op.fields, SERIES_FIELDS));
       check(appointmentProblem(appointment));
       const now = nowIso();
@@ -458,7 +463,7 @@ export function createAppointmentService(ctx, { OpError }) {
         for (const exception of series.exceptions) {
           if (exception.date < occurrence || !isSeriesDate(fresh, exception.date)) continue;
           q.putException.run({
-            id: newId, date: exception.date, deleted: exception.deleted ? 1 : 0, title: exception.title ?? null, newDate: exception.newDate ?? null,
+            id: newId, date: exception.date, deleted: exception.deleted ? 1 : 0, title: exception.title ?? null, newDate: exception.newDate ?? null, days: exception.days ?? null,
             allDay: exception.allDay === undefined ? null : exception.allDay ? 1 : 0, start: exception.start ?? null, end: exception.end ?? null,
             place: exception.place ?? null, note: exception.note ?? null, now,
           });

@@ -202,7 +202,7 @@ test('list_events et read_event : propriétaire, « Peut modifier », « Lecture
     assert.deepEqual(Object.keys(out).sort(), ['from', 'occurrences', 'to', 'today', 'total', 'truncated']);
     assert.deepEqual([out.from, out.to, out.today, out.total, out.truncated], ['2026-10-16', '2026-10-31', '2026-10-16', 2, false]);
     assert.deepEqual(out.occurrences[0], {
-      event_id: f.judo, date: '2026-10-19', occurrence_date: '2026-10-19', title: 'Judo de Hugo', all_day: false, start: '18:30', end: '19:30',
+      event_id: f.judo, date: '2026-10-19', end_date: null, occurrence_date: '2026-10-19', title: 'Judo de Hugo', all_day: false, start: '18:30', end: '19:30',
       place: 'Gymnase Jean-Moulin', changed: false, repeat: { every: 'week', interval: 1, until: null, count: null, text: 'Chaque semaine (le lundi)' },
       reminders: ['1h'], role, is_owner: role === 'owner', people: ['Léa', 'Marc', 'Zoé'].filter((name) => name !== { lea: 'Léa', marc: 'Marc', zoe: 'Zoé' }[who]),
     });
@@ -212,9 +212,9 @@ test('list_events et read_event : propriétaire, « Peut modifier », « Lecture
     const read = data(await c.tool('read_event', { event_id: f.judo, occurrence_date: '2026-10-26' }));
     assert.deepEqual(Object.keys(read).sort(), ['event', 'occurrence']);
     const { event } = read;
-    assert.deepEqual(Object.keys(event).sort(), ['all_day', 'date', 'end', 'id', 'is_owner', 'next_occurrences', 'next_reminder', 'note', 'owner', 'people', 'place', 'reminders', 'repeat', 'role', 'start', 'title', 'updated_at', 'updated_by']);
+    assert.deepEqual(Object.keys(event).sort(), ['all_day', 'date', 'end', 'end_date', 'id', 'is_owner', 'next_occurrences', 'next_reminder', 'note', 'owner', 'people', 'place', 'reminders', 'repeat', 'role', 'start', 'title', 'updated_at', 'updated_by']);
     assert.deepEqual({ ...event, next_occurrences: null, updated_at: null }, {
-      id: f.judo, title: 'Judo de Hugo', date: '2026-10-19', all_day: false, start: '18:30', end: '19:30', place: 'Gymnase Jean-Moulin', note: 'Kimono, code 4711',
+      id: f.judo, title: 'Judo de Hugo', date: '2026-10-19', end_date: null, all_day: false, start: '18:30', end: '19:30', place: 'Gymnase Jean-Moulin', note: 'Kimono, code 4711',
       repeat: { every: 'week', interval: 1, until: null, count: null, text: 'Chaque semaine (le lundi)' }, reminders: ['1h'], next_reminder: '2026-10-19T17:30', role, is_owner: role === 'owner', owner: 'Léa',
       people: [{ name: 'Léa', role: 'owner' }, { name: 'Marc', role: 'editor' }, { name: 'Zoé', role: 'reader' }],
       updated_at: null, updated_by: 'Léa', next_occurrences: null,

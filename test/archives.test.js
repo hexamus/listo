@@ -58,7 +58,7 @@ async function family(t, options = {}) {
 
 test('migration 65 : lists.archived_at, vide au départ', async (t) => {
   const f = await family(t);
-  assert.equal(MIGRATIONS.length, 66);
+  assert.equal(MIGRATIONS.length, 67);
   const columns = f.app.db.prepare('PRAGMA table_info(lists)').all().map((c) => c.name);
   assert.ok(columns.includes('archived_at'));
   assert.ok(!columns.includes('archived_by'), 'archivée par : toujours le propriétaire');

@@ -117,7 +117,7 @@ export function dayAfterKey(key, pressed) {
 // { card, project, column } ou { appointment, occurrence }) : { date,
 // kind: 'task', late }, ou { date, kind: 'appointment' } (jamais en retard)
 export function markOfEntry(entry, today, now = nowTime()) {
-  if (entry.appointment) return { date: entry.occurrence.date, kind: 'appointment', late: false };
+  if (entry.appointment) return { date: entry.day ?? entry.occurrence.date, kind: 'appointment', late: false };
   const thing = entry.item ?? entry.card;
   return { date: thing.dueDate, kind: 'task', late: deadlineGroup(thing.dueDate, today, thing.dueTime ?? null, now) === 'late' };
 }

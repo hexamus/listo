@@ -289,6 +289,8 @@ export default {
   'ops.rdv.heuresJournee': 'An all-day appointment has no times.',
   'ops.rdv.debutInvalide': 'Choose the start time.',
   'ops.rdv.finInvalide': 'The end time must come after the start.',
+  'ops.rdv.joursInvalides': 'The end date must come after the start date, 366 days at most.',
+  'ops.rdv.joursRepetition': 'A repeating appointment must last less than the gap between two occurrences.',
   'ops.rdv.lieuInvalide': 'The place has 200 characters at most.',
   'ops.rdv.noteInvalide': 'The note has 2,000 characters at most.',
   'ops.rdv.repetitionInvalide': 'Invalid repeat.',

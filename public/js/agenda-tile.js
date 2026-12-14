@@ -29,7 +29,7 @@
 // Fonctions « pures » : ni écran, ni réseau, ni texte ; testées
 // automatiquement (test/accueil-perso.test.js).
 
-import { deadlineEntries, entryGroup, compareEntries, todayAppointments, agendaAppointments, countedInDeadlines } from './deadlines.js';
+import { deadlineEntries, entryGroup, compareEntries, todayAppointments, agendaAppointments, countedInDeadlines, shownDay } from './deadlines.js';
 import { occurrencesBetween, isFinished, plusDays } from './appointments.js';
 import { TILE_APPOINTMENTS } from './agenda-calendar.js';
 import { filledCount } from './tile-columns.js';
@@ -96,7 +96,7 @@ export function nextEntries(state, shown, entries, count, { today = todayKey(), 
     ? agendaAppointments(state).flatMap((appointment) => occurrencesBetween(appointment, today, plusDays(today, NEXT_DAYS), { max: count + 1 })
       .filter((occurrence) => !isFinished(occurrence, today, now))
       .slice(0, count)
-      .map((occurrence) => ({ appointment, occurrence })))
+      .map((occurrence) => ({ appointment, occurrence, day: shownDay(occurrence, today) })))
     : [];
   return [...tasks, ...appointments].sort(compareEntries).slice(0, count);
 }

@@ -1582,6 +1582,15 @@ export const MIGRATIONS = [
   //   deux moitiés du OR passent chacune par un index.
   `CREATE INDEX items_reminders_due ON items(due_date) WHERE deleted_at IS NULL AND checked = 0 AND reminders IS NOT NULL;
    CREATE INDEX item_history_hidden ON item_history(hidden_at) WHERE hidden_at IS NOT NULL;`,
+
+  // Migration 67 (14 décembre 2026, rendez-vous sur plusieurs jours,
+  // design/plusieurs-jours) : appointments.days, le nombre de jours où le
+  // rendez-vous est présent (1 : le même jour, valeur de tous les
+  // rendez-vous existants ; 366 au plus ; « Au » = date + days - 1) ;
+  // appointment_exceptions.days, celui d'une fois modifiée seule (NULL :
+  // celui de la série). Règles dans public/js/appointments.js.
+  `ALTER TABLE appointments ADD COLUMN days INTEGER NOT NULL DEFAULT 1 CHECK (days BETWEEN 1 AND 366);
+   ALTER TABLE appointment_exceptions ADD COLUMN days INTEGER CHECK (days IS NULL OR days BETWEEN 1 AND 366);`,
 ];
 
 // Migration 60 : la table card_events recréée pour accepter les types

@@ -56,7 +56,7 @@ import { typeOf } from './list-types.js';
 import { listOptions } from './store.js';
 import { nestsSubtasks, nestItems, countsInDeadlines } from './subtasks.js';
 import { projectsOn, deadlinesFeatureOn } from './features.js';
-import { occurrencesBetween, nextOccurrence, timeKey, countOn, isFinished, compareOccurrences } from './appointments.js';
+import { occurrencesBetween, nextOccurrence, timeKey, countOn, isFinished, compareOccurrences, daysOfOccurrence } from './appointments.js';
 import { liveAppointments } from './appointment-store.js';
 import { cardDone, deadlinesOn } from './projects.js';
 import { addDays, todayKey } from './format.js';
@@ -126,8 +126,16 @@ const dueOf = (entry) => entry.item ?? entry.card;
 const nameOf = (entry) => (entry.appointment ? entry.occurrence.title : entry.item ? entry.item.name : entry.card.title);
 // Date de l'entrée, et clé de son heure dans la journée : « Toute la
 // journée » d'abord (''), puis l'heure, puis ce qui n'a pas d'heure ('99:99')
-const dateOf = (entry) => (entry.appointment ? entry.occurrence.date : dueOf(entry).dueDate);
-const timeOf = (entry) => (entry.appointment ? timeKey(entry.occurrence) : dueOf(entry).dueTime || '99:99');
+// Jour d'une entrée : celui de la tâche ou de la carte ; pour un rendez-vous,
+// le jour où il est montré (entry.day : un jour d'une fois sur plusieurs
+// jours ; sinon sa date)
+const dateOf = (entry) => (entry.appointment ? entry.day ?? entry.occurrence.date : dueOf(entry).dueDate);
+// Jour où montrer une fois dans la vue « Liste » et la tuile : une fois sur
+// plusieurs jours commencée avant aujourd'hui est rangée aujourd'hui
+export const shownDay = (occurrence, today) => (occurrence.date < today ? today : occurrence.date);
+// Un rendez-vous sur plusieurs jours, un autre jour que son premier : en
+// tête de la journée, comme « Toute la journée »
+const timeOf = (entry) => (entry.appointment ? (dateOf(entry) !== entry.occurrence.date ? '' : timeKey(entry.occurrence)) : dueOf(entry).dueTime || '99:99');
 const PRIORITY_RANK = { high: 0, normal: 1, low: 2 };
 const priorityOf = (entry) => {
   if (entry.appointment) return 1;
@@ -144,7 +152,8 @@ export const compareEntries = (a, b) => dateOf(a).localeCompare(dateOf(b))
 // n'en envoie pas, et la copie locale peut en garder pendant une coupure)
 export const agendaAppointments = (state) => (deadlinesFeatureOn(state.features) ? liveAppointments(state) : []);
 
-// Fois de la vue « Liste » : celles d'aujourd'hui, sinon la prochaine
+// Fois de la vue « Liste » : celles d'aujourd'hui (une fois sur plusieurs
+// jours en cours comprise), sinon la prochaine
 function listOccurrences(appointment, today) {
   const todays = occurrencesBetween(appointment, today, today);
   if (todays.length) return todays;
@@ -178,7 +187,7 @@ function collect(state, { keepTask = () => true, keepCard = () => true, today = 
   }
   if (appointments) {
     for (const appointment of agendaAppointments(state)) {
-      for (const occurrence of listOccurrences(appointment, today)) found.push({ appointment, occurrence });
+      for (const occurrence of listOccurrences(appointment, today)) found.push({ appointment, occurrence, day: shownDay(occurrence, today) });
     }
   }
   return found.sort(compareEntries);
@@ -195,14 +204,17 @@ export function deadlineEntries(state, { query = '', mine = false, me = null, to
     .filter((entry) => (entry.appointment ? appointmentMatches(entry.occurrence, query) : !query || matches(nameOf(entry), query)));
 }
 
-// Chaque fois des rendez-vous entre from et to (compris) : vue
-// « Calendrier » (un point par fois) et agenda du jour choisi. « Les
-// miennes » : tous (ce sont tous ceux que je vois).
+// Chaque jour de chaque fois des rendez-vous entre from et to (compris) :
+// vue « Calendrier » (un point par jour où un rendez-vous est présent : une
+// fois sur plusieurs jours en a un chaque jour) et agenda du jour choisi.
+// Une entrée par jour : { appointment, occurrence, day }. « Les miennes » :
+// tous (ce sont tous ceux que je vois).
 export function appointmentEntries(state, { from, to, query = '' } = {}) {
   const found = [];
   for (const appointment of agendaAppointments(state)) {
     for (const occurrence of occurrencesBetween(appointment, from, to)) {
-      if (appointmentMatches(occurrence, query)) found.push({ appointment, occurrence });
+      if (!appointmentMatches(occurrence, query)) continue;
+      for (const day of daysOfOccurrence(occurrence, from, to)) found.push({ appointment, occurrence, day });
     }
   }
   return found.sort(compareEntries);
@@ -222,7 +234,7 @@ export const entryDate = dateOf;
 // Groupe d'une entrée : un rendez-vous n'est jamais « En retard » (une fois
 // d'aujourd'hui passée reste dans « Aujourd'hui », « Terminé »)
 export function entryGroup(entry, today, now = nowTime()) {
-  if (entry.appointment) return deadlineGroup(entry.occurrence.date, today, null, now);
+  if (entry.appointment) return deadlineGroup(dateOf(entry), today, null, now);
   return deadlineGroup(dueOf(entry).dueDate, today, dueOf(entry).dueTime, now);
 }
 

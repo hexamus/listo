@@ -389,8 +389,9 @@ export function renderDeadlines(onLeave) {
   };
 
   // Ligne d'une entrée : tâche, carte ou rendez-vous
-  const entryRow = (entry, today, { withDate = false } = {}) => {
-    if (entry.appointment) return appointmentRow(entry, today, { withDate, nameOf, onOpen: () => openRdv(entry) });
+  // (joined : agenda du jour du calendrier, « Jour 3 sur 5 · jusqu'au … »)
+  const entryRow = (entry, today, { withDate = false, joined = false } = {}) => {
+    if (entry.appointment) return appointmentRow(entry, today, { withDate, joined, nameOf, onOpen: () => openRdv(entry) });
     return entry.card ? cardRow(entry, today) : row(entry, today);
   };
   // Nombre lu d'un groupe : avec des rendez-vous, « 4 tâches, cartes ou
@@ -517,7 +518,7 @@ export function renderDeadlines(onLeave) {
         h('span', { class: 'aisle__name' }, dayTitle(state.selected, today)),
         n ? h('span', { class: 'aisle__count', 'aria-label': t(countKey(cards, chosen), { count: n }) }, String(n)) : null),
       h('ul', {}, n
-        ? chosen.map((entry) => entryRow(entry, today))
+        ? chosen.map((entry) => entryRow(entry, today, { joined: true }))
         : h('li', { class: 'rdv-none' }, t('agenda.jour.rien'))));
     search.show(pc ? h('div', { class: 'rdv-pc' }, card, h('div', {}, agenda)) : [card, agenda]);
     fitCalendarNav = () => fitMonthNav(nav, monthEl, title, monthShortTitle(month));

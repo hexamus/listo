@@ -78,7 +78,7 @@ import { app, onDataChange, refreshData, isDesktop, shownFeatures, canCreateProj
 import { welcomeHint } from '../access.js';
 import { syncPill, toast, drawWhenIdle, offlineBanner, watchNewDay, watchMinute } from '../ui.js';
 import { effectiveMine, loadDeadlineScope, deadlineProjects, agendaAppointments } from '../deadlines.js';
-import { repeats } from '../appointments.js';
+import { repeats, dayOfOccurrence } from '../appointments.js';
 import { tileAppointments, TILE_APPOINTMENTS } from '../agenda-calendar.js';
 import { agendaTileView, agendaTileSection, dayOf } from '../agenda-tile.js';
 import { appointmentsOn } from '../features.js';
@@ -274,7 +274,7 @@ function belowRows(below, shown, wide, columns = 1) {
   if (below.kind === 'appointments-today') {
     // Rendez-vous du jour : deux au plus (agenda-calendar.js,
     // tileAppointments) ; sur 2 ou 3 colonnes, de quoi finir la rangée
-    const shownToday = tileAppointments(below.entries.map(({ appointment, occurrence }) => appointmentInfo(appointment, occurrence)), filledCount(TILE_APPOINTMENTS, columns));
+    const shownToday = tileAppointments(below.entries.map(({ appointment, occurrence, day }) => appointmentInfo(appointment, occurrence, { day })), filledCount(TILE_APPOINTMENTS, columns));
     if (!shownToday.length) return null;
     return [caption(t('accueil.agenda.rendezVous')), rowsOf(shownToday.map((info) => entryRow(info, wide)), columns)];
   }
@@ -300,21 +300,27 @@ const capitalized = (text) => (text ? text.charAt(0).toLocaleUpperCase() + text.
 // Un rendez-vous pour la tuile : heure de début (« Journée » pour toute la
 // journée) et de fin, titre, lieu ou personnes, répétition, nom lu ;
 // toucher la ligne ouvre l'Agenda puis la fiche de cette fois.
-// { allDay, start, end, title, sub, repeats, spoken, onOpen }
-function appointmentInfo(appointment, occurrence, { withDay = false } = {}) {
+// { allDay, start, end, title, sub, repeats, spoken, onOpen }. shown : le
+// jour où la ligne est montrée (une fois sur plusieurs jours : « Jour 3 sur
+// 5 » devant le lieu ; un autre jour que le premier se lit comme « Toute la
+// journée », l'heure de fin étant celle du dernier jour).
+function appointmentInfo(appointment, occurrence, { withDay = false, day: shown = null } = {}) {
   const others = (appointment.members ?? []).filter((m) => m.id !== app.user?.id && m.active !== false).map((m) => m.displayName);
   const withPeople = others.length ? t('accueil.agenda.avec', { names: others.join(', ') }) : '';
+  const rank = dayOfOccurrence(occurrence, shown ?? (occurrence.date < todayKey() ? todayKey() : occurrence.date));
   // Le lieu ou les personnes (maquette 7b) ; les deux quand il n'y a
   // qu'une autre personne (« Cabinet Dr Martin · avec Léa »)
-  const details = occurrence.place && others.length === 1 ? t('accueil.agenda.lieuAvec', { place: occurrence.place, people: withPeople }) : occurrence.place || withPeople;
-  const start = occurrence.allDay ? t('accueil.agenda.journee') : timeLabel(occurrence.start);
-  const end = occurrence.allDay || !occurrence.end ? null : timeLabel(occurrence.end);
-  const hours = occurrence.allDay ? t('accueil.agenda.lu.journee') : end ? t('accueil.agenda.lu.heures', { start, end }) : t('accueil.agenda.lu.heure', { start });
+  const place = occurrence.place && others.length === 1 ? t('accueil.agenda.lieuAvec', { place: occurrence.place, people: withPeople }) : occurrence.place || withPeople;
+  const details = rank ? [t('agenda.rdv.jourSur', rank), place].filter(Boolean).join(' · ') : place;
+  const wholeDay = occurrence.allDay || Boolean(rank && rank.day > 1);
+  const start = wholeDay ? t('accueil.agenda.journee') : timeLabel(occurrence.start);
+  const end = wholeDay || !occurrence.end || occurrence.endDate ? null : timeLabel(occurrence.end);
+  const hours = wholeDay ? t('accueil.agenda.lu.journee') : end ? t('accueil.agenda.lu.heures', { start, end }) : t('accueil.agenda.lu.heure', { start });
   // « Les prochains » : le jour d'abord (« Aujourd'hui · Cabinet Dr Martin »)
-  const day = withDay ? dayTexts(occurrence.date) : null;
+  const day = withDay ? dayTexts(shown ?? occurrence.date) : null;
   const when = day ? t('accueil.agenda.lu.jour', { day: day.spoken, when: hours }) : hours;
   return {
-    allDay: occurrence.allDay,
+    allDay: wholeDay,
     start,
     end,
     title: occurrence.title,
@@ -334,7 +340,7 @@ function appointmentInfo(appointment, occurrence, { withDay = false } = {}) {
 // sa liste, ou la carte. task : vrai (un petit carré gris à la place de
 // l'heure, comme dans le Calendrier).
 function entryInfo(entry, { withDay }) {
-  if (entry.appointment) return appointmentInfo(entry.appointment, entry.occurrence, { withDay });
+  if (entry.appointment) return appointmentInfo(entry.appointment, entry.occurrence, { withDay, day: entry.day });
   const due = entry.item ?? entry.card;
   const title = entry.item ? entry.item.name : entry.card.title;
   const place = entry.item ? entry.list?.name ?? '' : entry.project?.name ?? '';

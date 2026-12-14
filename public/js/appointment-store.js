@@ -88,6 +88,7 @@ function writeException(appointment, original, { deleted = false, changes = {} }
   };
   if (Object.hasOwn(changes, 'title')) set('title', changes.title);
   if (Object.hasOwn(changes, 'date')) set('newDate', changes.date === original ? null : changes.date);
+  if (Object.hasOwn(changes, 'days')) set('days', changes.days);
   if (Object.hasOwn(changes, 'allDay')) set('allDay', changes.allDay);
   if (Object.hasOwn(changes, 'start')) set('start', changes.start);
   if (Object.hasOwn(changes, 'end')) next.end = changes.end ?? '';
@@ -124,7 +125,7 @@ export function applyAppointmentOp(state, op, { user, now }) {
   switch (op.type) {
     case 'appointment.create': {
       if (!op.appointmentId || state.appointments.has(op.appointmentId)) return;
-      const base = { title: '', date: null, allDay: false, start: null, end: null, place: '', note: '', repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, reminders: [] };
+      const base = { title: '', date: null, days: 1, allDay: false, start: null, end: null, place: '', note: '', repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, reminders: [] };
       const fields = withChanges(base, cleanFields(op.fields, SERIES_FIELDS));
       if (appointmentProblem(fields)) return;
       state.appointments.set(op.appointmentId, {
