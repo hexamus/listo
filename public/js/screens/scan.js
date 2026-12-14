@@ -1,12 +1,19 @@
 // Mode scan (listes de courses seulement) : bouton « Scanner » à côté du
 // champ d'ajout, puis feuille « Scanner un produit ».
 //
-// Parcours :
-// 1. le bouton ouvre directement le sélecteur d'images du téléphone (son
-//    propre menu propose l'appareil photo ou la photothèque) : même
-//    composant que la photo d'un article (createImagePicker de photo.js) ;
-// 2. la photo est lue sur le téléphone (barcode.js) : elle n'est ni gardée
-//    ni envoyée, seul le numéro du code part vers Listo ;
+// Parcours (scan en direct, 14 décembre 2026, maquettes design/scan-direct/,
+// décisions du propriétaire : comme Popote & Cellier) :
+// 1. le bouton ouvre la feuille avec le viseur (screens/viewfinder.js) :
+//    l'image de la caméra en direct, un cadre ; le code est lu tout seul,
+//    sans prendre de photo. Sous le viseur, toujours visible : le champ
+//    « Code-barres » et « Chercher ce code » (le curseur n'y est jamais mis
+//    tout seul), puis le lien « Utiliser une photo à la place » ;
+// 2. secours : caméra refusée, absente ou indisponible : message court,
+//    « Utiliser une photo » (sélecteur d'images du téléphone, même composant
+//    que la photo d'un article, createImagePicker de photo.js) et le champ ;
+//    la photo est lue sur le téléphone (barcode.js) ;
+//    les images de la caméra comme la photo ne sont ni gardées ni envoyées :
+//    seul le numéro du code part vers Listo ;
 // 3. Listo cherche le nom du produit, dans cet ordre : un article de la
 //    liste ouverte (scan pour cocher, ci-dessous) ; un article de mes autres
 //    listes (d'abord sur le téléphone, puis sur le serveur, qui connaît aussi
@@ -19,6 +26,9 @@
 //    Pour un autre produit, on réappuie sur « Scanner ». « Annuler » ferme
 //    aussi la feuille.
 //
+// La caméra est rendue dès que le code est lu, que l'on passe à une autre
+// étape, que la feuille se ferme ou que l'application passe en arrière-plan.
+//
 // Scan pour cocher (en magasin) : si le code lu est celui d'un article de la
 // liste ouverte, la feuille propose « Cocher (je l'ai pris) », « Ajouter
 // quand même » ou « Annuler » (« Déjà coché » : « Le remettre dans la liste »).
@@ -28,9 +38,9 @@
 // à la maison.
 //
 // Rien ne bloque : code non lu, produit inconnu, réponse lente ou hors
-// ligne : on peut toujours taper le code, puis le nom, à la main. Les champs
-// n'apparaissent que sur appui, et le curseur n'y est jamais mis tout seul
-// (aucun clavier qui s'ouvre de lui-même). Aucun message technique.
+// ligne : on peut toujours taper le code, puis le nom, à la main. Le
+// curseur n'est jamais mis tout seul dans un champ (aucun clavier qui
+// s'ouvre de lui-même). Aucun message technique.
 // Le code lu (ou tapé) est gardé dans le champ « Code-barres » de l'article
 // (ean), que le produit soit trouvé ou non ; jamais dans la note.
 
@@ -40,6 +50,7 @@ import { post, NetworkError } from '../api.js';
 import { readBarcode, prepareReader, barcodeProblem, normalizeBarcode, ImageUnreadable } from '../barcode.js';
 import { duplicateOf, duplicateText, listItemForEan, knownItemForEan } from '../store.js';
 import { openSheet, toast, releaseFocus } from '../ui.js';
+import { createViewfinder } from './viewfinder.js';
 import { createImagePicker } from '../photo.js';
 import { keepFieldFocus } from '../tap.js';
 import { app } from '../app.js';
@@ -71,7 +82,7 @@ const noNameMessages = () => ({
 //   ou false si le choix du rayon a été abandonné
 export function createScanner({ listId, getView, add, check }) {
   let session = null; // feuille ouverte (une seule)
-  // Un seul bouton : le sélecteur d'images du téléphone (appareil photo ou
+  // Secours : le sélecteur d'images du téléphone (appareil photo ou
   // photothèque, au choix du téléphone ; sur Android, une petite feuille
   // propose d'abord les deux, voir photo.js) ; la même lecture ensuite
   const picker = createImagePicker((file) => {
@@ -81,72 +92,125 @@ export function createScanner({ listId, getView, add, check }) {
   // Clavier ouvert : l'appui sur « Scanner » ne retire pas le curseur du
   // champ d'ajout (keepFieldFocus de tap.js), sinon la barre d'ajout bougeait
   // et le click tombait à côté (deux appuis nécessaires). Le click arrivé,
-  // le champ perd le curseur (clavier replié) puis le sélecteur s'ouvre.
-  const button = picker.button({
+  // le champ perd le curseur (clavier replié) puis la feuille s'ouvre, avec
+  // le viseur.
+  const button = h('button', {
     class: 'btn btn--secondary btn--icon',
+    type: 'button',
     'aria-label': t('scan.titre'),
     onPointerdown: keepFieldFocus.pointerdown,
     onMousedown: keepFieldFocus.mousedown,
   }, icon('barcode'));
   button.addEventListener('click', releaseFocus, true); // avant l'ouverture
-  // Le lecteur se prépare pendant la prise de photo (barcode.js)
+  // Le lecteur se prépare pendant l'ouverture de la caméra (barcode.js)
   button.addEventListener('click', prepareReader);
+  button.addEventListener('click', () => {
+    session ??= openSession();
+    session.live();
+  });
 
   // --- Feuille « Scanner un produit » ---
   function openSession() {
     const body = h('div', { class: 'stack' });
     let current = 0; // numéro de l'étape en cours (une réponse en retard est ignorée)
+    let stopCamera = () => {}; // caméra du viseur affiché, à rendre
 
     const sheet = openSheet({
       title: t('scan.titre'),
       content: body,
       scroll: true,
+      size: 'sm',
       onClose: () => {
         session = null;
         current += 1;
+        stopCamera();
       },
     });
+    sheet.panel.classList.add('sheet--scan'); // pas de liseré de focus (kit 16.83)
 
-    // Affiche une étape. Le focus revient sur la feuille (jamais dans un
-    // champ) si le bouton qui l'avait a disparu.
+    // Affiche une étape (la caméra d'une étape précédente est rendue). Le
+    // focus revient sur la feuille (jamais dans un champ) si le bouton qui
+    // l'avait a disparu.
     const show = (...children) => {
+      stopCamera();
+      stopCamera = () => {};
       replace(body, ...children);
       if (!sheet.panel.contains(document.activeElement) || document.activeElement === document.body) sheet.panel.focus();
     };
     const status = (text) => h('p', { class: 'sync sync--busy', role: 'status' }, icon('sync', 'icon--sm'), text);
     const message = (iconName, text, danger = false) => h('div', { class: `note${danger ? ' note--danger' : ''}`, role: 'status' }, icon(iconName), h('p', {}, text));
     const btn = (classes, content, onClick) => h('button', { class: `btn ${classes}`, type: 'button', onClick }, ...content);
-    // Réessayer : un seul bouton, le même sélecteur
-    const retake = () => picker.button({ class: 'btn btn--primary btn--block' }, icon('camera', 'icon--sm'), t('scan.reessayer'));
+    // Photo du code (secours) : la caméra du viseur est rendue avant que le
+    // téléphone n'ouvre son appareil photo
+    const photoButton = (attrs, ...content) => {
+      const el = picker.button(attrs, ...content);
+      el.addEventListener('click', () => stopCamera());
+      return el;
+    };
+    // Réessayer : retour au viseur
+    const retake = () => btn('btn--primary btn--block', [icon('barcode', 'icon--sm'), t('scan.reessayer')], () => live());
     // « Annuler » : la feuille se ferme (un champ qui avait le curseur le perd)
     const cancel = () => btn('btn--secondary btn--block', [t('scan.annuler')], () => sheet.close());
 
-    // Saisie du code à la main : le champ n'apparaît que sur appui
-    function manualCode(intro) {
-      const step = ++current;
+    // Champ « Code-barres » toujours visible (décision du 14 décembre 2026 :
+    // pas de bouton qui l'ouvre) ; le curseur n'y est jamais mis tout seul
+    function codeForm() {
+      const step = current;
       const input = h('input', { class: 'input', type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '20', enterkeyhint: 'search' });
       const codeField = field(t('scan.code.libelle'), input, { aside: t('scan.code.aide') });
-      const search = btn('btn--primary btn--block', [t('scan.code.rechercher')], submit);
-      const form = h('form', { class: 'stack', novalidate: true, hidden: true }, codeField.field, search);
+      const search = h('button', { class: 'btn btn--primary btn--block', type: 'submit' }, icon('search', 'icon--sm'), t('scan.code.rechercher'));
+      const form = h('form', { class: 'stack', novalidate: true }, codeField.field, search);
       form.addEventListener('submit', (event) => {
         event.preventDefault();
-        submit();
-      });
-      function submit() {
         const problem = barcodeProblem(input.value);
         codeField.setError(problem);
         if (problem || step !== current) return;
         releaseFocus(); // code validé : le clavier se replie
         handleCode(normalizeBarcode(input.value));
-      }
-      const reveal = btn('btn--secondary btn--block', [t('scan.code.saisir')], () => {
-        reveal.hidden = true;
-        form.hidden = false;
       });
-      show(intro, h('div', { class: 'sheet__actions' }, retake(), reveal), form, cancel());
+      return form;
     }
 
-    // 1. Lecture du code sur la photo
+    // 1. Viseur : la caméra en direct, le code lu tout seul
+    function live() {
+      const step = ++current;
+      const viewfinder = createViewfinder({
+        onCode: (code) => {
+          if (step === current) handleCode(code);
+        },
+        onProblem: (reason) => {
+          if (step === current) cameraFallback(reason);
+        },
+      });
+      const photoLink = photoButton({ class: 'scan-link' }, t('scan.photo.lien'));
+      show(viewfinder.element, codeForm(), photoLink);
+      stopCamera = viewfinder.stop;
+      viewfinder.start();
+    }
+
+    // 1 bis. Caméra impossible : photo du code, ou code tapé
+    function cameraFallback(reason) {
+      ++current;
+      const texts = {
+        refused: t('scan.camera.refusee'),
+        none: t('scan.camera.absente'),
+        busy: t('scan.camera.occupee'),
+        unavailable: t('scan.camera.indisponible'),
+        reader: t('scan.lecture.indisponible'),
+      };
+      show(message(reason === 'none' ? 'camera' : 'alert', texts[reason] ?? texts.unavailable, reason !== 'none'),
+        photoButton({ class: 'btn btn--primary btn--block' }, icon('camera', 'icon--sm'), t('scan.photo.bouton')),
+        codeForm());
+    }
+
+    // Après une photo sans code lu : le champ, « Réessayer » (le viseur) et
+    // « Annuler »
+    function manualCode(intro) {
+      ++current;
+      show(intro, codeForm(), h('div', { class: 'sheet__actions' }, retake(), cancel()));
+    }
+
+    // 2. Lecture du code sur la photo (secours)
     async function scan(file) {
       const step = ++current;
       show(status(t('scan.lecture')));
@@ -180,7 +244,7 @@ export function createScanner({ listId, getView, add, check }) {
       else lookup(code);
     }
 
-    // 1 bis. Article déjà dans la liste : le cocher (ou le décocher), ou en
+    // 3. Article déjà dans la liste : le cocher (ou le décocher), ou en
     // ajouter un autre quand même
     function inList(item, code) {
       ++current;
@@ -203,7 +267,7 @@ export function createScanner({ listId, getView, add, check }) {
         h('div', { class: 'sheet__actions' }, tick, again, cancel()));
     }
 
-    // 2. Recherche du nom du produit : mes autres listes (téléphone, puis
+    // 4. Recherche du nom du produit : mes autres listes (téléphone, puis
     // serveur), puis Open Food Facts (par le serveur)
     async function lookup(code) {
       const step = ++current;
@@ -232,14 +296,14 @@ export function createScanner({ listId, getView, add, check }) {
       }
     }
 
-    // 3a. Nom inconnu : « Taper le nom » fait apparaître le champ
+    // 5a. Nom inconnu : « Taper le nom » fait apparaître le champ
     function typeName(text, code) {
       ++current;
       const reveal = btn('btn--primary btn--block', [t('scan.taperNom')], () => productSheet({ name: '', note: '', source: 'typed', code }));
       show(message('alert', text), h('div', { class: 'sheet__actions' }, reveal, cancel()));
     }
 
-    // 3b. Fiche du produit : nom (modifiable), note, doublon, ajout
+    // 5b. Fiche du produit : nom (modifiable), note, doublon, ajout
     // source : 'off' (Open Food Facts), 'known' (déjà dans mes listes) ou
     // 'typed' (nom tapé) ; code : code-barres lu ou tapé, gardé avec l'article
     function productSheet({ name, note, source, code }) {
@@ -285,7 +349,7 @@ export function createScanner({ listId, getView, add, check }) {
       show(form);
     }
 
-    return { scan };
+    return { scan, live };
   }
 
   return { button, inputs: [picker.input] };

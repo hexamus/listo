@@ -54,7 +54,7 @@ export default {
       blocks: [{ ul: [
         "Several items at once, separated by commas, semicolons or line breaks ([[plusieurs]]).",
         "Quantity read from the name: ‘6 eggs’ or ‘eggs x6’ ([[quantite]]).",
-        "Scan mode: a photo of a product's barcode gives its name ([[scan]]).",
+        "Scan mode: a product's barcode, read by the camera, gives its name ([[scan]]).",
         "A photo of an item ([[photo]]).",
         "Voice dictation, if you enable it: dictate in a list's add bar, or a quick note ([[dictee]]).",
       ] }],

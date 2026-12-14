@@ -15,12 +15,24 @@ export default {
   // Saisie du code à la main
   'scan.code.libelle': 'Barcode',
   'scan.code.aide': '8, 12 or 13 digits',
-  'scan.code.rechercher': 'Search',
-  'scan.code.saisir': 'Type the code',
+  'scan.code.rechercher': 'Look up this code',
+
+  // Viseur (caméra en direct)
+  'scan.viseur.ouverture': 'Opening the camera…',
+  'scan.viseur.visez': 'Point at the barcode',
+  'scan.viseur.lu': 'Code read',
+  'scan.photo.lien': 'Use a photo instead',
+  'scan.photo.bouton': 'Use a photo',
+
+  // Caméra impossible à ouvrir
+  'scan.camera.refusee': 'Listo can\'t use the camera. Allow it in your browser settings, or use a photo of the code.',
+  'scan.camera.absente': 'No camera found on this device. Use a photo of the code, or type it.',
+  'scan.camera.occupee': 'Another app is already using the camera. Close it, or use a photo of the code.',
+  'scan.camera.indisponible': 'The camera can\'t open in this browser. Use a photo of the code, or type it.',
 
   // Lecture du code sur la photo
   'scan.lecture': 'Reading barcode…',
-  'scan.lecture.illisible': 'This file isn\'t a readable image. Try again with a photo, or type the code.',
+  'scan.lecture.illisible': 'This file isn\'t a readable image. Try again, or type the code.',
   'scan.lecture.indisponible': 'Barcode reading isn\'t available on this phone right now (the first scan needs a connection). You can type the code.',
   'scan.lecture.nonLu': 'Couldn\'t read the code. Try again closer, holding it flat, or type it in.',
 

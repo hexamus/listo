@@ -70,32 +70,33 @@ test("la politique de l'application ajoute seulement 'wasm-unsafe-eval' (jamais 
   assert.doesNotMatch(APP_CONTENT_SECURITY_POLICY, /'unsafe-eval'|unsafe-inline|blob:|data:|\*|https?:/);
 });
 
-test('Permissions-Policy : fonctions inutiles interdites, appareil photo laissé libre', () => {
-  for (const feature of ['geolocation', 'microphone', 'payment', 'usb']) assert.match(PERMISSIONS_POLICY, new RegExp(`(^|, )${feature}=\\(\\)`));
-  assert.doesNotMatch(PERMISSIONS_POLICY, /camera/, 'la prise de photo doit rester possible');
+test('Permissions-Policy du lien public : fonctions inutiles interdites, caméra comprise', () => {
+  for (const feature of ['geolocation', 'microphone', 'camera', 'payment', 'usb']) assert.match(PERMISSIONS_POLICY, new RegExp(`(^|, )${feature}=\\(\\)`));
 });
 
-test('Permissions-Policy de l\'application : seulement le micro en plus, pour Listo lui-même (dictée vocale) ; lien public inchangé', () => {
+test('Permissions-Policy de l\'application : seulement le micro (dictée vocale) et la caméra (scan en direct) en plus, pour Listo lui-même ; lien public inchangé', () => {
   const rules = (policy) => Object.fromEntries(policy.split(', ').map((rule) => rule.split('=')));
   const app = rules(APP_PERMISSIONS_POLICY);
   const strict = rules(PERMISSIONS_POLICY);
   // Micro : « (self) », jamais « * » ni un autre site ; interdit sur le lien public
   assert.equal(app.microphone, '(self)');
   assert.equal(strict.microphone, '()');
-  assert.doesNotMatch(APP_PERMISSIONS_POLICY, /\*|https?:|microphone=\(\)/);
+  // Caméra : « (self) » (viseur du scan, 14 décembre 2026), interdite sur le lien public
+  assert.equal(app.camera, '(self)');
+  assert.equal(strict.camera, '()');
+  assert.doesNotMatch(APP_PERMISSIONS_POLICY, /\*|https?:|microphone=\(\)|camera=\(\)/);
   // Tout le reste est identique (mêmes fonctions, toutes interdites)
-  const { microphone: _a, ...appRest } = app;
-  const { microphone: _b, ...strictRest } = strict;
+  const { microphone: _a, camera: _c, ...appRest } = app;
+  const { microphone: _b, camera: _d, ...strictRest } = strict;
   assert.deepEqual(appRest, strictRest);
   for (const value of Object.values(appRest)) assert.equal(value, '()');
-  assert.doesNotMatch(APP_PERMISSIONS_POLICY, /camera/, 'la prise de photo doit rester possible');
   // La CSP ne change pas : la reconnaissance vocale passe par le navigateur
   // lui-même, jamais par une requête de la page (connect-src 'self')
   assert.match(APP_CONTENT_SECURITY_POLICY, /connect-src 'self';/);
   assert.doesNotMatch(APP_CONTENT_SECURITY_POLICY, /google|apple|microsoft|speech/i);
 });
 
-test('Permissions-Policy envoyée : micro pour Listo dans l\'application, interdit sur le lien public', async (t) => {
+test('Permissions-Policy envoyée : micro et caméra pour Listo dans l\'application, interdits sur le lien public', async (t) => {
   const app = await startTestApp(t);
   for (const [url, expected] of [['/', APP_PERMISSIONS_POLICY], ['/index.html', APP_PERMISSIONS_POLICY], ['/js/app.js', APP_PERMISSIONS_POLICY], ['/api/me', APP_PERMISSIONS_POLICY], [`/p/${'A'.repeat(43)}`, PERMISSIONS_POLICY], [`/api/public/${'A'.repeat(43)}`, PERMISSIONS_POLICY]]) {
     const res = await fetch(`${app.base}${url}`);

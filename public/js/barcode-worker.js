@@ -9,8 +9,10 @@
 //
 // Messages reçus de la page :
 // - { id, type: 'prepare' } : charger le lecteur ; réponse { id, ready } ;
-// - { id, type: 'read', image } : lire une image (ImageData) ; réponse
-//   { id, codes: [texte…] } (EAN-13, EAN-8, UPC-A, clé de contrôle vérifiée).
+// - { id, type: 'read', image, quick } : lire une image (ImageData) ;
+//   réponse { id, codes: [texte…] } (EAN-13, EAN-8, UPC-A, clé de contrôle
+//   vérifiée). quick : recherche rapide, pour les images du viseur (la
+//   suivante arrive aussitôt) ; une sur trois reste poussée.
 // En cas d'échec (lecteur refusé, WebAssembly désactivé…) : { id, failed: true }.
 // L'image n'est ni gardée ni envoyée : elle est oubliée après la lecture.
 
@@ -27,6 +29,8 @@ const READER_OPTIONS = {
   tryDownscale: true,   // essais sur l'image réduite
   maxNumberOfSymbols: 1,
 };
+// Images du viseur : même chose, sans la recherche poussée (plus rapide)
+const QUICK_OPTIONS = { ...READER_OPTIONS, tryHarder: false };
 
 let ready = null;
 function prepare() {
@@ -43,7 +47,7 @@ function prepare() {
 }
 
 self.addEventListener('message', async (event) => {
-  const { id, type, image } = event.data ?? {};
+  const { id, type, image, quick } = event.data ?? {};
   try {
     if (type === 'prepare') {
       self.postMessage({ id, ready: await prepare() });
@@ -51,7 +55,7 @@ self.addEventListener('message', async (event) => {
     }
     if (type === 'read') {
       if (!(await prepare())) throw new Error('lecteur indisponible');
-      const results = await readBarcodes(image, READER_OPTIONS);
+      const results = await readBarcodes(image, quick ? QUICK_OPTIONS : READER_OPTIONS);
       const codes = results.filter((r) => r.isValid && /^\d+$/.test(r.text)).map((r) => r.text);
       self.postMessage({ id, codes });
     }

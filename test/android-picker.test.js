@@ -158,7 +158,7 @@ test('Android : la feuille propose les deux choix, chacun ouvre le bon champ ; A
 test('les trois usages passent par le même composant, avec un titre ; textes en texte, jamais en HTML', () => {
   const list = (read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js'));
   const scan = read('public/js/screens/scan.js');
-  assert.match(list, /createImagePicker\(\(file\) => readEan\(file\), \{ title: t\('liste\.fiche\.codeBarres\.scanner'\) \}\)/);
+  assert.match(list, /createImagePicker\(\(file\) => \{\s*closeEanScan\(\);\s*readEan\(file\);\s*\}, \{ title: t\('liste\.fiche\.codeBarres\.scanner'\) \}\)/);
   assert.equal(fr['liste.fiche.codeBarres.scanner'], 'Scanner un code-barres');
   assert.match(list, /createImagePicker\(\(file\) => sendPhoto\(file\), \{ title: byKind\(kind, \{ shopping: t\('liste\.photo\.titre\.courses'\), tasks: t\('liste\.photo\.titre\.taches'\), wishes: t\('liste\.photo\.titre\.envies'\) \}\) \}\)/);
   assert.equal(fr['liste.photo.titre.courses'], 'Photo de l\'article');
@@ -172,6 +172,8 @@ test('les trois usages passent par le même composant, avec un titre ; textes en
   // champ de saisie (donc aucun clavier ni focus dans un champ)
   assert.match(photo, /const openSheet = sheet \?\? \(await import\('\.\/ui\.js'\)\)\.openSheet;/);
   assert.doesNotMatch(photo.slice(photo.indexOf('async function chooseSource')), /h\('input'|\.focus\(/);
-  // Aucune règle de sécurité du navigateur changée (caméra jamais ouverte par la page)
-  assert.doesNotMatch(read('server/app.js'), /camera=\(self\)|camera=\*/);
+  // La caméra n'est ouverte par la page que dans le viseur du scan
+  // (screens/viewfinder.js, 14 décembre 2026), jamais par ce composant ;
+  // permise à Listo seul (camera=(self)), jamais à un autre site
+  assert.doesNotMatch(read('server/app.js'), /camera=\*|camera=\(self [^)]/);
 });

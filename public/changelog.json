@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 267,
+      "date": "2026-12-14",
+      "items": [
+        {
+          "kind": "better",
+          "fr": "Scanner un produit est plus rapide : la caméra s'ouvre dans Listo et lit le code-barres toute seule, sans prendre de photo. Le code peut aussi se taper juste en dessous.",
+          "en": "Scanning a product is faster: the camera opens inside Listo and reads the barcode on its own, without taking a photo. You can also type the code just below."
+        }
+      ]
+    },
+    {
       "version": 266,
       "date": "2026-12-13",
       "items": [

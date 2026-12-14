@@ -104,12 +104,12 @@ export const APP_CONTENT_SECURITY_POLICY = CONTENT_SECURITY_POLICY.replace("scri
 const isPublicLinkPath = (pathname) => /^\/(p|api\/public)(\/|$)/.test(pathname);
 
 // Fonctions du navigateur que Listo n'utilise jamais : interdites à la page
-// (Permissions-Policy). L'appareil photo n'est pas listé : la prise de photo
-// passe par le sélecteur de fichier du téléphone, qui doit rester libre.
-// Politique du lien public (/p/…, /api/public/…) : tout est interdit, micro
-// compris (un visiteur sans compte ne dicte rien).
+// (Permissions-Policy). Politique du lien public (/p/…, /api/public/…) :
+// tout est interdit, micro et caméra compris (un visiteur sans compte ne
+// dicte ni ne scanne rien). La prise de photo par le sélecteur de fichier
+// du téléphone (photo d'un article) n'en dépend pas.
 export const PERMISSIONS_POLICY = [
-  'accelerometer=()', 'autoplay=()', 'display-capture=()', 'geolocation=()',
+  'accelerometer=()', 'autoplay=()', 'camera=()', 'display-capture=()', 'geolocation=()',
   'gyroscope=()', 'hid=()', 'magnetometer=()', 'microphone=()', 'midi=()', 'payment=()',
   'serial=()', 'usb=()', 'xr-spatial-tracking=()',
 ].join(', ');
@@ -123,7 +123,14 @@ export const PERMISSIONS_POLICY = [
 // reconnaissance vocale du navigateur (Web Speech API) l'envoie elle-même
 // au service d'Apple, de Google ou de Microsoft, sans passer par une
 // requête de la page ; la CSP (connect-src 'self') n'a donc pas à changer.
-export const APP_PERMISSIONS_POLICY = PERMISSIONS_POLICY.replace('microphone=()', 'microphone=(self)');
+// Deuxième différence (décision du propriétaire du 14 décembre 2026) : la
+// caméra est permise à Listo lui-même, et à lui seul, pour le viseur du scan
+// des codes-barres (comme Popote & Cellier) ; ouverte seulement après un
+// appui sur « Scanner », avec l'autorisation demandée par le téléphone. Les
+// images restent dans le navigateur : seul le numéro du code est envoyé.
+export const APP_PERMISSIONS_POLICY = PERMISSIONS_POLICY
+  .replace('microphone=()', 'microphone=(self)')
+  .replace('camera=()', 'camera=(self)');
 
 // Options :
 // - db : base ouverte (obligatoire)

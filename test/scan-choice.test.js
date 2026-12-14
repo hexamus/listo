@@ -82,14 +82,21 @@ test('tous les points d\'entrée utilisent le même composant', () => {
   assert.equal(fr['liste.photo.ajouter'], 'Ajouter une photo');
   assert.match(list, /pick\('btn--secondary btn--sm', t\('liste\.photo\.changer'\)\)/);
   assert.equal(fr['liste.photo.changer'], 'Changer la photo');
-  assert.match(list, /const eanPicker = createImagePicker\(\(file\) => readEan\(file\), \{ title: t\('liste\.fiche\.codeBarres\.scanner'\) \}\);/);
-  assert.match(list, /eanPicker\.button\(\{ class: 'btn btn--secondary btn--icon', 'aria-label': t\('liste\.fiche\.codeBarres\.scanner'\) \}, icon\('barcode'\)\);/);
+  // Code-barres de l'article : le viseur (caméra en direct), et en secours
+  // le même sélecteur, par « Utiliser une photo » (14 décembre 2026)
+  assert.match(list, /const eanPicker = createImagePicker\(\(file\) => \{\s*closeEanScan\(\);\s*readEan\(file\);\s*\}, \{ title: t\('liste\.fiche\.codeBarres\.scanner'\) \}\);/);
+  assert.match(list, /const eanScan = h\('button', \{ class: 'btn btn--secondary btn--icon', type: 'button', 'aria-label': t\('liste\.fiche\.codeBarres\.scanner'\), onClick: openEanScan \}, icon\('barcode'\)\);/);
+  assert.match(list, /const el = eanPicker\.button\(attrs, \.\.\.content\);/);
   assert.equal(fr['liste.fiche.codeBarres.scanner'], 'Scanner un code-barres');
-  // Barre d'ajout et « Réessayer » du mode scan : le même sélecteur
+  // Mode scan : « Scanner » ouvre le viseur ; en secours, « Utiliser une
+  // photo » ouvre le même sélecteur (14 décembre 2026)
   assert.match(scan, /const picker = createImagePicker\(\(file\) => \{\s*session \?\?= openSession\(\);\s*session\.scan\(file\);/);
-  assert.match(scan, /const button = picker\.button\(\{\s*class: 'btn btn--secondary btn--icon',\s*'aria-label': t\('scan\.titre'\),/);
+  assert.match(scan, /const button = h\('button', \{\s*class: 'btn btn--secondary btn--icon',\s*type: 'button',\s*'aria-label': t\('scan\.titre'\),/);
+  assert.match(scan, /session \?\?= openSession\(\);\s*session\.live\(\);/);
   assert.equal(fr['scan.titre'], 'Scanner un produit');
-  assert.match(scan, /const retake = \(\) => picker\.button\(\{ class: 'btn btn--primary btn--block' \}, icon\('camera', 'icon--sm'\), t\('scan\.reessayer'\)\);/);
+  assert.match(scan, /const el = picker\.button\(attrs, \.\.\.content\);/);
+  assert.equal(fr['scan.photo.lien'], 'Utiliser une photo à la place');
+  assert.match(scan, /const retake = \(\) => btn\('btn--primary btn--block', \[icon\('barcode', 'icon--sm'\), t\('scan\.reessayer'\)\], \(\) => live\(\)\);/);
   assert.equal(fr['scan.reessayer'], 'Réessayer');
   // Les champs cachés sont dans la page (exigé par l'iPhone)
   assert.match(list, /photoArea, photoNote, photoPicker\.input\)/);
