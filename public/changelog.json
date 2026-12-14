@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "version": 269,
+      "date": "2026-12-14",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Vous pouvez importer les rendez-vous d'un autre calendrier (Google, Apple, l'école…) : « Importer un fichier .ics », en bas de l'Agenda. Listo montre ce qu'il va ajouter avant de le faire, sans doublons, et « Annuler » remet tout comme avant.",
+          "en": "You can import appointments from another calendar (Google, Apple, school…): “Import an .ics file”, at the bottom of the Agenda. Listo shows what it will add before doing it, without duplicates, and “Undo” puts everything back."
+        }
+      ]
+    },
+    {
       "version": 268,
       "date": "2026-12-14",
       "items": [

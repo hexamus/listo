@@ -41,13 +41,14 @@ export function onSessionProblem({ unauthorized, mustChangePassword, mustSetupTw
 // l'en-tête Origin (protection CSRF côté serveur).
 // auth = false : une réponse 401 est une simple erreur (ex. mauvais mot de
 // passe), pas une session expirée.
-// raw : corps envoyé tel quel (une photo JPEG), au lieu de JSON.
-export async function request(method, url, body, { auth = true, raw = null, retried = false } = {}) {
+// raw : corps envoyé tel quel (une photo JPEG, ou un fichier .ics avec
+// rawType), au lieu de JSON.
+export async function request(method, url, body, { auth = true, raw = null, rawType = 'image/jpeg', retried = false } = {}) {
   let response;
   let headers = {};
   let payload;
   if (raw) {
-    headers = { 'Content-Type': 'image/jpeg' };
+    headers = { 'Content-Type': rawType };
     payload = raw;
   } else if (body !== undefined) {
     headers = { 'Content-Type': 'application/json' };
@@ -73,7 +74,7 @@ export async function request(method, url, body, { auth = true, raw = null, retr
     if (response.status === 403 && data?.mustSetupTwoFactor) handlers.mustSetupTwoFactor();
     // Reconfirmation demandée (SEC-02) : une fois faite, la même requête repart
     if (response.status === 403 && data?.reconfirm && !retried && await handlers.reconfirm(data)) {
-      return request(method, url, body, { auth, raw, retried: true });
+      return request(method, url, body, { auth, raw, rawType, retried: true });
     }
     throw new ApiError(response.status, data?.error ?? messageFor(response.status), data);
   }

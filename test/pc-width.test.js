@@ -78,7 +78,7 @@ test('« À jour » sur la ligne du titre de chaque écran (ordinateur), jamais 
   // Ordre : titre, pastille, autres boutons, recherche (comme la liste ouverte)
   assert.match(read('public/js/screens/lists.js'), /h\('div', \{ class: 'pc-head__main' \}, title, sub\),\s*syncPill\(\(\) => refreshData\(\{ full: true \}\)\), topBell\(onLeave\),\s*search\.field\),/);
   assert.match(read('public/js/screens/notes.js'), /h\('div', \{ class: 'pc-head__main' \}, h\('h1', \{ class: 'pc-head__title' \}, t\('notes\.titre'\)\), sub\),\s*syncPill\(\(\) => refreshData\(\{ full: true \}\)\), topBell\(onLeave\),\s*search\.field\),/);
-  assert.match(read('public/js/screens/deadlines.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\)\), topBell\(onLeave\),\s*plusButton,\s*search\.field\),\s*h\('div', \{ class: 'pc-tools' \}, viewSwitch, scope, searchMeta, exportButton\),/);
+  assert.match(read('public/js/screens/deadlines.js'), /syncPill\(\(\) => refreshData\(\{ full: true \}\)\), topBell\(onLeave\),\s*plusButton,\s*search\.field\),\s*h\('div', \{ class: 'pc-tools' \}, viewSwitch, scope, importButton, searchMeta, exportButton\),/);
   assert.match(read('public/js/screens/gifts.js'), /h\('div', \{ class: 'pc-head__tools' \}, syncPill\(\(\) => refreshData\(\{ full: true \}\)\), autoChip\(\)\)\),\s*h\('div', \{ class: 'pc-tools' \}, count\),/);
   assert.match((read('public/js/screens/list.js') + read('public/js/screens/item-sheet.js')), /h\('div', \{ class: 'pc-head__main' \}, title, sub\),\s*syncPill\(\(\) => refreshData\(\{ full: true \}\)\),\s*shareSlot,\s*search\.field,\s*menuButton\),/);
 });

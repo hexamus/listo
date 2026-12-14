@@ -3103,3 +3103,18 @@ span.nf-task__box::after { display: none; }
    ne dessine pas de liseré autour d'elle ; ses boutons et champs gardent le leur */
 .sheet--scan:focus-visible { outline: none; }
 .scan-link { align-self: center; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--color-accent-ink); font: inherit; font-weight: 600; cursor: pointer; }
+/* 16.84 Importer un fichier .ics dans l'Agenda (14 décembre 2026,
+   maquettes design/import-ics/) : ligne « Importer un fichier .ics » au-dessus
+   d'« Exporter l'agenda » (.agenda-import), grisée hors ligne (.is-offline),
+   bouton de l'ordinateur à côté des choix de vue (.agenda-import-pc), feuille
+   « Importer un calendrier » (.agenda-import-sheet), boutons empilés en bas
+   (.agenda-import__actions). Variables du kit seulement. */
+.agenda-import.is-offline { opacity: 0.55; cursor: default; }
+.agenda-import-sheet { display: flex; flex-direction: column; gap: var(--space-3); }
+.agenda-import-sheet .group { margin: 0; }
+.agenda-import-sheet .row__icon { color: var(--color-text-2); }
+.agenda-import-sheet .row .switch { flex: none; }
+.agenda-import__title { position: static; margin: var(--space-2) 0 0; background: none; }
+.agenda-import__text { margin: 0 var(--space-2); font-size: 13px; line-height: 1.4; }
+.agenda-import__actions { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-4); }
+.agenda-import__actions:empty { display: none; }
