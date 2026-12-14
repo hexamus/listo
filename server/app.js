@@ -23,6 +23,7 @@ import { adminRoutes } from './routes/admin.js';
 import { listRoutes } from './routes/lists.js';
 import { exportRoutes } from './routes/export.js';
 import { calendarRoutes } from './routes/calendar.js';
+import { IMPORT_BYTES_MAX } from './ics-import.js';
 import { photoRoutes } from './routes/photos.js';
 import { reservationRoutes } from './routes/reservations.js';
 import { createPhotoStore, createUploadCounter } from './photos.js';
@@ -355,6 +356,9 @@ export function createApp({
   // connexion est vérifiée AVANT de lire le corps. Un visiteur non connecté
   // reçoit 401 sans que Listo lise ni analyse ce qu'il envoie.
   api.use('/ops', loadSession(ctx), requireAuth, requirePasswordChanged, requireTwoFactorSetup(ctx), express.json({ limit: '2mb' }));
+  // Importer un fichier .ics dans l'Agenda : le fichier tel quel (texte,
+  // 1 Mo au plus), lu seulement après la vérification de la connexion
+  api.use('/agenda/import', loadSession(ctx), requireAuth, requirePasswordChanged, requireTwoFactorSetup(ctx), express.text({ type: () => true, limit: IMPORT_BYTES_MAX }));
   // Tout le reste : corps JSON de 20 ko au plus (la connexion et la création
   // du premier Admin en ont besoin avant toute session)
   api.use(express.json({ limit: '20kb' }));

@@ -212,7 +212,7 @@ test('écran : « Liste | Calendrier » (barre du haut du téléphone, sous le t
   // téléphone (1er décembre 2026) : deux icônes dans la barre du haut (test/agenda-barre.test.js)
   assert.match(screen, /h\('div', \{ class: pc \? 'segmented rdv-view' : 'rdv-views', role: 'radiogroup', 'aria-label': t\('agenda\.vue\.label'\) \}, viewButtons\)/);
   assert.match(screen, /search\.bar,\s*mineBanner,\s*content\);/);
-  assert.match(screen, /h\('div', \{ class: 'pc-tools' \}, viewSwitch, scope, searchMeta, exportButton\)/);
+  assert.match(screen, /h\('div', \{ class: 'pc-tools' \}, viewSwitch, scope, importButton, searchMeta, exportButton\)/);
   assert.match(screen, /saveAgendaView\(view\);/);
   // Ouvert depuis une ligne de la tuile : la vue Liste à sa section, sans changer le choix retenu
   assert.match(screen, /let view = app\.openDeadlines \? 'list' : loadAgendaView\(\);/);

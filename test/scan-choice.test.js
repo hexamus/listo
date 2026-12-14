@@ -64,12 +64,15 @@ test('un seul composant : champ caché accept="image/*" sans capture, ouvert dan
   // Hors Android : le champ sans capture, ouvert directement dans l'appui
   assert.match(photo, /const gallery = field\(\);\s*let input = gallery;\s*let open = \(\) => gallery\.click\(\);/);
   assert.match(photo, /h\('button', \{ type: 'button', \.\.\.attrs, onClick: open \}/);
-  // Seul ce composant crée un champ fichier dans l'application (la page
-  // publique n'en a pas)
+  // Seul ce composant crée un champ fichier d'image dans l'application (la
+  // page publique n'en a pas) ; seule autre exception : le fichier .ics de
+  // « Importer un fichier .ics » (14 décembre 2026), jamais une image
   for (const file of interfaceFiles()) {
     const count = (code(file).match(/type: 'file'/g) ?? []).length;
-    assert.equal(count, file.endsWith('public/js/photo.js') ? 1 : 0, `${file} : champ fichier hors du composant partagé`);
+    const expected = file.endsWith('public/js/photo.js') || file.endsWith('public/js/screens/calendar-import.js') ? 1 : 0;
+    assert.equal(count, expected, `${file} : champ fichier hors du composant partagé`);
   }
+  assert.match(read('public/js/screens/calendar-import.js'), /h\('input', \{ class: 'visually-hidden', type: 'file', accept: '\.ics,text\/calendar', tabindex: '-1', 'aria-hidden': 'true' \}\)/);
 });
 
 test('tous les points d\'entrée utilisent le même composant', () => {

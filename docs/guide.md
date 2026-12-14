@@ -1043,6 +1043,20 @@ Vos rendez-vous peuvent aller dans le calendrier de votre téléphone ou de votr
 - Le fichier ne contient ni les personnes du rendez-vous, ni vos tâches ou cartes : seulement le titre, l'heure, le lieu, la note, la répétition et les rappels.
 - Il faut être en ligne. Indisponible si l'« Agenda » est désactivé ([5.12 Se déplacer : Accueil, Agenda](#echeances)).
 
+**Importer un fichier .ics**
+
+Dans l'autre sens, les rendez-vous d'un autre calendrier (Google, Apple, Outlook, l'agenda de l'école ou du club…) peuvent entrer dans Listo : exportez-les d'abord de ce calendrier en fichier `.ics`, puis touchez « Importer un fichier .ics », tout en bas de la vue « Liste » de l'« Agenda » (sur ordinateur, le bouton « Importer » à côté de « Toutes » et « Les miennes »). Choisissez le fichier : la feuille « Importer un calendrier » dit ce qui sera fait, sans rien écrire encore.
+
+- Combien de rendez-vous seront ajoutés, dont combien se répètent, et un aperçu des premiers. « Importer N rendez-vous » les ajoute ; « Annuler » ferme sans rien changer.
+- Un rendez-vous déjà dans votre agenda (même titre, même jour, même heure de début) n'est pas recopié : vous pouvez réimporter le même fichier sans doublons.
+- Les rendez-vous passés ne sont pas importés au départ ; l'interrupteur de leur ligne les prend aussi.
+- Une répétition que Listo ne sait pas faire (deux jours par semaine, le deuxième mardi du mois…) : le rendez-vous est ajouté une seule fois, à sa première date ; la feuille le signale. Les fois supprimées ou déplacées d'une série sont reprises.
+- Un rendez-vous sur plusieurs jours garde tous ses jours. Les heures sont mises à l'heure de votre téléphone.
+- Les rappels du fichier sont repris, deux au plus par rendez-vous, au besoin en « Personnalisé » (une semaine avant au plus).
+- Les rendez-vous importés sont à vous, partagés avec personne : vous les modifiez, les partagez ou les supprimez comme les autres. Les personnes invitées du fichier ne sont pas reprises.
+- Juste après l'import, « Annuler » dans le message « N rendez-vous importés » les met tous à la corbeille (pendant 15 minutes ; ensuite, supprimez-les un par un).
+- Fichier de 1 Mo et 500 rendez-vous au plus, 1 000 rendez-vous au plus dans votre agenda (corbeille comprise), quelques imports par heure. Un fichier qui n'est pas un calendrier est refusé : « Choisir un autre fichier ». Il faut être en ligne.
+
 <a id="notes"></a>
 
 ### 5.14 Les notes

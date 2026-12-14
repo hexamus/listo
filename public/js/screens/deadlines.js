@@ -74,6 +74,7 @@ import { computeDeadlines, deadlineEntries, appointmentEntries, compareEntries, 
 import { appointmentsOn } from '../features.js';
 import { appointmentRow, openAppointment, openAppointmentForm } from './appointment.js';
 import { agendaExportRow, agendaExportButton, agendaFileCount } from './calendar-export.js';
+import { agendaImportButton } from './calendar-import.js';
 import {
   monthGrid, monthOf, shiftMonth, dayForMonth, dayAfterKey, markOfEntry, marksByDay, dayDots, dayLabel, dayTitle,
   monthTitle, monthShortTitle, weekdayInitials, legendItems, loadAgendaView, saveAgendaView, EMPTY_DAY,
@@ -118,11 +119,18 @@ export function renderDeadlines(onLeave) {
   // « Exporter l'agenda » (fichier .ics, calendar-export.js) : seulement
   // avec des rendez-vous à venir. Ordinateur : un bouton à droite des choix
   // de vue ; téléphone : une ligne en bas de la vue « Liste » (draw)
+  // « Importer » (fichier .ics, calendar-import.js) : toujours avec les
+  // rendez-vous, même sans rendez-vous ; ordinateur : à côté des choix de vue
   const exportButton = pc ? agendaExportButton() : null;
+  const importButton = pc ? agendaImportButton() : null;
   const exportShown = () => withAppointments() && agendaFileCount() > 0;
   const paintExport = () => {
     if (exportButton) exportButton.hidden = !exportShown();
+    if (importButton) importButton.hidden = !withAppointments();
   };
+  // Téléphone : lignes du bas (importer toujours, exporter s'il y a de quoi),
+  // jamais pendant une recherche
+  const bottomRows = (query) => (!pc && !isSearching(query) && withAppointments() ? agendaExportRow({ withExport: exportShown() }) : null);
   // Ouvrir un rendez-vous : sa fiche, à la fois touchée
   const openRdv = (entry, event) => openAppointment(entry.appointment.id, entry.occurrence.original, { returnTo: event?.currentTarget ?? null });
   // Des cartes de projets peuvent être montrées : quelques textes le disent
@@ -421,12 +429,12 @@ export function renderDeadlines(onLeave) {
     searchMeta.textContent = isSearching(query) ? resultsLabel(count) : '';
     searchMeta.classList.toggle('visually-hidden', isSearching(query) && count === 0);
     if (!count) {
-      search.show(isSearching(query) ? noResults(query, cards) : h('div', { class: 'empty' },
+      search.show(isSearching(query) ? noResults(query, cards) : [h('div', { class: 'empty' },
         h('div', { class: 'empty__icon' }, icon('calendar', 'icon--lg')),
         h('h2', { class: 'empty__title' }, t('echeances.vide.titre')),
         h('p', { class: 'empty__text' }, mine
           ? t(cards ? 'echeances.vide.miennes.cartes' : 'echeances.vide.miennes')
-          : t(cards ? 'echeances.vide.texte.cartes' : 'echeances.vide.texte'))));
+          : t(cards ? 'echeances.vide.texte.cartes' : 'echeances.vide.texte'))), bottomRows(query)].filter(Boolean));
       return;
     }
     search.show([...groups.map((group) => h('section', { 'data-group': group.key },
@@ -434,8 +442,8 @@ export function renderDeadlines(onLeave) {
         h('span', { class: 'aisle__name' }, group.title),
         h('span', { class: 'aisle__count', 'aria-label': t(countKey(cards, group.entries), { count: group.entries.length }) }, String(group.entries.length))),
       h('ul', {}, group.entries.map((entry) => entryRow(entry, today, { withDate: !['today', 'tomorrow'].includes(group.key) }))))),
-    // Téléphone : « Exporter l'agenda » tout en bas (pas pendant une recherche)
-    !pc && !isSearching(query) && exportShown() ? agendaExportRow() : null].filter(Boolean));
+    // Téléphone : « Importer… » et « Exporter l'agenda » tout en bas
+    bottomRows(query)].filter(Boolean));
     showSection();
   };
   // --- Vue « Calendrier » ---
@@ -590,7 +598,7 @@ export function renderDeadlines(onLeave) {
         syncPill(() => refreshData({ full: true })), topBell(onLeave),
         plusButton,
         search.field),
-      h('div', { class: 'pc-tools' }, viewSwitch, scope, searchMeta, exportButton),
+      h('div', { class: 'pc-tools' }, viewSwitch, scope, importButton, searchMeta, exportButton),
       offlineBanner(),
       content);
   }

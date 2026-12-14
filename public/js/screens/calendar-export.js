@@ -17,6 +17,7 @@ import { app } from '../app.js';
 import { openSheet, toast } from '../ui.js';
 import { todayKey } from '../format.js';
 import { t } from '../i18n.js';
+import { agendaImportRow } from './calendar-import.js';
 import { agendaFileUrl, appointmentFileUrl, agendaFileSummary, downloadCalendarFile } from '../calendar-file.js';
 
 const appointmentsNow = () => [...(app.data.appointments?.values?.() ?? [])];
@@ -36,15 +37,17 @@ export function addToCalendarButton(appointmentId) {
   }, icon('calendar', 'icon--sm'), t('agenda.ics.ajouter'));
 }
 
-// Ligne « Exporter l'agenda » (téléphone, en bas de la vue « Liste »)
-export function agendaExportRow() {
+// Lignes du bas de la vue « Liste » (téléphone) : « Importer un fichier
+// .ics » (toujours), puis « Exporter l'agenda » (avec un rendez-vous à venir)
+export function agendaExportRow({ withExport = true } = {}) {
   return h('div', { class: 'group agenda-export' },
-    h('button', { class: 'row tap', type: 'button', 'aria-haspopup': 'dialog', onClick: (event) => openAgendaExport(event.currentTarget) },
+    agendaImportRow(),
+    withExport ? h('button', { class: 'row tap', type: 'button', 'aria-haspopup': 'dialog', onClick: (event) => openAgendaExport(event.currentTarget) },
       h('span', { class: 'row__icon', 'aria-hidden': 'true' }, icon('download')),
       h('span', { class: 'row__body' },
         h('span', { class: 'row__title' }, t('agenda.ics.exporter')),
         h('span', { class: 'row__sub' }, t('agenda.ics.exporter.sous'))),
-      h('span', { class: 'row__end', 'aria-hidden': 'true' }, icon('chev-r', 'icon--sm'))));
+      h('span', { class: 'row__end', 'aria-hidden': 'true' }, icon('chev-r', 'icon--sm'))) : null);
 }
 
 // Bouton « Exporter l'agenda » (ordinateur, à droite des choix de vue)

@@ -70,11 +70,13 @@ test('écrans : pas de texte sous « Ajouter à mon calendrier », jamais de HTM
   assert.doesNotMatch(button, /'p'|class: 'muted|note/);
   const fiche = code('public/js/screens/appointment.js');
   assert.match(fiche, /addToCalendarButton\(appointmentId\),\n\s+rights\.edit/);
-  // Agenda du téléphone : la ligne en bas, jamais pendant une recherche ;
-  // ordinateur : le bouton à droite des choix de vue
+  // Agenda du téléphone : les lignes en bas (« Importer un fichier .ics »
+  // toujours, « Exporter l'agenda » s'il y a de quoi), jamais pendant une
+  // recherche ; ordinateur : « Importer » après les choix de vue, « Exporter
+  // l'agenda » tout à droite
   const agenda = code('public/js/screens/deadlines.js');
-  assert.match(agenda, /!pc && !isSearching\(query\) && exportShown\(\) \? agendaExportRow\(\) : null/);
-  assert.match(agenda, /class: 'pc-tools' }, viewSwitch, scope, searchMeta, exportButton/);
+  assert.match(agenda, /!pc && !isSearching\(query\) && withAppointments\(\) \? agendaExportRow\(\{ withExport: exportShown\(\) \}\) : null/);
+  assert.match(agenda, /class: 'pc-tools' }, viewSwitch, scope, importButton, searchMeta, exportButton/);
   assert.match(agenda, /exportShown = \(\) => withAppointments\(\) && agendaFileCount\(\) > 0/);
 });
 
