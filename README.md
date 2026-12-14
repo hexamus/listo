@@ -7,7 +7,7 @@ Version française : [README.fr.md](README.fr.md)
 ## The essentials
 
 - **Lists shared live**: shopping (by aisle or by store, live barcode scanning with the camera), tasks (due date, reminders, repeat, assignment) and wishes (reservations the person being spoiled never sees). An item checked on one phone is checked on the others within seconds. A list you no longer need can be archived (read-only, out of the way) instead of deleted.
-- **Agenda**: your appointments and everything with a date, as a list or a calendar.
+- **Agenda**: your appointments (also over several days) and everything with a date, as a list or a calendar.
 - **Notes**: text that saves itself, with simple formatting and labels.
 - **Projects**: boards of cards in columns, to run a renovation or plan a party together.
 - **Home**: tiles that show what matters at a glance, chosen by each person, with one Home for the phone and another for the computer; a tile can show a list (to tick without opening it) or a note.

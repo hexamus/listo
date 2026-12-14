@@ -2282,7 +2282,7 @@ span.nf-task__box::after { display: none; }
 .rdv-tile__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .rdv-tile__stat { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-height: 60px; padding: 6px 10px; }
 .rdv-tile__stat .tile__label { flex: none; max-width: 100%; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-2); }
-.rdv-tile__when { display: flex; flex-direction: column; align-items: flex-start; flex: none; width: 46px; }
+.rdv-tile__when { display: flex; flex-direction: column; align-items: flex-start; flex: none; min-width: 46px; }
 .rdv-tile__when b { color: var(--color-accent-ink); font-size: var(--text-base); font-weight: 700; font-variant-numeric: tabular-nums; }
 .rdv-tile__when span { color: var(--color-text-2); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 .rdv-tile__strong { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }

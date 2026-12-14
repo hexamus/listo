@@ -147,8 +147,8 @@ test('disposition du téléphone : une tuile seule sur sa ligne prend toute la l
 
 test('migration 40 : trois colonnes sur users, valeurs de départ, contrôles ; une base d\'avant migre sans rien changer', (t) => {
   const db = openDatabase(':memory:');
-  assert.equal(MIGRATIONS.length, 66);
-  assert.equal(schemaVersion(db), 66);
+  assert.equal(MIGRATIONS.length, 67);
+  assert.equal(schemaVersion(db), 67);
   const id = db.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('lea', 'Léa', 'x', 'user')").run().lastInsertRowid;
   const row = db.prepare('SELECT home_enabled, home_start, home_tiles FROM users WHERE id = ?').get(id);
   assert.deepEqual(row, { home_enabled: 1, home_start: 'lists', home_tiles: null });
@@ -165,7 +165,7 @@ test('migration 40 : trois colonnes sur users, valeurs de départ, contrôles ; 
   old.prepare("INSERT INTO users (username, display_name, password_hash, role) VALUES ('paul', 'Paul', 'x', 'user')").run();
   old.close();
   const migrated = openDatabase(file);
-  assert.equal(schemaVersion(migrated), 66);
+  assert.equal(schemaVersion(migrated), 67);
   assert.deepEqual(homeFromRow(migrated.prepare("SELECT * FROM users WHERE username = 'paul'").get()), defaultHome());
   migrated.close();
 });
@@ -181,7 +181,7 @@ test('migration 54 (Agenda, 1er décembre 2026) : un ordre gardé égal à l\'an
   add('abime', 'abîmé');
   old.close();
   const db = openDatabase(file);
-  assert.equal(schemaVersion(db), 66);
+  assert.equal(schemaVersion(db), 67);
   const tiles = (username) => db.prepare('SELECT home_tiles FROM users WHERE username = ?').pluck().get(username);
   const home = (username) => homeFromRow(db.prepare('SELECT * FROM users WHERE username = ?').get(username));
   assert.equal(tiles('rien'), null);

@@ -228,7 +228,7 @@ test('écran : « Liste | Calendrier » (barre du haut du téléphone, sous le t
   assert.match(screen, /h\('h2', \{ class: 'cal__month', 'aria-live': 'polite' \}, title\)/);
   assert.match(screen, /'aria-label': t\('agenda\.mois\.precedent', \{ month: monthTitle\(before\) \}\)/);
   // Agenda du jour : les lignes de la vue Liste ; jour vide : « Rien ce jour-là » (pas de « + Nouveau rendez-vous »)
-  assert.match(screen, /chosen\.map\(\(entry\) => entryRow\(entry, today\)\)/);
+  assert.match(screen, /chosen\.map\(\(entry\) => entryRow\(entry, today, \{ joined: true \}\)\)/);
   assert.match(screen, /h\('li', \{ class: 'rdv-none' \}, t\('agenda\.jour\.rien'\)\)/);
   assert.doesNotMatch(screen, /rdv-add|nouveau rendez-vous/i);
   // Ordinateur : le mois à gauche, l'agenda du jour à droite
@@ -258,7 +258,7 @@ test('tuile « Agenda » de l\'Accueil : trois nombres côte à côte ; rendez-v
   const home = code('public/js/screens/home.js');
   assert.match(home, /h\('ul', \{ class: 'rdv-tile__stats' \}/);
   assert.match(home, /speakAs\(h\('button', \{ class: 'tile__row rdv-tile__stat', type: 'button', onClick: line\.onClick \}/);
-  assert.match(home, /const shownToday = tileAppointments\(below\.entries\.map\(\(\{ appointment, occurrence \}\) => appointmentInfo\(appointment, occurrence\)\), filledCount\(TILE_APPOINTMENTS, columns\)\);\s*if \(!shownToday\.length\) return null;/);
+  assert.match(home, /const shownToday = tileAppointments\(below\.entries\.map\(\(\{ appointment, occurrence, day \}\) => appointmentInfo\(appointment, occurrence, \{ day \}\)\), filledCount\(TILE_APPOINTMENTS, columns\)\);\s*if \(!shownToday\.length\) return null;/);
   assert.match(home, /const caption = \(text\) => h\('p', \{ class: 'rdv-tile__caption', 'aria-hidden': 'true' \}, text\);/);
   assert.match(home, /return \[caption\(t\('accueil\.agenda\.rendezVous'\)\), rowsOf\(shownToday\.map\(\(info\) => entryRow\(info, wide\)\), columns\)\];/);
   assert.equal(fr['accueil.echeances'], 'Agenda');

@@ -289,6 +289,8 @@ export default {
   'ops.rdv.heuresJournee': 'Un rendez-vous de toute la journée n\'a pas d\'heures.',
   'ops.rdv.debutInvalide': 'Choisissez l\'heure de début.',
   'ops.rdv.finInvalide': 'L\'heure de fin doit venir après le début.',
+  'ops.rdv.joursInvalides': 'La date de fin doit venir après la date de début, 366 jours au plus.',
+  'ops.rdv.joursRepetition': 'Un rendez-vous qui se répète doit durer moins longtemps que l\'écart entre deux fois.',
   'ops.rdv.lieuInvalide': 'Le lieu compte 200 caractères au plus.',
   'ops.rdv.noteInvalide': 'La note compte 2 000 caractères au plus.',
   'ops.rdv.repetitionInvalide': 'Répétition invalide.',

@@ -20,6 +20,10 @@
 //   (Partager ou Personnes, sourdines des nouveautés et des notifications) ;
 // - le choix « Ce rendez-vous seulement » / « Celui-ci et les suivants » /
 //   « Tous » pour un rendez-vous qui se répète.
+// Rendez-vous sur plusieurs jours (14 décembre 2026, design/plusieurs-jours) :
+// « Du » et « Au (facultatif) » côte à côte dans la feuille, une phrase
+// dessous ; fiche « Du … au … » ; ligne « sam. 19 déc. → dim. 3 janv. » pour
+// une fois à venir, « Jusqu'au … » et « Jour 3 sur 5 » pour un jour de la fois.
 // Les règles (droits, champs, fois) sont dans appointments.js ; les écritures
 // passent par appointment-actions.js (file d'attente, hors ligne compris).
 // Tout est posé avec textContent (h()) : jamais de HTML.
@@ -35,6 +39,7 @@ import {
   APPOINTMENT_TITLE_MAX, APPOINTMENT_PLACE_MAX, APPOINTMENT_NOTE_MAX, APPOINTMENT_REPEATS, REPEAT_COUNT_MIN, REPEAT_COUNT_MAX,
   appointmentProblem, occurrenceProblem, withChanges, cleanFields, occurrenceAt, occurrenceCount,
   lastDate, repeats, isFinished, occurrenceReminderMoments, isDate, isTime, nextOccurrence, SERIES_FIELDS, OCCURRENCE_FIELDS,
+  APPOINTMENT_DAYS_MAX, dayOfOccurrence, plusDays,
 } from '../appointments.js';
 import { withoutTimeRules, remindersSummary, reminderLabel, readReminders } from '../reminders.js';
 import { remindersField, customReminderPanel } from './reminders-field.js';
@@ -68,8 +73,21 @@ export function timeText(occurrence) {
   const start = timeLabel(occurrence.start);
   return occurrence.end ? t('agenda.rdv.heures', { start, end: timeLabel(occurrence.end) }) : start;
 }
-// Nom lu du moment : « rendez-vous aujourd'hui de 14:30 à 15:00 »
+// Nombre de jours entre deux dates « AAAA-MM-JJ »
+const daysFrom = (a, b) => Math.round((utc(b) - utc(a)) / 86400000);
+// « sam. 19 déc. », et l'heure s'il y en a une : « ven. 18 déc. 18:00 »
+const shortWithTime = (key, time, today) => (time ? t('agenda.rdv.dateEtHeure', { date: dueDateLabel(key, today), time: timeLabel(time) }) : dueDateLabel(key, today));
+// Nom lu du moment : « rendez-vous aujourd'hui de 14:30 à 15:00 » ; sur
+// plusieurs jours : « rendez-vous du samedi 19 décembre au dimanche
+// 3 janvier, toute la journée »
 function whenSpoken(occurrence, today) {
+  if (occurrence.endDate) {
+    const from = longDay(occurrence.date, today);
+    const to = longDay(occurrence.endDate, today);
+    if (occurrence.allDay) return t('agenda.rdv.lu.plusieurs.journee', { from, to });
+    if (occurrence.end) return t('agenda.rdv.lu.plusieurs.heures', { from, to, start: timeLabel(occurrence.start), end: timeLabel(occurrence.end) });
+    return t('agenda.rdv.lu.plusieurs.heure', { from, to, start: timeLabel(occurrence.start) });
+  }
   const day = occurrence.date === today ? t('agenda.jour.lu.aujourdhui') : longDay(occurrence.date, today);
   if (occurrence.allDay) return t('agenda.rdv.lu.journee', { day });
   if (occurrence.end) return t('agenda.rdv.lu.heures', { day, start: timeLabel(occurrence.start), end: timeLabel(occurrence.end) });
@@ -86,21 +104,52 @@ const othersOf = (appointment) => (appointment.members ?? []).filter((m) => m.id
 
 // --- La ligne d'un rendez-vous ---
 
-// entry : { appointment, occurrence } (deadlines.js) ; withDate : la date
-// dans la pastille (« Cette semaine », « Plus tard ») ; nameOf : le titre
-// avec le texte cherché en évidence ; onOpen : toucher la ligne
-export function appointmentRow({ appointment, occurrence }, today, { withDate = false, now = nowTime(), nameOf = (text) => text, onOpen } = {}) {
+// entry : { appointment, occurrence, day } (deadlines.js ; day : le jour où
+// la ligne est montrée, pour une fois sur plusieurs jours) ; withDate : la
+// date dans la pastille (« Cette semaine », « Plus tard ») ; joined : « Jour
+// 3 sur 5 · jusqu'au … » en une pastille (agenda du jour du calendrier) ;
+// nameOf : le titre avec le texte cherché en évidence ; onOpen : toucher la ligne
+export function appointmentRow({ appointment, occurrence, day = null }, today, { withDate = false, joined = false, now = nowTime(), nameOf = (text) => text, onOpen } = {}) {
   const past = isFinished(occurrence, today, now);
   const unread = appointmentUnread(app.data, appointment.id);
   const repeating = repeats(appointment);
-  // Toute la journée avec la date : deux pastilles (une seule serait trop longue)
-  const split = withDate && occurrence.allDay;
-  const when = split ? dueDateLabel(occurrence.date, today) : withDate ? t('agenda.rdv.dateHeure', { date: dueDateLabel(occurrence.date, today), time: timeText(occurrence) }) : timeText(occurrence);
-  const chips = [h('span', { class: `chip${past ? '' : ' chip--accent'}` }, icon(occurrence.allDay ? 'calendar' : 'clock', 'icon--xs'), when, repeating ? icon('repeat', 'icon--xs rdv-rep') : null)];
-  if (split) chips.push(h('span', { class: `chip${past ? '' : ' chip--accent'}` }, t('agenda.rdv.journee')));
+  const accent = `chip${past ? '' : ' chip--accent'}`;
+  const chips = [];
+  // Sur plusieurs jours : un jour de la fois (« Aujourd'hui », agenda du
+  // jour), ou la fois entière à venir (avec la date)
+  const rank = occurrence.endDate && !withDate ? dayOfOccurrence(occurrence, day ?? today) : null;
+  if (occurrence.endDate && rank) {
+    const until = dueDateLabel(occurrence.endDate, today);
+    const untilText = occurrence.end ? t('agenda.rdv.dateEtHeure', { date: until, time: timeLabel(occurrence.end) }) : until;
+    // Le premier jour, avec une heure : « 18:00 → dim. 20 déc. 16:00 »
+    const firstTimed = rank.day === 1 && !occurrence.allDay;
+    if (joined && !firstTimed) {
+      chips.push(h('span', { class: accent }, icon('calendar', 'icon--xs'), t('agenda.rdv.jourSurJusquau', { ...rank, date: lowerFirst(untilText) }), repeating ? icon('repeat', 'icon--xs rdv-rep') : null));
+    } else {
+      const first = firstTimed ? t('agenda.rdv.periode', { from: timeLabel(occurrence.start), to: shortWithTime(occurrence.endDate, occurrence.end, today) }) : t('agenda.rdv.jusquau', { date: untilText });
+      chips.push(h('span', { class: accent }, icon(firstTimed ? 'clock' : 'calendar', 'icon--xs'), first, repeating ? icon('repeat', 'icon--xs rdv-rep') : null));
+      chips.push(h('span', { class: 'chip' }, t('agenda.rdv.jourSur', rank)));
+    }
+  } else if (occurrence.endDate) {
+    // « sam. 19 déc. → dim. 3 janv. » (et « Toute la journée » à côté) ;
+    // « ven. 18 déc. 18:00 → dim. 20 déc. 16:00 »
+    const range = t('agenda.rdv.periode', {
+      from: shortWithTime(occurrence.date, occurrence.allDay ? null : occurrence.start, today),
+      to: shortWithTime(occurrence.endDate, occurrence.allDay ? null : occurrence.end, today),
+    });
+    chips.push(h('span', { class: accent }, icon(occurrence.allDay ? 'calendar' : 'clock', 'icon--xs'), range, repeating ? icon('repeat', 'icon--xs rdv-rep') : null));
+    if (occurrence.allDay) chips.push(h('span', { class: accent }, t('agenda.rdv.journee')));
+  } else {
+    // Toute la journée avec la date : deux pastilles (une seule serait trop longue)
+    const split = withDate && occurrence.allDay;
+    const when = split ? dueDateLabel(occurrence.date, today) : withDate ? t('agenda.rdv.dateHeure', { date: dueDateLabel(occurrence.date, today), time: timeText(occurrence) }) : timeText(occurrence);
+    chips.push(h('span', { class: accent }, icon(occurrence.allDay ? 'calendar' : 'clock', 'icon--xs'), when, repeating ? icon('repeat', 'icon--xs rdv-rep') : null));
+    if (split) chips.push(h('span', { class: accent }, t('agenda.rdv.journee')));
+  }
   if (past) chips.push(h('span', { class: 'chip rdv-done' }, icon('check', 'icon--xs'), t('agenda.rdv.termine')));
   if (occurrence.place) chips.push(h('span', { class: 'chip' }, icon('map-pin', 'icon--xs'), occurrence.place));
   const spoken = [whenSpoken(occurrence, today)];
+  if (rank) spoken.push(t('agenda.rdv.lu.jourSur', rank));
   if (repeating) spoken.push(lowerFirst(repeatLabel(appointment)));
   if (occurrence.place) spoken.push(occurrence.place);
   const others = othersOf(appointment);
@@ -113,7 +162,7 @@ export function appointmentRow({ appointment, occurrence }, today, { withDate = 
   const faces = people.length > 1
     ? h('span', { class: 'avatars', 'aria-hidden': 'true' }, people.slice(0, 3).map((m) => avatar(m.displayName, { second: m.id !== app.user?.id })))
     : null;
-  return h('li', { class: `item item--rdv${past ? ' is-past' : ''}`, 'data-appointment-id': appointment.id, 'data-occurrence': occurrence.original },
+  return h('li', { class: `item item--rdv${past ? ' is-past' : ''}`, 'data-appointment-id': appointment.id, 'data-occurrence': occurrence.original, 'data-day': day },
     h('span', { class: 'rdv-mark', 'aria-hidden': 'true' },
       h('span', { class: 'rdv-mark__tile' }, icon('calendar-clock'), unread ? h('span', { class: 'news-badge news-badge--dot' }) : null)),
     h('button', {
@@ -201,6 +250,24 @@ function reminderRow(appointment, occurrence) {
   if (!moments.length) return null;
   const sub = formatList(moments); // « à 13:30 et à 14:30 »
   return detailRow('bell', title, sub);
+}
+
+// Quand, en haut de la fiche : [titre, dessous]. Un jour : « Aujourd'hui,
+// lundi 23 novembre » et « 14:30 – 15:00 » ; plusieurs jours : « Du samedi
+// 19 décembre au dimanche 3 janvier » et « Toute la journée · 16 jours »,
+// ou « Du vendredi 18 décembre, 18:00 » et « au dimanche 20 décembre, 16:00 »
+function occurrenceWhen(occurrence, today) {
+  if (occurrence.endDate) {
+    const from = longDay(occurrence.date, today);
+    const to = longDay(occurrence.endDate, today);
+    if (occurrence.allDay) return [t('agenda.rdv.fiche.duAu', { from, to }), t('agenda.rdv.fiche.jours', { time: t('agenda.rdv.journee'), count: occurrence.days })];
+    return [
+      t('agenda.rdv.fiche.duHeure', { from, start: timeLabel(occurrence.start) }),
+      occurrence.end ? t('agenda.rdv.fiche.auHeure', { to, end: timeLabel(occurrence.end) }) : t('agenda.rdv.fiche.au', { to }),
+    ];
+  }
+  const when = occurrence.date === today ? t('agenda.rdv.fiche.aujourdhui', { day: longDay(occurrence.date, today) }) : capitalize(longDay(occurrence.date, today));
+  return [when, timeText(occurrence)];
 }
 
 // Personnes : « Gabriel (vous), Léa » ; dessous, les droits
@@ -305,13 +372,12 @@ export function openAppointment(appointmentId, original = null, { returnTo = nul
     }
     const occurrence = occurrenceOf(appointment);
     const rights = myAppointmentRights(appointment);
-    const day = capitalize(longDay(occurrence.date, today));
-    const when = occurrence.date === today ? t('agenda.rdv.fiche.aujourdhui', { day: longDay(occurrence.date, today) }) : day;
     const past = isFinished(occurrence, today, nowTime());
     const owner = (appointment.members ?? []).find((m) => m.isOwner);
+    const [when, hours] = occurrenceWhen(occurrence, today);
     replace(body,
       h('div', { class: 'group' },
-        detailRow('calendar-clock', when, past ? t('agenda.rdv.fiche.termine', { time: timeText(occurrence) }) : timeText(occurrence), { accent: true }),
+        detailRow('calendar-clock', when, past ? t('agenda.rdv.fiche.termine', { time: hours }) : hours, { accent: true }),
         repeats(appointment) ? detailRow('repeat', repeatLabel(appointment), seriesSpan(appointment, today)) : null,
         occurrence.place ? detailRow('map-pin', occurrence.place) : null,
         reminderRow(appointment, occurrence),
@@ -373,14 +439,14 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
   const onlyThis = Boolean(editing) && scope === 'this';
   const base = editing
     ? (onlyThis ? occurrenceAt(editing, occurrence) : scope === 'following' ? { ...editing, date: occurrence } : editing)
-    : { title: '', date, allDay: false, start: '09:00', end: null, place: '', note: '', repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, reminders: [] };
+    : { title: '', date, days: 1, allDay: false, start: '09:00', end: null, place: '', note: '', repeat: null, repeatInterval: 1, repeatUntil: null, repeatCount: null, reminders: [] };
   if (!base) {
     toast(t('agenda.rdv.introuvable'));
     return null;
   }
   // Valeurs en cours de la feuille
   const v = {
-    title: base.title, date: base.date, allDay: base.allDay, start: base.start ?? '09:00', end: base.end ?? null, place: base.place ?? '', note: base.note ?? '',
+    title: base.title, date: base.date, days: base.days ?? 1, allDay: base.allDay, start: base.start ?? '09:00', end: base.end ?? null, place: base.place ?? '', note: base.note ?? '',
     // Une copie locale d'avant la migration 57 ('2week') : des semaines, tous les 2
     repeat: onlyThis ? null : base.repeat === '2week' ? 'week' : base.repeat ?? null,
     every: onlyThis || !base.repeat ? 1 : (base.repeatInterval ?? 1) * (base.repeat === '2week' ? 2 : 1),
@@ -399,19 +465,34 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
   const noteInput = h('textarea', { class: 'input input--area', rows: '2', maxlength: String(APPOINTMENT_NOTE_MAX), placeholder: t('agenda.rdv.note.placeholder'), 'aria-label': t('agenda.rdv.champ.note.lu') });
   noteInput.value = v.note;
 
-  // Date, heures, répétition, fin de répétition, rappel : sélecteurs du téléphone
+  // Du, Au, heures, répétition, fin de répétition, rappel : sélecteurs du
+  // téléphone. Changer « Du » garde le nombre de jours (le rendez-vous se
+  // déplace) ; « Au » vaut « Même jour » au départ ; choisir le même jour
+  // que « Du » (ou avant), ou effacer la date dans le sélecteur, y revient.
   const dateInput = pickerInput('date');
   const datePicker = nativePicker(dateInput, 'calendar');
   dateInput.addEventListener('change', () => {
     if (isDate(dateInput.value)) v.date = dateInput.value;
     paint();
   });
+  const untilDayInput = pickerInput('date');
+  const untilDayPicker = nativePicker(untilDayInput, 'calendar');
+  // Revenu au même jour : une fin avant le début s'en va
+  const setDays = (days) => {
+    v.days = days;
+    if (v.days === 1 && v.end && v.end <= v.start) v.end = null;
+    paint();
+  };
+  untilDayInput.addEventListener('change', () => {
+    setDays(isDate(untilDayInput.value) ? Math.min(APPOINTMENT_DAYS_MAX, Math.max(1, daysFrom(v.date, untilDayInput.value) + 1)) : 1);
+  });
+  const daysHint = h('p', { class: 'field__hint', role: 'status' });
   const startInput = pickerInput('time');
   const startPicker = nativePicker(startInput, 'clock');
   startInput.addEventListener('change', () => {
     if (isTime(startInput.value)) {
-      // La fin suit le début (même durée), sinon elle passerait avant
-      if (v.end && v.end <= startInput.value) v.end = null;
+      // Le même jour, la fin suit le début, sinon elle passerait avant
+      if (v.days === 1 && v.end && v.end <= startInput.value) v.end = null;
       v.start = startInput.value;
     }
     paint();
@@ -514,15 +595,34 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
 
   // Champs tels qu'ils seraient enregistrés
   const fieldsNow = () => ({
-    title: titleInput.value, date: v.date, allDay: v.allDay, start: v.allDay ? null : v.start, end: v.allDay ? null : v.end,
+    title: titleInput.value, date: v.date, days: v.days, allDay: v.allDay, start: v.allDay ? null : v.start, end: v.allDay ? null : v.end,
     place: placeInput.value, note: noteInput.value, repeat: v.repeat, repeatInterval: v.repeat ? v.every : 1,
     repeatUntil: v.repeat && v.endMode === 'until' ? v.until : null, repeatCount: v.repeat && v.endMode === 'count' ? v.count : null,
     reminders: v.reminders,
   });
 
   const paint = () => {
-    datePicker.set(capitalize(formatDate(utc(v.date), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })), t('agenda.rdv.choisir.date', { value: longDay(v.date, todayKey(), { year: true }) }));
+    // « Du » et « Au » : la date courte (« 19 déc. », l'année si ce n'est
+    // pas celle d'aujourd'hui), la phrase dessous redit tout en entier
+    const today = todayKey();
+    // (« Au » sans l'année : la phrase dessous la donne)
+    const short = (key, year) => formatDate(utc(key), { day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+    const last = plusDays(v.date, v.days - 1);
+    datePicker.set(short(v.date, v.date.slice(0, 4) !== today.slice(0, 4)), t('agenda.rdv.choisir.du', { value: longDay(v.date, today, { year: true }) }));
     dateInput.value = v.date;
+    const sameDay = t('agenda.rdv.au.memeJour');
+    untilDayPicker.set(v.days > 1 ? short(last, false) : sameDay, t('agenda.rdv.choisir.au', { value: v.days > 1 ? longDay(last, today, { year: true }) : sameDay }));
+    untilDayInput.value = last;
+    untilDayInput.min = v.date;
+    untilDayInput.max = plusDays(v.date, APPOINTMENT_DAYS_MAX - 1);
+    if (v.days > 1) {
+      const from = longDay(v.date, today);
+      const to = longDay(last, today, { year: last.slice(0, 4) !== v.date.slice(0, 4) });
+      daysHint.textContent = v.allDay ? t('agenda.rdv.jours.aide', { count: v.days, from, to })
+        : v.end ? t('agenda.rdv.jours.aideHeures', { from, to, start: timeLabel(v.start), end: timeLabel(v.end) })
+          : t('agenda.rdv.jours.aideDebut', { from, to, start: timeLabel(v.start) });
+    } else daysHint.textContent = '';
+    daysHint.hidden = v.days === 1;
     allDaySwitch.setAttribute('aria-checked', String(v.allDay));
     timeRow.hidden = v.allDay;
     startPicker.set(timeLabel(v.start), t('agenda.rdv.choisir.debut', { value: timeLabel(v.start) }));
@@ -550,7 +650,11 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
   const form = h('div', { class: 'rdv-form' },
     error.note,
     formField(t('agenda.rdv.champ.titre'), titleInput),
-    formField(t('agenda.rdv.champ.date'), datePicker.element),
+    h('div', { class: 'field rdv-days' },
+      h('div', { class: 'time-row' },
+        formField(t('agenda.rdv.champ.du'), datePicker.element),
+        formField(t('agenda.rdv.champ.au'), untilDayPicker.element, { aside: t('agenda.rdv.facultatif') })),
+      daysHint),
     h('div', { class: 'group' }, h('div', { class: 'toggle-row' },
       h('div', { class: 'grow' }, h('span', { class: 'row__title' }, t('agenda.rdv.champ.journee'))),
       allDaySwitch)),
@@ -571,7 +675,7 @@ export function openAppointmentForm({ date = todayKey(), appointmentId = null, s
     const allowed = onlyThis ? OCCURRENCE_FIELDS : SERIES_FIELDS;
     const out = {};
     for (const name of allowed) {
-      const before = base[name] ?? (['place', 'note'].includes(name) ? '' : name === 'allDay' ? false : null);
+      const before = base[name] ?? (['place', 'note'].includes(name) ? '' : name === 'allDay' ? false : name === 'days' ? 1 : null);
       // Rappels : une liste, comparée par son contenu
       if (name === 'reminders' ? JSON.stringify(next[name] ?? []) !== JSON.stringify(base[name] ?? []) : next[name] !== before) out[name] = next[name];
     }

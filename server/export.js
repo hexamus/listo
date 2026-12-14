@@ -25,7 +25,7 @@ import { createZipWriter } from './zip.js';
 import { translate, formatDate, formatTime, formatList, formatMoney } from '../public/js/i18n.js';
 import { repeatSentence, appointmentRepeatText } from '../public/js/repeat.js';
 import { remindersSummary, reminderOffset, withoutTimeRules } from '../public/js/reminders.js';
-import { lastDate, occurrenceCount, stepOf } from '../public/js/appointments.js';
+import { lastDate, occurrenceCount, stepOf, plusDays } from '../public/js/appointments.js';
 
 export const EXPORT_FORMAT = 'listo-export';
 export const EXPORT_VERSION = 1;
@@ -525,10 +525,21 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
     if (!appointments.length) md.push(say('export.md.agenda.vide'));
     for (const a of appointments) {
       md.push(`## ${oneLine(a.title) || untitled}`, '');
-      const when = [f.longDay(a.date)];
-      if (a.allDay) when.push(say('export.md.agenda.journee'));
-      else if (a.start && a.end) when.push(say('export.md.agenda.heures', { start: f.time(a.start), end: f.time(a.end) }));
-      else if (a.start) when.push(say('export.md.agenda.debut', { start: f.time(a.start) }));
+      // Sur plusieurs jours (days, migration 67) : « Du … au … »
+      const days = Number.isInteger(a.days) && a.days > 1 ? a.days : 1;
+      const when = [];
+      if (days > 1) {
+        const range = { from: f.longDay(a.date), to: f.longDay(plusDays(a.date, days - 1)) };
+        if (a.allDay || !a.start) when.push(say('export.md.agenda.plusieurs', range));
+        else if (a.end) when.push(say('export.md.agenda.plusieursHeures', { ...range, start: f.time(a.start), end: f.time(a.end) }));
+        else when.push(say('export.md.agenda.plusieursDebut', { ...range, start: f.time(a.start) }));
+        if (a.allDay) when.push(say('export.md.agenda.journee'));
+      } else {
+        when.push(f.longDay(a.date));
+        if (a.allDay) when.push(say('export.md.agenda.journee'));
+        else if (a.start && a.end) when.push(say('export.md.agenda.heures', { start: f.time(a.start), end: f.time(a.end) }));
+        else if (a.start) when.push(say('export.md.agenda.debut', { start: f.time(a.start) }));
+      }
       md.push(`- ${when.join(', ')}`);
       if (a.place) md.push(`- ${say('export.md.agenda.lieu', { place: oneLine(a.place) })}`);
       if (a.repeat) {
@@ -557,6 +568,8 @@ export function planExport(ctx, user, { photos = false, locale = 'fr', now = new
         id: a.id,
         title: a.title,
         date: a.date,
+        // Dernier jour d'un rendez-vous sur plusieurs jours (null : le même jour)
+        endDate: days > 1 ? plusDays(a.date, days - 1) : null,
         allDay: !!a.allDay,
         start: a.allDay ? null : a.start ?? null,
         end: a.allDay ? null : a.end ?? null,
@@ -624,6 +637,8 @@ const cleanException = (e) => ({
   deleted: !!e.deleted,
   ...(e.deleted ? {} : {
     newDate: e.newDate ?? null,
+    // Nombre de jours de cette fois seule (null : celui du rendez-vous)
+    days: e.days ?? null,
     title: e.title ?? null,
     allDay: e.allDay ?? null,
     start: e.start ?? null,
@@ -671,12 +686,18 @@ function fold(line) {
   return out.join('\r\n ');
 }
 
-function timing(lines, { date, allDay, start, end }) {
+// Début et fin d'un événement. days : nombre de jours (plusieurs jours :
+// la fin est le lendemain du dernier jour pour « Toute la journée », l'heure
+// de fin du dernier jour sinon, ou minuit après le dernier jour sans heure
+// de fin)
+function timing(lines, { date, days = 1, allDay, start, end }) {
+  const n = Number.isInteger(days) && days > 1 ? days : 1;
   if (allDay || !start) {
-    lines.push(`DTSTART;VALUE=DATE:${icsDate(date)}`, `DTEND;VALUE=DATE:${icsDate(plusOneDay(date))}`);
+    lines.push(`DTSTART;VALUE=DATE:${icsDate(date)}`, `DTEND;VALUE=DATE:${icsDate(n > 1 ? plusDays(date, n) : plusOneDay(date))}`);
   } else {
     lines.push(`DTSTART:${icsDateTime(date, start)}`);
-    if (end && end > start) lines.push(`DTEND:${icsDateTime(date, end)}`);
+    if (n > 1) lines.push(`DTEND:${end ? icsDateTime(plusDays(date, n - 1), end) : icsDateTime(plusDays(date, n), '00:00')}`);
+    else if (end && end > start) lines.push(`DTEND:${icsDateTime(date, end)}`);
   }
 }
 
@@ -744,6 +765,7 @@ export function appointmentsIcs(appointments, now = new Date(), { withAlarms = f
       const fields = {
         title: pick('title', a.title),
         date: pick('newDate', e.date),
+        days: pick('days', a.days ?? 1),
         allDay,
         start: allDay ? null : pick('start', a.start),
         end: allDay ? null : pick('end', a.end),

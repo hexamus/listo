@@ -102,8 +102,8 @@ test('migration 49 : lists_allowed et lists_enabled, 1 pour la famille, 0 pour u
   db.pragma('foreign_keys = ON');
   migrate(db);
   t.after(() => db.close());
-  assert.equal(MIGRATIONS.length, 66);
-  assert.equal(schemaVersion(db), 66);
+  assert.equal(MIGRATIONS.length, 67);
+  assert.equal(schemaVersion(db), 67);
   const after = db.prepare('SELECT * FROM users ORDER BY id').all();
   assert.deepEqual(after.map(({ lists_allowed, lists_enabled, home_projects, home_project_id, sso_only, deadlines_enabled, dictation_enabled, agenda_allowed, home_options, changelog_seen, changelog_dismissed, home_layouts, ...rest }) => rest), before);
   assert.deepEqual(after.map((row) => [row.lists_allowed, row.lists_enabled]), [[1, 1], [1, 1], [0, 0]], 'invité déjà créé : listes non autorisées (le plus sûr)');
@@ -112,7 +112,7 @@ test('migration 49 : lists_allowed et lists_enabled, 1 pour la famille, 0 pour u
     assert.throws(() => db.prepare(`UPDATE users SET ${column} = NULL WHERE id = 3`).run(), /NOT NULL/, column);
   }
   migrate(db);
-  assert.equal(schemaVersion(db), 66);
+  assert.equal(schemaVersion(db), 67);
 });
 
 // --- Règles pures ---

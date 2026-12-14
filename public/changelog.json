@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "version": 268,
+      "date": "2026-12-14",
+      "items": [
+        {
+          "kind": "new",
+          "fr": "Un rendez-vous peut durer plusieurs jours : vacances, salon, week-end. Choisissez le dernier jour dans « Au ». Il apparaît chaque jour dans l'Agenda, avec « Jour 3 sur 16 ».",
+          "en": "An appointment can last several days: holidays, a fair, a weekend. Choose the last day in “To”. It shows on each day in the Agenda, with “Day 3 of 16”."
+        },
+        {
+          "kind": "fix",
+          "fr": "Dans la tuile Agenda de l'Accueil, « Journée » ne déborde plus sur le titre.",
+          "en": "In the Agenda tile on Home, “All day” no longer runs over the title."
+        }
+      ]
+    },
+    {
       "version": 267,
       "date": "2026-12-14",
       "items": [
