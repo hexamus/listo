@@ -6,7 +6,7 @@ Version anglaise : [README.md](README.md)
 
 ## L'essentiel
 
-- **Listes partagées en direct** : courses (par rayon ou par magasin, scan du code-barres), tâches (échéance, rappels, répétition, attribution) et envies (réservations que la personne gâtée ne voit jamais). Un article coché sur un téléphone l'est sur les autres en quelques secondes. Une liste dont on n'a plus besoin peut être archivée (en lecture seule, rangée à part) plutôt que supprimée.
+- **Listes partagées en direct** : courses (par rayon ou par magasin, scan du code-barres en direct avec la caméra), tâches (échéance, rappels, répétition, attribution) et envies (réservations que la personne gâtée ne voit jamais). Un article coché sur un téléphone l'est sur les autres en quelques secondes. Une liste dont on n'a plus besoin peut être archivée (en lecture seule, rangée à part) plutôt que supprimée.
 - **Agenda** : vos rendez-vous et tout ce qui est daté, en liste ou en calendrier.
 - **Notes** : des textes qui s'enregistrent tout seuls, avec une mise en forme simple et des étiquettes.
 - **Projets** : des tableaux de cartes en colonnes, pour mener un chantier ou préparer une fête à plusieurs.

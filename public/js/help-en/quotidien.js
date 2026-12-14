@@ -135,7 +135,9 @@ export default {
       id: 'scan',
       title: 'Scan a barcode',
       blocks: [
-        'In a shopping list, the barcode button next to the add field (“Scan a product”) opens the phone\'s camera or photo library. Take a picture of a product\'s barcode: Listo reads it on the phone (the photo is never sent).',
+        'In a shopping list, the barcode button next to the add field (“Scan a product”) opens the camera inside Listo. Point at a product\'s barcode in the frame: it is read on its own, without taking a photo, and the frame turns green (“Code read”). The first time, your phone asks you to allow the camera. The images stay on the phone: only the code\'s number is sent to Listo, and the camera stops as soon as the code is read or the window closes.',
+        'Below the camera, you can also type the code (8, 12 or 13 digits), then tap “Look up this code”. “Use a photo instead” opens the phone\'s camera or photo library, as before; Listo also offers it when the camera is refused or missing (a computer without a webcam). On a computer, the webcam is used as the camera.',
+        'In an item\'s details, the button to the right of the “Barcode” field opens the same camera: the code read fills in the field.',
         { ul: [
           'An item on the list already has this code: Listo offers to check it.',
           'An item on another of your lists has it: Listo reuses its name (“Known product”).',

@@ -301,7 +301,7 @@ What Listo offers today, by topic. Each point links to the section that explains
 
 - Several items at once, separated by commas, semicolons or line breaks ([5.6 Add several items at once](#plusieurs)).
 - Quantity read from the name: ‘6 eggs’ or ‘eggs x6’ ([5.5 Type the quantity with the name](#quantite)).
-- Scan mode: a photo of a product's barcode gives its name ([5.8 Scan a barcode](#scan)).
+- Scan mode: a product's barcode, read by the camera, gives its name ([5.8 Scan a barcode](#scan)).
 - A photo of an item ([5.9 Add a photo](#photo)).
 - Voice dictation, if you enable it: dictate in a list's add bar, or a quick note ([5.7 Dictate instead of typing](#dictee)).
 
@@ -904,7 +904,11 @@ To turn your voice into text, the browser itself sends it to its maker's recogni
 
 ### 5.8 Scan a barcode
 
-In a shopping list, the barcode button next to the add field (“Scan a product”) opens the phone's camera or photo library. Take a picture of a product's barcode: Listo reads it on the phone (the photo is never sent).
+In a shopping list, the barcode button next to the add field (“Scan a product”) opens the camera inside Listo. Point at a product's barcode in the frame: it is read on its own, without taking a photo, and the frame turns green (“Code read”). The first time, your phone asks you to allow the camera. The images stay on the phone: only the code's number is sent to Listo, and the camera stops as soon as the code is read or the window closes.
+
+Below the camera, you can also type the code (8, 12 or 13 digits), then tap “Look up this code”. “Use a photo instead” opens the phone's camera or photo library, as before; Listo also offers it when the camera is refused or missing (a computer without a webcam). On a computer, the webcam is used as the camera.
+
+In an item's details, the button to the right of the “Barcode” field opens the same camera: the code read fills in the field.
 
 - An item on the list already has this code: Listo offers to check it.
 - An item on another of your lists has it: Listo reuses its name (“Known product”).

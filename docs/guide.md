@@ -301,7 +301,7 @@ Ce que Listo offre aujourd'hui, par thème. Chaque point renvoie à la section q
 
 - Plusieurs articles d'un coup, séparés par des virgules, des points-virgules ou des retours à la ligne ([5.6 Ajouter plusieurs articles d'un coup](#plusieurs)).
 - Quantité lue dans le nom : “6 oeufs” ou “oeufs x6” ([5.5 Saisir la quantité avec le nom](#quantite)).
-- Mode scan : le code-barres d'un produit, photographié, donne son nom ([5.8 Scanner un code-barres](#scan)).
+- Mode scan : le code-barres d'un produit, lu par la caméra, donne son nom ([5.8 Scanner un code-barres](#scan)).
 - Photo d'un article ([5.9 Ajouter une photo](#photo)).
 - Dictée vocale, si vous l'activez : dicter dans la barre d'ajout d'une liste, ou une note rapide ([5.7 Dicter au lieu de taper](#dictee)).
 
@@ -904,7 +904,11 @@ Pour transformer la voix en texte, c'est le navigateur qui l'envoie au service d
 
 ### 5.8 Scanner un code-barres
 
-Dans une liste de courses, le bouton code-barres à côté du champ d'ajout (« Scanner un produit ») ouvre l'appareil photo ou la photothèque du téléphone. Photographiez le code-barres d'un produit : Listo le lit sur le téléphone (la photo n'est jamais envoyée).
+Dans une liste de courses, le bouton code-barres à côté du champ d'ajout (« Scanner un produit ») ouvre la caméra dans Listo. Visez le code-barres d'un produit dans le cadre : il est lu tout seul, sans prendre de photo, et le cadre passe au vert (« Code lu »). La première fois, le téléphone vous demande d'autoriser la caméra. Les images restent sur le téléphone : seul le numéro du code est envoyé à Listo, et la caméra s'arrête dès que le code est lu ou que la fenêtre se ferme.
+
+Sous la caméra, vous pouvez aussi taper le code (8, 12 ou 13 chiffres), puis « Chercher ce code ». « Utiliser une photo à la place » ouvre l'appareil photo ou la photothèque du téléphone, comme avant ; c'est aussi ce que Listo propose si la caméra est refusée ou absente (ordinateur sans webcam). Sur ordinateur, la webcam sert de caméra.
+
+Dans la fiche d'un article, le bouton à droite du champ « Code-barres » ouvre la même caméra : le code lu remplit le champ.
 
 - Un article de la liste porte déjà ce code : Listo propose de le cocher.
 - Un article d'une autre de vos listes le porte : Listo reprend son nom (« Produit connu »).

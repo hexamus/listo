@@ -34,6 +34,7 @@ import { recordUndo, forgetUndo, beforeOf } from '../undo.js';
 import { keycap } from '../shortcuts.js';
 import { WEEKDAYS, MONTH_WEEKS, parseRepeat, makeRepeat, isOccurrence, firstOccurrence, occurrenceAfter, withoutInterval, weekdayOf, monthWeekOf, repeatSentence } from '../repeat.js';
 import { repeatEveryControl } from './repeat-every.js';
+import { createViewfinder } from './viewfinder.js';
 import { timeLabel, isDueTime } from '../due-time.js';
 import { cleanReminders, withoutTimeRules, remindersSummary, reminderLabel } from '../reminders.js';
 import { remindersField, customReminderPanel } from './reminders-field.js';
@@ -808,10 +809,11 @@ export function createItemSheets(screen) {
         : [priorityField, dueField, timeField, remindField, repeatField, assignField];
 
     // --- Code-barres (listes de courses, facultatif) : saisi à la main, ou
-    // lu sur une photo par le bouton de scan, à droite du champ (sélecteur
-    // d'images du téléphone, même lecteur que le mode scan). Une petite croix
-    // dans le champ le vide, sans y mettre le curseur. Vérifié à
-    // l'enregistrement ; vide = pas de code.
+    // lu par le bouton de scan, à droite du champ : le même viseur que le
+    // mode scan (caméra en direct, screens/viewfinder.js, 14 décembre 2026),
+    // avec en secours une photo (sélecteur d'images du téléphone, même
+    // lecteur). Une petite croix dans le champ le vide, sans y mettre le
+    // curseur. Vérifié à l'enregistrement ; vide = pas de code.
     const shopping = isShoppingList(screen.view?.list);
     const eanInput = h('input', { class: 'input', type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '20', enterkeyhint: 'done', value: item.ean ?? '' });
     // Croix « Effacer » dans le champ, visible seulement s'il contient quelque chose
@@ -819,9 +821,13 @@ export function createItemSheets(screen) {
       eanInput.value = '';
       drawEan();
     });
-    const eanPicker = createImagePicker((file) => readEan(file), { title: t('liste.fiche.codeBarres.scanner') });
-    const eanScan = eanPicker.button({ class: 'btn btn--secondary btn--icon', 'aria-label': t('liste.fiche.codeBarres.scanner') }, icon('barcode'));
-    // Le lecteur se prépare pendant la prise de photo (barcode.js)
+    let closeEanScan = () => {}; // feuille du viseur ouverte, à fermer
+    const eanPicker = createImagePicker((file) => {
+      closeEanScan();
+      readEan(file);
+    }, { title: t('liste.fiche.codeBarres.scanner') });
+    const eanScan = h('button', { class: 'btn btn--secondary btn--icon', type: 'button', 'aria-label': t('liste.fiche.codeBarres.scanner'), onClick: openEanScan }, icon('barcode'));
+    // Le lecteur se prépare pendant l'ouverture de la caméra (barcode.js)
     eanScan.addEventListener('click', prepareReader);
     const eanField = field(t('liste.fiche.codeBarres'), h('div', { class: 'field__row' }, h('div', { class: 'input-wrap' }, eanInput, eanClear), eanScan),
       { aside: t('liste.fiche.codeBarres.format') });
@@ -837,6 +843,54 @@ export function createItemSheets(screen) {
       eanTwin.querySelector('p').textContent = twin ? t('liste.fiche.codeBarres.double', { name: twin.name }) : '';
     };
     eanInput.addEventListener('input', drawEan);
+    // Feuille « Scanner un code-barres », par-dessus la fiche : le viseur et
+    // « Utiliser une photo à la place » ; le code lu remplit le champ
+    // (on le tape directement dans le champ de la fiche)
+    function openEanScan() {
+      const body = h('div', { class: 'stack' });
+      let stopCamera = () => {};
+      const photo = (attrs, ...content) => {
+        const el = eanPicker.button(attrs, ...content);
+        el.addEventListener('click', () => stopCamera());
+        return el;
+      };
+      const scanSheet = openSheet({
+        title: t('liste.fiche.codeBarres.scanner'),
+        content: body,
+        scroll: true,
+        size: 'sm',
+        onClose: () => {
+          stopCamera();
+          closeEanScan = () => {};
+        },
+      });
+      scanSheet.panel.classList.add('sheet--scan'); // pas de liseré de focus (kit 16.83)
+      closeEanScan = () => scanSheet.close();
+      const viewfinder = createViewfinder({
+        onCode: (code) => {
+          scanSheet.close();
+          eanInput.value = code;
+          drawEan();
+        },
+        // Caméra impossible : message et photo
+        onProblem: (reason) => {
+          const texts = {
+            refused: t('scan.camera.refusee'),
+            none: t('scan.camera.absente'),
+            busy: t('scan.camera.occupee'),
+            unavailable: t('scan.camera.indisponible'),
+            reader: t('liste.fiche.codeBarres.indisponible'),
+          };
+          replace(body,
+            h('div', { class: `note${reason === 'none' ? '' : ' note--danger'}`, role: 'status' }, icon(reason === 'none' ? 'camera' : 'alert'), h('p', {}, texts[reason] ?? texts.unavailable)),
+            photo({ class: 'btn btn--primary btn--block' }, icon('camera', 'icon--sm'), t('scan.photo.bouton')));
+        },
+      });
+      replace(body, viewfinder.element, photo({ class: 'scan-link' }, t('scan.photo.lien')));
+      stopCamera = viewfinder.stop;
+      viewfinder.start();
+    }
+
     // Photo prise ou choisie : le code lu remplit le champ
     async function readEan(file) {
       eanField.setError(null);

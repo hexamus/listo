@@ -54,7 +54,7 @@ export default {
       blocks: [{ ul: [
         'Plusieurs articles d\'un coup, séparés par des virgules, des points-virgules ou des retours à la ligne ([[plusieurs]]).',
         'Quantité lue dans le nom : “6 oeufs” ou “oeufs x6” ([[quantite]]).',
-        'Mode scan : le code-barres d\'un produit, photographié, donne son nom ([[scan]]).',
+        'Mode scan : le code-barres d\'un produit, lu par la caméra, donne son nom ([[scan]]).',
         'Photo d\'un article ([[photo]]).',
         'Dictée vocale, si vous l\'activez : dicter dans la barre d\'ajout d\'une liste, ou une note rapide ([[dictee]]).',
       ] }],

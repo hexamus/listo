@@ -33,8 +33,10 @@ test('plus de bouton « Effacer » : une croix dans le champ, visible seulement 
   assert.match(kit, /\.input-wrap \.icon-btn \{ position: absolute; top: 4px; right: 4px; \}/);
 });
 
-test('bouton de scan sur la ligne du champ : icône seule, aria-label, même composant', () => {
-  assert.match(list, /const eanScan = eanPicker\.button\(\{ class: 'btn btn--secondary btn--icon', 'aria-label': t\('liste\.fiche\.codeBarres\.scanner'\) \}, icon\('barcode'\)\);/);
+test('bouton de scan sur la ligne du champ : icône seule, aria-label, même viseur que le mode scan', () => {
+  // 14 décembre 2026 : le bouton ouvre le viseur (caméra en direct) ; la
+  // photo reste en secours, par le même composant (scan-choice.test.js)
+  assert.match(list, /const eanScan = h\('button', \{ class: 'btn btn--secondary btn--icon', type: 'button', 'aria-label': t\('liste\.fiche\.codeBarres\.scanner'\), onClick: openEanScan \}, icon\('barcode'\)\);/);
   assert.equal(fr['liste.fiche.codeBarres.scanner'], 'Scanner un code-barres');
   assert.match(list, /field\(t\('liste\.fiche\.codeBarres'\), h\('div', \{ class: 'field__row' \}, h\('div', \{ class: 'input-wrap' \}, eanInput, eanClear\), eanScan\),\s*\{ aside: t\('liste\.fiche\.codeBarres\.format'\) \}\)/);
   assert.equal(fr['liste.fiche.codeBarres'], 'Code-barres');

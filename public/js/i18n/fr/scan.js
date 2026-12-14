@@ -15,14 +15,26 @@ export default {
   // Saisie du code à la main
   'scan.code.libelle': 'Code-barres',
   'scan.code.aide': '8, 12 ou 13 chiffres',
-  'scan.code.rechercher': 'Rechercher',
-  'scan.code.saisir': 'Saisir le code à la main',
+  'scan.code.rechercher': 'Chercher ce code',
+
+  // Viseur (caméra en direct)
+  'scan.viseur.ouverture': 'Ouverture de la caméra…',
+  'scan.viseur.visez': 'Visez le code-barres',
+  'scan.viseur.lu': 'Code lu',
+  'scan.photo.lien': 'Utiliser une photo à la place',
+  'scan.photo.bouton': 'Utiliser une photo',
+
+  // Caméra impossible à ouvrir
+  'scan.camera.refusee': 'Listo n\'a pas accès à la caméra. Autorisez-la dans les réglages du navigateur, ou utilisez une photo du code.',
+  'scan.camera.absente': 'Aucune caméra trouvée sur cet appareil. Utilisez une photo du code, ou tapez-le.',
+  'scan.camera.occupee': 'La caméra est déjà utilisée par une autre application. Fermez-la, ou utilisez une photo du code.',
+  'scan.camera.indisponible': 'La caméra ne peut pas s\'ouvrir dans ce navigateur. Utilisez une photo du code, ou tapez-le.',
 
   // Lecture du code sur la photo
   'scan.lecture': 'Lecture du code-barres…',
-  'scan.lecture.illisible': 'Ce fichier n\'est pas une image lisible. Réessayez avec une photo, ou saisissez le code.',
-  'scan.lecture.indisponible': 'La lecture des codes-barres n\'est pas disponible pour le moment sur ce téléphone (au premier scan, il faut du réseau). Vous pouvez saisir le code à la main.',
-  'scan.lecture.nonLu': 'Code non lu, réessayez plus près et bien à plat, ou saisissez-le.',
+  'scan.lecture.illisible': 'Ce fichier n\'est pas une image lisible. Réessayez, ou tapez le code.',
+  'scan.lecture.indisponible': 'La lecture des codes-barres n\'est pas disponible pour le moment sur ce téléphone (au premier scan, il faut du réseau). Vous pouvez taper le code.',
+  'scan.lecture.nonLu': 'Code non lu, réessayez plus près et bien à plat, ou tapez-le.',
 
   // Déjà dans la liste (scan pour cocher)
   'scan.liste.remettre': 'Le remettre dans la liste',

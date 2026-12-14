@@ -1,4 +1,9 @@
-// Mode scan (listes de courses) : lecture du code-barres sur une photo.
+// Mode scan (listes de courses) : lecture du code-barres, en direct sur
+// l'image de la caméra (viseur, screens/viewfinder.js, 14 décembre 2026)
+// ou sur une photo (secours : caméra refusée ou absente).
+//
+// Lecture en direct : voir readFrame plus bas (une image à la fois, le
+// centre seulement). Lecture d'une photo :
 //
 // La photo, donnée par le sélecteur d'images du téléphone (appareil photo
 // ou photothèque, au choix du téléphone ; même composant que la photo d'un
@@ -160,6 +165,60 @@ export function prepareReader() {
   } catch {
     // lecteur indisponible : readBarcode le dira au moment de lire
   }
+}
+
+// --- Lecture en direct (viseur, 14 décembre 2026) ---
+
+// Partie de l'image de la caméra lue à chaque essai (calcul pur, testé
+// automatiquement) : le centre, un peu plus large que le cadre dessiné à
+// l'écran (le code n'a pas à y être parfaitement posé), réduit à 960 pixels
+// de large au plus. Jamais agrandie.
+export const FRAME_MAX_WIDTH = 960;
+export function frameCrop(width, height) {
+  const sw = Math.max(1, Math.round(width * 0.9));
+  const sh = Math.max(1, Math.round(height * 0.6));
+  const scale = Math.min(1, FRAME_MAX_WIDTH / sw);
+  return {
+    sx: Math.round((width - sw) / 2), sy: Math.round((height - sh) / 2), sw, sh,
+    dw: Math.max(1, Math.round(sw * scale)), dh: Math.max(1, Math.round(sh * scale)),
+  };
+}
+
+// Un seul dessin, réutilisé d'une image à l'autre (vidé par forgetFrames)
+let frameCanvas = null;
+
+// Lit le code-barres sur l'image actuelle de la caméra (élément <video>).
+// Renvoie le code normalisé, ou null (rien de lu sur cette image : le
+// viseur réessaie sur la suivante). harder : recherche plus poussée (plus
+// lente), une image sur trois. Lève ReaderUnavailable. L'image est lue ici
+// et oubliée aussitôt : ni gardée, ni envoyée.
+export async function readFrame(video, { harder = false } = {}) {
+  const prepared = await ask({ type: 'prepare' }, [], PREPARE_TIMEOUT_MS);
+  if (!prepared.ready) {
+    if (prepared.timeout) stopWorker();
+    throw new ReaderUnavailable();
+  }
+  const width = video.videoWidth;
+  const height = video.videoHeight;
+  if (!width || !height) return null; // caméra pas encore prête
+  const a = frameCrop(width, height);
+  frameCanvas ??= document.createElement('canvas');
+  frameCanvas.width = a.dw;
+  frameCanvas.height = a.dh;
+  const context = frameCanvas.getContext('2d', { willReadFrequently: true });
+  context.drawImage(video, a.sx, a.sy, a.sw, a.sh, 0, 0, a.dw, a.dh);
+  const image = context.getImageData(0, 0, a.dw, a.dh);
+  const answer = await ask({ type: 'read', image, quick: !harder }, [image.data.buffer], READ_TIMEOUT_MS);
+  if (answer.failed) throw new ReaderUnavailable();
+  return (answer.codes ?? []).map(normalizeBarcode).find(Boolean) ?? null;
+}
+
+// Viseur fermé : le dessin est effacé (rien ne reste de la dernière image)
+export function forgetFrames() {
+  if (!frameCanvas) return;
+  frameCanvas.width = 0;
+  frameCanvas.height = 0;
+  frameCanvas = null;
 }
 
 // Lit le code-barres d'une photo (fichier du sélecteur du téléphone).
